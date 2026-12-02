@@ -26,6 +26,8 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
 #ui .sub{font-size:16px;color:#e8dcf5;letter-spacing:4px;margin:0 0 28px}#ui h1{font-size:36px}#gm button{padding:10px 22px;font-size:16px}
 #garden{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:30;background:rgba(18,14,30,.96);color:#fff;text-align:center}#gtitle{font-size:20px;line-height:1.6}#garden canvas{border-radius:16px}#gclose{margin:0;padding:10px 30px;font-size:16px}
 #mineui{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:26;background:rgba(20,16,34,.75)}#mineui .box{background:rgba(40,32,64,.96);border-radius:22px;padding:22px 20px;text-align:center;color:#fff;width:min(86vw,380px)}#minetxt{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:16px;padding:10px;resize:none;font-family:inherit;-webkit-user-select:text;user-select:text}#mgo{margin-top:14px;padding:11px 34px;font-size:16px}#mdir button{padding:8px 16px;font-size:15px}
+#adbox{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;background:rgba(10,8,16,.88);color:#fff;text-align:center;font-size:18px;line-height:1.8}#art,#gal{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:40;background:rgba(40,30,22,.9);color:#f6efdf;text-align:center;padding:14px;box-sizing:border-box}#artimg{max-width:86%;max-height:66vh;width:auto;height:auto;object-fit:contain;box-shadow:0 8px 30px rgba(0,0,0,.5)}#arttip{font-size:13px}#art button,#gal button{margin:4px 5px;padding:9px 18px;font-size:15px}#galgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow-y:auto;max-height:72vh;width:min(92vw,560px);touch-action:pan-y}#galgrid img{width:100%}
+#art>div:last-child{display:flex;flex-wrap:wrap;justify-content:center;max-width:94%}
 #msg{position:fixed;left:6%;right:6%;top:38%;line-height:1.6;text-align:center;color:#fff;font-size:22px;letter-spacing:2px;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #ff8fb8}
 
 html,body{background:#e9dfc9!important}
@@ -68,14 +70,17 @@ button{background:#a8322d!important;color:#fbf1e4!important;border:none!importan
 </div>
 <div id="fbar"></div>
 <button id="menubtn">☰</button>
-<div id="menu"><div class="box"><button id="mClose">▶ 继续</button><button id="selbtn">选关</button><button id="mbtn">音乐：清音</button><button id="sbtn">速度：🙂 正常</button><button id="mGarden">百花图卷</button><button id="mHome">返回首页</button></div></div>
-<div id="lvcard"><div class="box"><div id="lvtxt"></div><button id="lvnext">下一关</button><button id="lvretry" class="g">再玩一次</button><button id="lvback" class="g">选关</button></div></div>
+<div id="menu"><div class="box"><button id="mClose">▶ 继续</button><button id="selbtn">选关</button><button id="mbtn">音乐：清音</button><button id="sbtn">速度：🙂 正常</button><button id="mArt">收笔成画</button><button id="mGal">我的画轴</button><button id="mAdRain">看视频 · 立刻落英</button><button id="mGarden">百花图卷</button><button id="mHome">返回首页</button></div></div>
+<div id="lvcard"><div class="box"><div id="lvtxt"></div><button id="lvart">生成画作</button><button id="lvad" style="display:none">看视频 · 补满三星</button><button id="lvnext">下一关</button><button id="lvretry" class="g">再玩一次</button><button id="lvback" class="g">选关</button></div></div>
 <div id="garden"><div id="gtitle"></div><canvas id="gcv"></canvas><button id="gclose">关闭</button></div>
 <div id="mineui"><div class="box"><div style="font-size:20px;margin-bottom:4px">写下心中块垒</div><div style="font-size:13px;color:#d8cdef;margin-bottom:10px">每行一个，或用空格、逗号隔开，最多 30 个</div>
 <textarea id="minetxt" rows="6" placeholder="加班&#10;催婚&#10;失眠&#10;房贷"></textarea>
 <div class="mus" id="mdir"><button data-d="fade" class="on">烦恼消散</button><button data-d="scene">开出风景</button></div>
 <div id="mdtip" style="font-size:13px;color:#d8cdef;margin-top:8px">你的烦恼先拼成一颗心，每打碎一个就消散一块</div>
 <button id="mgo">开始打碎</button></div></div>
+<div id="art"><img id="artimg"><div id="arttip"></div><div><a id="artdl" download="我的花.jpg"><button>保存</button></a><button id="arthd">看视频 · 高清版</button><button id="artshop" class="g">印成明信片</button><button id="artclose" class="g">关闭</button></div></div>
+<div id="gal"><div style="font-size:20px;margin-bottom:8px">我的画轴</div><div id="galgrid"></div><button id="galclose">关闭</button></div>
+<div id="adbox"><div id="adtxt"></div></div>
 <div id="lvsel"><div id="lvhead"></div><div id="lvgrid"></div><button id="lvhome" style="margin:10px auto 0;padding:9px 26px;font-size:15px;background:rgba(255,255,255,.14)">返回首页</button></div>
 <button id="rain">落英 0%</button>
 <script>
@@ -202,7 +207,7 @@ cv.addEventListener('pointerdown',e=>{if(!running)return;aim=pt(e);holdT=0;fire(
 cv.addEventListener('pointermove',e=>{if(aim)aim=pt(e)});
 addEventListener('pointerup',()=>aim=null);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*170;petals.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,rot:Math.random()*6,vr:(Math.random()-.5)*6,c:c[Math.random()*2|0],life:1.5+Math.random()})}}
-function bloom(x,y,kind){blooms.push({k:kind,x,y:Math.min(y,H-200),r:0,R:14+Math.random()*16,rot:Math.random()*6,sw:Math.random()*6})}
+function bloomRaw(x,y,kind){blooms.push({k:kind,x,y:Math.min(y,H-200),r:0,R:14+Math.random()*16,rot:Math.random()*6,sw:Math.random()*6})}
 function floatTxt(x,y,s,col){floats.push({x,y,s,col,life:1.1})}
 function say(s,ms){const m=document.getElementById('msg');m.innerHTML=s;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,ms||1600)}
 const PRAISE=['烦恼开成了花','慢慢来，也很好','今天也辛苦啦','呼——轻松一点了吧','你已经做得很好了'];
@@ -213,8 +218,8 @@ function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.c
  if(t.type==='grow')t.r=Math.max(t.r0,t.r-8);
  if(crit)floatTxt(t.x,t.y-t.r-6,'绝配！',CATS[t.cat].col);
  if(t.dmg<t.hp){sfxHit();t.flash=.12;shakeT=Math.max(shakeT,.06);shakeM=Math.max(shakeM,1.6);return}
- t.gone=1;breakFx(t,crit,kind);juice(t,crit);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'落英 +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
- lvOnBreak(t,kind,crit);const by=H-210-Math.random()*(H-280);if(gmode!=='mine')bloom(t.x,by,kind);if(crit&&gmode!=='mine')bloom(t.x+(Math.random()-.5)*60,by-20,kind);
+ t.gone=1;breakFx(t,crit,kind);juice(t,crit);artAdd(t.x,t.y,kind);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'落英 +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
+ lvOnBreak(t,kind,crit);const by=H-210-Math.random()*(H-280);if(crit&&gmode!=='mine')bloom(t.x,t.y,kind);
  if(t.type==='split'&&t.r0>24){for(const dx of[-26,26])troubles.push(mk(t.w,t.cat,'normal',t.x+dx,t.y,{r:t.r0*.6,hp:1,vy:t.vy*1.3}));floatTxt(t.x,t.y,'分裂了',CATS[t.cat].col)}
  if(t.type==='boss'){const o=troubles.find(x=>x!==t&&!x.gone&&x.type==='boss');if(o){boss=o;return}}if(t===boss||t.type==='boss'){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);if(gmode!=='level'){sfxWin();chapterClear()}return}
  if(t.type!=='boss'&&state==='play'&&!boss)chKills++;
@@ -265,7 +270,7 @@ function mix(a,b,k){return a.map((v,i)=>Math.round(v+(b[i]-v)*k))}
 let skyA=CH[0].sky;
 function draw(){const sh=shakeT>0?shakeM*Math.min(1,shakeT*6):0;cx.save();cx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
  drawPaper();
- for(const b of blooms)drawFlower(b.k,b.x+Math.sin(b.sw)*2,b.y,b.r,b.rot+Math.sin(b.sw*.7)*.1,.88);
+ drawLiveTree();for(const b of blooms)drawFlower(b.k,b.x+Math.sin(b.sw)*2,b.y,b.r,b.rot+Math.sin(b.sw*.7)*.1,.88);
  drawLevel();drawMine();
  cx.textAlign='center';cx.textBaseline='middle';
  const groups={};for(const t of troubles)if(t.gid){(groups[t.gid]=groups[t.gid]||[]).push(t)}
@@ -341,7 +346,7 @@ function goalText(L){const g=L.goal;return g.k==='pic'?'用花拼出一幅「'+P
 function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];troubles=[];shots=[];boss=null;combo=0;charge=0;
  unlocked=LV.flowers.slice();if(!unlocked.includes(cur))cur=unlocked[unlocked.length-1];const nf=FK.find(k=>LV_UNLOCK[k]===n);if(nf)cur=nf;buildBar();
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='x')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0})}))}
- chI=Math.floor((n-1)/20)%CH.length;blooms=[];spawnT=.4;
+ chI=Math.floor((n-1)/20)%CH.length;blooms=[];treeReset();spawnT=.4;
  if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=makeBoss(n);troubles.push(boss);minionT=99}},2500);
  hideCard();say('<b>浮生第 '+n+' 关 · '+lifeTopic(n).t+' · '+lifeTopic2(n).t+'</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">这一关不用回嘴，把这些话统统弹走</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
@@ -356,7 +361,7 @@ function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(
 function levelWin(){lvDone=true;state='won';document.getElementById('lvretry').textContent='再玩一次';document.getElementById('lvback').textContent='选关';const st=lvEsc<=2?3:lvEsc<=6?2:1;
  SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(150,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
  troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<24;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);sfxWin();
- showCard('<div style="font-size:24px;margin-bottom:6px">第 '+lvN+' 关 完成</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'拼好了「'+PICS[LV.goal.pi].n+'」，已放进百花图卷':'漏掉的烦恼：'+lvEsc+' 个')+'</div>',lvN<150)}
+ showCard('<div style="font-size:24px;margin-bottom:6px">第 '+lvN+' 关 完成</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'拼好了「'+PICS[LV.goal.pi].n+'」，已放进百花图卷':'漏掉的烦恼：'+lvEsc+' 个')+'</div>',lvN<150);document.getElementById('lvad').style.display=st<3?'inline-block':'none'}
 function lvStep(dt){
  for(const f of lvFly){f.tt+=dt*1.8;if(f.tt>=1&&!f.s.f){f.s.f=f.k;lvCheck()}}lvFly=lvFly.filter(f=>f.tt<1);
  if(state!=='play')return;
@@ -671,7 +676,7 @@ function placeX(t){for(let i=0;i<8;i++){const x=t.r+Math.random()*(W-2*t.r);if(!
 // ===== 我的烦恼：自己输入要打碎的话 =====
 let MINE={words:[],dir:'fade',left:[],done:{},items:[],scene:[],slotUse:{},end:0,endT:0};
 function mineParse(txt){return [...new Set(txt.split(/[\n,，、;；\s]+/).map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,10)))].slice(0,30)}
-function startMine(words,dir){gmode='mine';state='play';MINE={words,dir,left:words.slice(),done:{},items:[],scene:[],slotUse:{},end:0,endT:0};troubles=[];shots=[];boss=null;blooms=[];spawnT=.3;charge=0;
+function startMine(words,dir){gmode='mine';state='play';MINE={words,dir,left:words.slice(),done:{},items:[],scene:[],slotUse:{},end:0,endT:0};troubles=[];shots=[];boss=null;blooms=[];treeReset();spawnT=.3;charge=0;
  if(dir==='fade')buildWordArt();say(dir==='fade'?'把这幅烦恼画，一点点打散':'每打碎一个烦恼，就长出一处风景',2200)}
 // ---- 方向一：文字拼成的心，打一个散一块 ----
 function inHeart(nx,ny){const x=nx*1.2,y=-ny*1.25+.25;return Math.pow(x*x+y*y-1,3)-x*x*y*y*y<=0}
@@ -721,12 +726,97 @@ function mineSpawn(){const onScr=troubles.filter(t=>!t.gone).map(t=>t.w);const p
 function mineBreak(w){if(MINE.done[w])return;MINE.done[w]=1;MINE.left=MINE.left.filter(x=>x!==w);if(MINE.dir==='fade')fadeWord(w);else addScene(w);if(!MINE.left.length&&!MINE.end){MINE.end=1;MINE.endT=0;finale('尘 尽 光 生');setTimeout(mineFinish,1600)}}
 function mineFinish(){state='won';troubles.forEach(t=>t.gone=1);sfxWin();
  const msg=MINE.dir==='fade'?'<div style="font-size:24px">烦恼都散了</div><div style="font-size:15px;color:#d8cdef;margin-top:6px">'+MINE.words.length+' 个烦恼，一个不剩，天亮了</div>':'<div style="font-size:24px">这是你的风景</div><div style="font-size:15px;color:#d8cdef;margin-top:6px">'+MINE.words.length+' 个烦恼，开成了一整幅画</div>';
- showCard(msg,false);document.getElementById('lvretry').textContent='再来一次';document.getElementById('lvback').textContent='换一批烦恼'}
+ showCard(msg,false);document.getElementById('lvad').style.display='none';setTimeout(()=>createArt('心中块垒'),700);document.getElementById('lvretry').textContent='再来一次';document.getElementById('lvback').textContent='换一批烦恼'}
 function mineStep(dt){if(state!=='play')return;spawnT-=dt;if(spawnT<=0&&troubles.length<5){mineSpawn();spawnT=1.6/spm()}
  for(const it of MINE.items)if(it.fade&&it.a>0)it.a=Math.max(0,it.a-dt*1.2);if(MINE.end)MINE.endT+=dt}
 function drawMine(){if(gmode!=='mine')return;if(MINE.dir==='fade'){if(MINE.end){const k=Math.min(1,MINE.endT/1.5);const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgba(255,214,170,${k*.9})`);g.addColorStop(1,`rgba(255,170,190,${k*.9})`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}drawWordArt()}else drawScene()}
 
 function mineSky(){if(MINE.dir==="fade")return [[30,26,52],[70,50,92]];const k=Math.min(1,MINE.scene.length/Math.max(1,MINE.words.length));return [[Math.round(30+90*k),Math.round(28+120*k),Math.round(60+150*k)],[Math.round(70+185*k),Math.round(50+150*k),Math.round(90+80*k)]]}
+
+// ===== 变现接口：上线时只改这里 =====
+const MONEY={wxAdUnit:'',shopUrl:'',showAds:true};
+function rewardAd(why,ok){if(!MONEY.showAds){ok();return}
+ try{if(window.wx&&wx.createRewardedVideoAd&&MONEY.wxAdUnit){const ad=wx.createRewardedVideoAd({adUnitId:MONEY.wxAdUnit});ad.onClose(r=>{if(r&&r.isEnded)ok()});ad.show().catch(()=>ad.load().then(()=>ad.show()));return}
+  if(window.PokiSDK){paused=true;PokiSDK.rewardedBreak().then(s=>{paused=false;if(s)ok()});return}}catch(e){}
+ const o=document.getElementById('adbox'),tx=document.getElementById('adtxt');let n=3;const upd=()=>{tx.innerHTML='广告位 · '+why+'<br><span style="font-size:13px;opacity:.75">正式上线后，这里播放一段激励视频</span><br><b style="font-size:26px">'+n+'</b>'};
+ o.style.display='flex';upd();const it=setInterval(()=>{n--;if(n<=0){clearInterval(it);o.style.display='none';ok()}else upd()},1000)}
+// ===== 活的花树：打碎的每一处都长在这棵树上，收笔即成画 =====
+const STYLE=(typeof makeGF==='function')?'gufeng':'modern';
+const ARTFONT=STYLE==='gufeng'?'"Kaiti SC","STKaiti","KaiTi","楷体",serif':'"PingFang SC","Microsoft YaHei",sans-serif';
+let TREE={nodes:[],segs:[],root:null,n:0},artTitle='';
+function treeReset(){TREE={nodes:[],segs:[],root:null,n:0}}
+function trnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+function treeOff(){return gmode==='mine'&&MINE&&MINE.dir==='scene'}
+function treeRoot(){if(!TREE.root){TREE.root={x:W*(.4+trnd(Date.now()%97)*.2),y:H-112,d:0,root:1};TREE.nodes.push(TREE.root)}return TREE.root}
+function artAdd(x,y,k){if(treeOff())return;const r0=treeRoot();x=Math.max(34,Math.min(W-34,x));y=Math.max(0,Math.min(H-200,y));y=H*.16+y*(H-200-H*.16)/(H-200);TREE.n++;const i=TREE.n;
+ let near=null,nd=1e9;for(const o of TREE.nodes){if(!o.k)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<nd){nd=d;near=o}}
+ if(near&&nd<26){bloomRaw(near.x+(trnd(i)-.5)*34,near.y+(trnd(i+9)-.5)*30,k);return}
+ let best=r0,bc=1e9;for(const o of TREE.nodes){const d=Math.hypot(o.x-x,o.y-y)+(o.y<y-8?160:0)+(o.root?90:0);if(d<bc){bc=d;best=o}}
+ const L=Math.hypot(x-best.x,y-best.y),nj=Math.min(5,Math.floor(L/85)),bend=(trnd(i*3)-.5)*.5;let prev=best;
+ const px=-(y-best.y)/(L||1),py=(x-best.x)/(L||1);
+ for(let q=1;q<=nj+1;q++){const t=q/(nj+1),last=q===nj+1,sw=Math.sin(t*Math.PI)*bend*L*.5;
+  const n=last?{x,y,k,d:prev.d+1}:{x:best.x+(x-best.x)*t+px*sw+(trnd(i*7+q)-.5)*14,y:best.y+(y-best.y)*t+py*sw+(trnd(i*9+q)-.5)*10,k:null,d:prev.d+1,joint:1};
+  const l2=Math.hypot(n.x-prev.x,n.y-prev.y);
+  TREE.segs.push({a:prev,b:n,cx:(prev.x+n.x)/2+(trnd(i*13+q)-.5)*l2*.35,cy:(prev.y+n.y)/2+(trnd(i*17+q)-.5)*l2*.2,g:0,leaf:trnd(i*19+q)<.5,lt:trnd(i*23+q),dl:q*.15});
+  TREE.nodes.push(n);prev=n}
+ bloomRaw(x,y,k)}
+function bloom(x,y,k){const ns=TREE.nodes.filter(o=>o.k);if(ns.length&&!treeOff()){let nb=ns[0],nd=1e9;for(const o of ns){const d=Math.hypot(o.x-x,o.y-y);if(d<nd){nd=d;nb=o}}
+ const j=blooms.length,a=trnd(j+3)*6.28,r=12+trnd(j+5)*22;return bloomRaw(nb.x+Math.cos(a)*r,nb.y+Math.sin(a)*r,k)}return bloomRaw(x,y,k)}
+function drawTreeOn(c,T,sc,live,gy){if(!TREE.root||treeOff())return;const gf=STYLE==='gufeng',A=live?(gf?.5:.45):(gf?.92:.9);c.lineCap='round';
+ const ink=gf?'rgba(38,28,22,'+A+')':'rgba(104,72,56,'+A+')';c.strokeStyle=ink;
+ const [rx,ry]=T(TREE.root.x,TREE.root.y);c.lineWidth=(gf?16:13)*sc;c.beginPath();c.moveTo(rx,ry);c.quadraticCurveTo(rx-6*sc,(ry+gy)/2,rx+4*sc,gy);c.stroke();
+ for(const s of TREE.segs){if(live&&s.g<1){if(s.dl>0){s.dl-=.016;continue}s.g=Math.min(1,s.g+.08)}const g=live?s.g:1,w=Math.max(1.6,(gf?15:13)*Math.pow(.84,s.b.d))*sc;
+  const [ax,ay]=T(s.a.x,s.a.y),[qx,qy]=T(s.cx,s.cy),[bx,by]=T(s.b.x,s.b.y);
+  const m1x=ax+(qx-ax)*g,m1y=ay+(qy-ay)*g,m2x=qx+(bx-qx)*g,m2y=qy+(by-qy)*g,ex=m1x+(m2x-m1x)*g,ey=m1y+(m2y-m1y)*g;
+  c.strokeStyle=ink;c.lineWidth=w;c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo(m1x,m1y,ex,ey);c.stroke();
+  if(g<1)continue;
+  if(gf){c.strokeStyle='rgba(15,10,8,'+(A*.5)+')';c.lineWidth=w*.4;c.beginPath();c.moveTo(ax+w*.25,ay);c.quadraticCurveTo(qx+w*.25,qy,bx,by);c.stroke()}
+  if(s.leaf){const mx=(ax+2*qx+bx)/4,my=(ay+2*qy+by)/4;if(gf){c.fillStyle='rgba(30,22,18,'+A+')';c.beginPath();c.arc(mx+(s.lt-.5)*9*sc,my,2.4*sc,0,6.28);c.fill()}
+   else{c.save();c.translate(mx,my);c.rotate(s.lt*6.28);c.fillStyle='rgba(110,170,100,'+A+')';c.beginPath();c.ellipse(8*sc,0,9*sc,3.4*sc,0,0,6.28);c.fill();c.restore()}}}}
+function drawLiveTree(){drawTreeOn(cx,(x,y)=>[x,y],1,true,H)}
+function makeArt(title,hd){if(treeOff()){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}
+ const ns=TREE.nodes.filter(n=>n.k);if(ns.length<3)return null;const K=hd?2:1,AW=1080*K,AH=1350*K,gf=STYLE==='gufeng',c0=document.createElement('canvas');c0.width=AW;c0.height=AH;const c=c0.getContext('2d');
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of ns.concat(blooms)){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y)}
+ const R0=TREE.root;x0=Math.min(x0,R0.x)-44;x1=Math.max(x1,R0.x)+44;y0-=44;y1=Math.max(y1,R0.y);
+ const boxW=AW-150*K,boxH=AH-420*K,sc=Math.min(boxW/(x1-x0),boxH/(y1-y0),3.4*K),ox=AW/2-(x0+x1)/2*sc,oy=110*K+(boxH-(y1-y0)*sc)/2-y0*sc,T=(x,y)=>[x*sc+ox,y*sc+oy],gy=T(0,R0.y)[1]+70*K;
+ const cnt={};ns.forEach(n=>cnt[n.k]=(cnt[n.k]||0)+1);const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+ const TINT={sakura:'#ffe3ee',rose:'#ffe0e4',dandelion:'#fff4cf',sunflower:'#ffeccc',lotus:'#ffe8f0',tanhua:'#eee6ff',bianhua:'#ffe1ee',xuelian:'#ffe8f1'};
+ if(gf){const g=c.createLinearGradient(0,0,0,AH);g.addColorStop(0,'#f6efdf');g.addColorStop(1,'#e8dcc0');c.fillStyle=g;c.fillRect(0,0,AW,AH);
+  for(let i=0;i<9000*K;i++){c.fillStyle='rgba(120,100,70,'+(Math.random()*.07)+')';c.fillRect(Math.random()*AW,Math.random()*AH,K,K)}
+  c.fillStyle='rgba(190,70,55,.13)';c.beginPath();c.arc(AW*.24,AH*.16,AW*.1,0,6.28);c.fill();
+  for(const [b,a,al] of [[.8,.05,.18],[.86,.04,.26]]){c.beginPath();c.moveTo(0,AH);for(let x=0;x<=AW;x+=8*K)c.lineTo(x,AH*(b-a*(.6*Math.sin(x/AW*4+b*9)+.4*Math.sin(x/AW*11))));c.lineTo(AW,AH);c.fillStyle='rgba(60,66,70,'+al+')';c.fill()}}
+ else{const g=c.createLinearGradient(0,0,AW,AH);g.addColorStop(0,'#fffaf4');g.addColorStop(.55,TINT[top[0]]||'#ffe3ee');g.addColorStop(1,TINT[top[1]||top[0]]||'#fff');c.fillStyle=g;c.fillRect(0,0,AW,AH);
+  const sun=c.createRadialGradient(AW*.75,AH*.18,10,AW*.75,AH*.18,AW*.45);sun.addColorStop(0,'rgba(255,255,255,.75)');sun.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sun;c.fillRect(0,0,AW,AH);
+  c.fillStyle='rgba(120,160,110,.3)';c.beginPath();c.ellipse(T(R0.x,0)[0],gy+6*K,AW*.36,34*K,0,0,6.28);c.fill()}
+ drawTreeOn(c,T,sc,false,gy);
+ const sv=cx;cx=c;for(const b of blooms.slice().sort((a,b)=>a.y-b.y)){const [x,y]=T(b.x,b.y);c.save();c.shadowColor='rgba(80,40,60,.22)';c.shadowBlur=8*K;drawFlower(b.k,x,y,(b.R||18)*sc,b.rot,1);c.restore()}cx=sv;
+ for(let i=0;i<40;i++){const n=ns[Math.floor(trnd(i*13)*ns.length)],[x,y]=T(n.x,n.y);c.save();c.translate(x+(trnd(i*17)-.5)*260*K,Math.min(gy,y+trnd(i*19)*300*K));c.rotate(trnd(i)*6.28);c.globalAlpha=.3+trnd(i*23)*.35;c.fillStyle=gf?'#e7a1a8':'#f39ab8';c.beginPath();c.ellipse(0,0,8*K,4*K,0,0,6.28);c.fill();c.restore()}
+ const d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();c.textAlign='center';c.textBaseline='middle';
+ if(gf){c.fillStyle='rgba(30,22,18,.9)';c.font='bold '+(48*K)+'px '+ARTFONT;const tx=AW-110*K;[...(title||'一树闲花')].forEach((ch,i)=>c.fillText(ch,tx,150*K+i*58*K));
+  c.font=(24*K)+'px '+ARTFONT;c.fillStyle='rgba(80,60,50,.8)';const sub=TREE.n+'段闲愁 化作一树花';[...sub].forEach((ch,i)=>c.fillText(ch,tx-62*K,170*K+i*30*K));
+  c.font=(22*K)+'px '+ARTFONT;c.fillText(ds,AW/2,AH-70*K);c.fillStyle='#b0302b';c.fillRect(tx-28*K,150*K+[...(title||'一树闲花')].length*58*K,56*K,56*K);c.fillStyle='#f8ecd8';c.font='bold '+(26*K)+'px '+ARTFONT;c.fillText('花',tx,178*K+[...(title||'一树闲花')].length*58*K)}
+ else{c.fillStyle='rgba(70,40,50,.88)';c.font='bold '+(54*K)+'px '+ARTFONT;c.fillText(title||'我的花',AW/2,AH-170*K);c.font=(28*K)+'px '+ARTFONT;c.fillStyle='rgba(90,60,70,.75)';c.fillText(TREE.n+' 个烦恼，开成了这一株花 · '+ds,AW/2,AH-115*K);
+  c.fillStyle='#d8434e';c.fillRect(AW-150*K,AH-205*K,64*K,64*K);c.fillStyle='#fff';c.font='bold '+(30*K)+'px '+ARTFONT;c.fillText('花',AW-118*K,AH-173*K)}
+ c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=18*K;c.strokeRect(9*K,9*K,AW-18*K,AH-18*K);c.strokeStyle=gf?'rgba(120,80,50,.4)':'rgba(120,80,90,.35)';c.lineWidth=2*K;c.strokeRect(34*K,34*K,AW-68*K,AH-68*K);
+ return c0}
+function showArt(src,fresh){const o=document.getElementById('art');document.getElementById('artimg').src=src;document.getElementById('artdl').href=src;o.style.display='flex';document.getElementById('arttip').textContent=fresh?'这棵树是你刚才一下一下打出来的 · 已收进画廊 · 长按图片保存':'长按图片可保存到相册'}
+function createArt(title){artTitle=title;const cv6=makeArt(title,false);if(!cv6){say('再多打碎几个烦恼，树才长得起来',1800);return}const src=cv6.toDataURL('image/jpeg',.9);
+ try{const sm=document.createElement('canvas');sm.width=540;sm.height=Math.round(540*cv6.height/cv6.width);sm.getContext('2d').drawImage(cv6,0,0,sm.width,sm.height);const g=JSON.parse(localStorage.getItem('flower_gallery_'+STYLE)||'[]');g.unshift(sm.toDataURL('image/jpeg',.82));localStorage.setItem('flower_gallery_'+STYLE,JSON.stringify(g.slice(0,16)))}catch(e){}
+ showArt(src,true)}
+function openGallery(){const box=document.getElementById('galgrid');box.innerHTML='';let g=[];try{g=JSON.parse(localStorage.getItem('flower_gallery_'+STYLE)||'[]')}catch(e){}
+ if(!g.length)box.innerHTML='<div style="grid-column:1/-1;padding:30px">还没有画作。打碎一些烦恼后，在菜单里点「收笔成画」</div>';
+ g.forEach(src=>{const im=document.createElement('img');im.src=src;im.onclick=e=>{e.stopPropagation();showArt(src,false)};box.appendChild(im)});document.getElementById('gal').style.display='flex'}
+function wireMoney(){const $=id=>document.getElementById(id);
+ $('artclose').onclick=e=>{e.stopPropagation();$('art').style.display='none'};$('galclose').onclick=e=>{e.stopPropagation();$('gal').style.display='none'};
+ $('art').addEventListener('pointerdown',e=>e.stopPropagation());$('gal').addEventListener('pointerdown',e=>e.stopPropagation());
+ $('arthd').onclick=e=>{e.stopPropagation();rewardAd('解锁高清画作',()=>{const c=makeArt(artTitle,true);if(c){const s=c.toDataURL('image/jpeg',.93);$('artimg').src=s;$('artdl').href=s;$('arttip').textContent='已换成高清版（2160×2700），长按图片保存'}})};
+ $('artshop').onclick=e=>{e.stopPropagation();if(MONEY.shopUrl)location.href=MONEY.shopUrl;else $('arttip').textContent='周边定制即将开放：把这幅画印成明信片、帆布袋、装饰画'};
+ $('mArt').onclick=e=>{e.stopPropagation();closeMenu();createArt(gmode==='level'?(STYLE==='gufeng'?'浮生第'+lvN+'关':'人生第 '+lvN+' 关'):gmode==='mine'?(STYLE==='gufeng'?'心中块垒':'我的烦恼，开成了花'):(STYLE==='gufeng'?'一树闲花':'闲时一株花'))};
+ $('mGal').onclick=e=>{e.stopPropagation();closeMenu();openGallery()};
+ $('mAdRain').onclick=e=>{e.stopPropagation();rewardAd('立刻'+(STYLE==='gufeng'?'落英':'花雨'),()=>{closeMenu();charge=CHARGE_MAX;useRain()})};
+ $('lvart').onclick=e=>{e.stopPropagation();createArt(STYLE==='gufeng'?'浮生第'+lvN+'关':'人生第 '+lvN+' 关')};
+ $('lvad').onclick=e=>{e.stopPropagation();rewardAd('补满三星',()=>{SAVE.stars[lvN]=3;saveLv();$('lvad').style.display='none';const t=$('lvtxt');t.innerHTML=t.innerHTML.replace(/<span style="color:#6d6488">★*<\/span>/,'')+'<div style="color:#ffd27a">已补满三星</div>'})}}
+
 // ===== 选花栏 =====
 function buildBar(){const bar=document.getElementById('fbar');bar.innerHTML='';
  for(const k of FK){const f=FL[k],lock=!unlocked.includes(k),b=document.createElement('button');b.dataset.k=k;if(lock)b.classList.add('lock');
@@ -746,7 +836,7 @@ const ORDER=['pure','piano','mute'];
 document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length]);document.getElementById('mbtn').textContent='音乐：'+MODES[A.mode].name};
 document.getElementById('sbtn').onclick=e=>{e.stopPropagation();spdI=(spdI+1)%SPD.length;document.getElementById('sbtn').textContent='速度：'+SPD[spdI].n;say('下落速度：'+SPD[spdI].n)};
 document.getElementById('rain').onclick=e=>{e.stopPropagation();useRain()};
-document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('menubtn').style.display='block';document.getElementById('hud').style.display='flex';spawnT=.2;document.getElementById('fbar').style.display='flex';if(gmode==='relax'){SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();say('闲庭信步 · 心静自然凉'+(unlocked.length<FK.length?'<br><span style="font-size:14px">打碎烦恼，会慢慢开出新的花</span>':''),2200)}else if(gmode==='mine'){SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();openMineUI()}else{unlocked=['sakura'];openSel()}};
+document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('menubtn').style.display='block';document.getElementById('hud').style.display='flex';spawnT=.2;document.getElementById('fbar').style.display='flex';if(gmode==='relax'){treeReset();blooms=[];SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();say('闲庭信步 · 心静自然凉'+(unlocked.length<FK.length?'<br><span style="font-size:14px">打碎烦恼，会慢慢开出新的花</span>':''),2200)}else if(gmode==='mine'){SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();openMineUI()}else{unlocked=['sakura'];openSel()}};
 document.getElementById('selbtn').onclick=e=>{e.stopPropagation();closeMenu();openSel()};
 let paused=false;function closeMenu(){paused=false;document.getElementById('menu').style.display='none'}
 document.getElementById('menubtn').onclick=e=>{e.stopPropagation();paused=true;aim=null;document.getElementById('selbtn').style.display=gmode==='level'?'block':'none';document.getElementById('mbtn').textContent='音乐：'+MODES[A.mode].name;document.getElementById('menu').style.display='flex'};
@@ -762,7 +852,7 @@ document.getElementById('lvnext').onclick=e=>{e.stopPropagation();startLevel(lvN
 document.getElementById('lvretry').onclick=e=>{e.stopPropagation();if(gmode==='mine'){hideCard();startMine(MINE.words,MINE.dir)}else startLevel(lvN)};
 document.getElementById('lvhome').onclick=e=>{e.stopPropagation();location.reload()};
 document.getElementById('lvback').onclick=e=>{e.stopPropagation();if(gmode==='mine'){hideCard();openMineUI()}else openSel()};
-buildBar();
+buildBar();wireMoney();
 function drawCover(){const cc=document.getElementById('covercv');if(!cc||!cc.getContext)return;const w=innerWidth,h=innerHeight;cc.width=w*DPR;cc.height=h*DPR;const c=cc.getContext('2d');if(!c||!c.scale)return;c.scale(DPR,DPR);
  let sd=42;const rnd=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};const brush=(pts,w0)=>{for(let k=0;k<3;k++){c.strokeStyle='rgba(38,28,22,'+(.55-k*.15)+')';c.lineCap='round';c.lineJoin='round';c.lineWidth=w0*(1-k*.25);c.beginPath();pts.forEach(([x,y],i)=>{const jx=x+(rnd()-.5)*1.2,jy=y+(rnd()-.5)*1.2;i?c.lineTo(jx,jy):c.moveTo(jx,jy)});c.stroke()}};
  const S=Math.min(w,h*.7);const B=[[-.05,.05],[.12,.11],[.25,.2],[.36,.24],[.5,.33]].map(([x,y])=>[x*S*1.12,y*S*1.12]);brush(B,9);
