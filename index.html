@@ -122,17 +122,15 @@ function shapePath(t){const r=t.r;cx.beginPath();
  else{cx.ellipse(0,-r*.05,r*1.08,r*.8,0,0,6.283);cx.moveTo(-r*.35,r*.62);cx.lineTo(-r*.6,r*1.05);cx.lineTo(-r*.05,r*.7)}}
 const SKIN={work:{fill:'#efe9dc',text:'#4a3f35'},mood:{fill:'#5d567a',text:'#ffffff'},life:{fill:'#77706a',text:'#ffffff'},social:{fill:'rgba(255,196,107,.22)',text:'#ffffff'}};
 const QTINT={work:'rgba(255,138,138,.3)',mood:'rgba(181,156,255,.3)',life:'rgba(127,208,255,.28)',social:'rgba(255,196,107,.26)'};
-function drawTrouble(t){const c=CATS[t.cat],B=t.type==='boss',Q=t.kind==='quote',sk=Q?{fill:QTINT[t.cat],text:'#ffffff'}:SKIN[t.cat];cx.save();cx.translate(t.x,t.y);cx.globalAlpha=.95*t.alpha;
- if(B){cx.shadowColor=c.col;cx.shadowBlur=24+8*Math.sin(t.ph*3)}
- shapePath(Q?{cat:'social',r:t.r}:t);if(t.cat==='mood'&&!Q){cx.lineWidth=(B?5:3)*2;cx.strokeStyle=c.col;cx.stroke();cx.shadowBlur=0;cx.fillStyle=sk.fill;cx.fill()}else{cx.fillStyle=sk.fill;cx.fill();cx.shadowBlur=0;cx.lineWidth=B?5:3;cx.strokeStyle=c.col;cx.stroke()}
- if(t.cat==='work'&&!Q){const w=t.r*1.05,h=t.r*.82,cc=t.r*.28;cx.beginPath();cx.moveTo(w-cc,-h);cx.lineTo(w-cc,-h+cc);cx.lineTo(w,-h+cc);cx.strokeStyle='#c8bfae';cx.lineWidth=2;cx.stroke();cx.strokeStyle='rgba(74,63,53,.18)';for(const yy of[.28,.48]){cx.beginPath();cx.moveTo(-w*.7,yy*t.r);cx.lineTo(w*.7,yy*t.r);cx.stroke()}}
- if(t.cat==='mood'&&!Q&&Math.sin(t.ph*4)>0){cx.strokeStyle='rgba(180,200,255,.6)';cx.lineWidth=1.5;for(const xx of[-.4,0,.4]){cx.beginPath();cx.moveTo(xx*t.r,t.r*.85);cx.lineTo(xx*t.r-3,t.r*1.1);cx.stroke()}}
- if(t.cat==='social'||Q){cx.beginPath();cx.ellipse(-t.r*.5,-t.r*.4,t.r*.22,t.r*.1,-.5,0,6.283);cx.fillStyle='rgba(255,255,255,.35)';cx.fill()}
- if(t.shield){cx.setLineDash([6,6]);cx.beginPath();cx.arc(0,0,t.r*1.25,0,6.283);cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.stroke();cx.setLineDash([])}
- const hpw=t.r*1.2;cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(-hpw/2,Math.max(t.r*.42,21),hpw,B?7:4);cx.fillStyle=c.col;cx.fillRect(-hpw/2,Math.max(t.r*.42,21),hpw*(1-t.dmg/t.hp),B?7:4);
- cx.fillStyle=sk.text;cx.font=(B?'bold 22px ':'bold 15px ')+'"PingFang SC","Microsoft YaHei"';if(t.w.length>(Q?4:5)&&!B){const h=Math.ceil(t.w.length/2);cx.fillText(t.w.slice(0,h),0,-10);cx.fillText(t.w.slice(h),0,9)}else cx.fillText(t.w,0,-1);
- cx.font='bold 11px "PingFang SC","Microsoft YaHei"';cx.fillStyle=c.col;const tag={zig:'乱窜',split:'会分裂',grow:'越想越大',stealth:'会躲',shield:'护盾',cluster:'抱团',boss:'BOSS'}[t.type];cx.fillText(c.name+(tag?'·'+tag:''),0,-t.r*(t.cat==='mood'?1.02:.95)-6);
+function drawTrouble(t){const B=t.type==='boss',r=t.r;cx.save();cx.translate(t.x,t.y);cx.globalAlpha=.95*t.alpha;
+ if(B){cx.shadowColor='#ff9cc0';cx.shadowBlur=22+8*Math.sin(t.ph*3)}
+ cx.beginPath();cx.arc(0,0,r,0,6.283);cx.fillStyle=B?'rgba(52,42,76,.92)':'rgba(70,64,90,.86)';cx.fill();cx.shadowBlur=0;cx.lineWidth=B?3:2;cx.strokeStyle='rgba(225,215,245,.55)';cx.stroke();
+ if(t.dmg>0){cx.beginPath();cx.arc(0,0,r-3,-1.571,-1.571+6.283*(1-t.dmg/t.hp));cx.strokeStyle='rgba(255,182,210,.85)';cx.lineWidth=2.5;cx.stroke()}
+ if(t.shield){cx.setLineDash([6,6]);cx.beginPath();cx.arc(0,0,r+7,0,6.283);cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=2;cx.stroke();cx.setLineDash([])}
+ cx.fillStyle='#f1ecfb';cx.textAlign='center';cx.textBaseline='middle';cx.font=(B?'bold 21px ':'bold 15px ')+'"PingFang SC","Microsoft YaHei"';
+ if(t.w.length>4&&!B){const h=Math.ceil(t.w.length/2);cx.fillText(t.w.slice(0,h),0,-9);cx.fillText(t.w.slice(h),0,10)}else cx.fillText(t.w,0,0);
  cx.restore()}
+
 // ===== 击碎特效：每类烦恼碎法不同 =====
 let fx=[];
 function breakFx(t,crit,kind){if(t.kind&&t.kind!=='word'&&t.kind!=='quote'){enemyFx(t,crit);return}const x=t.x,y=t.y,s=t.type==='boss'?2.2:1,R=()=>Math.random();
@@ -392,7 +390,7 @@ function drawEnemy(t){const r=t.r,B=t.type==='boss',k=t.kind;cx.save();cx.transl
  if(t.arc!==undefined){cx.beginPath();cx.arc(t.x,t.y,t.r*1.35,t.arc,t.arc+2.1);cx.strokeStyle='#ffe27a';cx.lineWidth=6;cx.lineCap='round';cx.stroke();cx.lineCap='butt'}
  cx.textAlign='center';cx.textBaseline='middle';
  if(B){cx.font='bold 18px "PingFang SC","Microsoft YaHei"';cx.fillStyle='#fff';cx.fillText(t.bossName,t.x,t.y-t.r-16)}
- else if(t.kind==='gift'){cx.font='bold 11px "PingFang SC","Microsoft YaHei"';cx.fillStyle='#ffd27a';cx.fillText('幸运花苞',t.x,t.y-t.r-9)}else{const tag={zig:'乱窜',split:'会分裂',grow:'越变越大',stealth:'会躲',shield:'护盾',cluster:'抱团'}[t.type];cx.font='bold 11px "PingFang SC","Microsoft YaHei"';cx.fillStyle=CATS[t.cat].col;cx.fillText(CATS[t.cat].name+(tag?'·'+tag:''),t.x,t.y-t.r-9)}}
+ else if(t.kind==='gift'){cx.font='bold 11px "PingFang SC","Microsoft YaHei"';cx.fillStyle='#ffd27a';cx.fillText('幸运花苞',t.x,t.y-t.r-9)}else{}}
 // ---- 击碎特效（物件版）----
 function enemyFx(t,crit){const k=t.kind,x=t.x,y=t.y,s=t.type==='boss'?2:1,R=()=>Math.random();
  const pebs=(col,n)=>{for(let i=0;i<n*s;i++){const a=-R()*3.14,v=80+R()*200;fx.push({k:'peb',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:R()*6,vr:(R()-.5)*8,sz:3+R()*6,life:2+R()*.5,col})}};
@@ -486,7 +484,7 @@ const LIFE_CAT_BEAT={};
 // ===== 人生 200 关：每 5 关一个人生难题，掉下来的是别人说的话，打碎弹出回怼 =====
 const lifeTopic=n=>LIFE[Math.min(LIFE.length-1,Math.floor((n-1)/5))];
 let recentQ=[],replies=[];
-function quoteR(s){const L=s.length>4?Math.ceil(s.length/2):s.length;return Math.max(36,L*9+18)}
+function quoteR(s){const L=s.length>4?Math.ceil(s.length/2):s.length;return Math.max(32,L*8+16)}
 function spawnQuote(type){const tp=gmode==='level'&&LV?lifeTopic(LV.n):LIFE[Math.random()*LIFE.length|0];let q;
  for(let i=0;i<12;i++){q=tp.q[Math.random()*tp.q.length|0];if(!recentQ.includes(q[0]))break}recentQ.push(q[0]);if(recentQ.length>4)recentQ.shift();
  if(type==='split'||type==='cluster')type='normal';if(type==='shield'&&!unlocked.includes(beatFlower(tp.cat)))type='normal';
