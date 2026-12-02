@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>花飞花谢花满天 · Flower</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1a2e;font-family:"PingFang SC","Microsoft YaHei",sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;background:rgba(29,26,46,.55);transition:opacity .6s}
+#ui.hide{opacity:0;pointer-events:none}
+h1{font-size:34px;margin:0 0 6px;letter-spacing:4px;color:#ffd9e6;text-shadow:0 0 18px #ff8fb8}
+h2{font-size:18px;margin:0 0 26px;letter-spacing:8px;color:#e6c9ff;font-weight:400}
+p{margin:4px 18px;font-size:15px;color:#e8e0f2;line-height:1.7}
+button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:30px;background:linear-gradient(90deg,#ff9cc0,#c89cff);color:#fff;letter-spacing:4px}
+#hud{position:fixed;top:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;color:#ffe3ee;font-size:15px;pointer-events:none;text-shadow:0 0 6px #000}
+#msg{position:fixed;left:0;right:0;top:42%;text-align:center;color:#fff;font-size:22px;letter-spacing:2px;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #ff8fb8}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="score">绽放 0</span><span id="combo"></span><span id="sky">花满天 0%</span></div>
+<div id="msg"></div>
+<div id="ui">
+  <h1>花飞花谢花满天</h1>
+  <h2>F L O W E R</h2>
+  <p>烦恼会从天上慢慢飘下来。</p>
+  <p>点击或拖动屏幕，用花朵把它们击碎，</p>
+  <p>每一个烦恼都会变成一朵花，开满整片天空。</p>
+  <p style="font-size:13px;color:#b9a9d6">没有失败，没有倒计时，慢慢来就好</p>
+  <button id="start">开始</button>
+</div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+let W,H,DPR=Math.min(2,window.devicePixelRatio||1);
+function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(DPR,0,0,DPR,0,0)}
+rs();addEventListener('resize',rs);
+const WORDS=['加班','内耗','焦虑','通勤','KPI','催促','失眠','压力','内卷','房贷','早起','改稿','开会','没回消息','想太多','不被理解','月底','emo','DDL','社交'];
+const PALETTE=[['#ff9cc0','#ffd3e2'],['#c89cff','#ead9ff'],['#ffd27a','#fff0c4'],['#8fd3ff','#d8f1ff'],['#9cf0c0','#dcffeb'],['#ff9f8f','#ffd8cf']];
+const CHIME=[523.3,587.3,659.3,784,880,1046.5,1174.7];
+let troubles=[],shots=[],petals=[],blooms=[],stars=[],score=0,combo=0,comboT=0,running=false,spawnT=0,last=0,ac=null,bloomGoal=120,won=false;
+for(let i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,t:Math.random()*6});
+function tone(i){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=CHIME[i%CHIME.length]*(i>=CHIME.length?2:1);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.2);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.3)}catch(e){}}
+function spawn(){const w=WORDS[Math.random()*WORDS.length|0];const r=26+w.length*6;troubles.push({w,x:r+Math.random()*(W-2*r),y:-r,r,vy:18+Math.random()*22,ph:Math.random()*6,hp:w.length>2?2:1,hit:0})}
+function flowerShape(x,y,r,n,rot,c1,c2,a){cx.save();cx.translate(x,y);cx.rotate(rot);cx.globalAlpha=a;for(let i=0;i<n;i++){cx.rotate(Math.PI*2/n);cx.beginPath();cx.ellipse(r*.55,0,r*.55,r*.28,0,0,Math.PI*2);const g=cx.createRadialGradient(r*.3,0,1,r*.55,0,r*.6);g.addColorStop(0,c2);g.addColorStop(1,c1);cx.fillStyle=g;cx.fill()}cx.beginPath();cx.arc(0,0,r*.2,0,Math.PI*2);cx.fillStyle='#fff6c9';cx.fill();cx.restore()}
+let aim=null,holdT=0;
+function shoot(tx,ty){const sx=W/2,sy=H-40,dx=tx-sx,dy=ty-sy,d=Math.hypot(dx,dy)||1,sp=620;const p=PALETTE[Math.random()*PALETTE.length|0];shots.push({x:sx,y:sy,vx:dx/d*sp,vy:dy/d*sp,rot:0,c:p,life:2})}
+function pt(e){const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY}}
+cv.addEventListener('pointerdown',e=>{if(!running)return;aim=pt(e);holdT=0;shoot(aim.x,aim.y)});
+cv.addEventListener('pointermove',e=>{if(aim)aim=pt(e)});
+addEventListener('pointerup',()=>aim=null);
+function burst(t,c){const n=t.hit?16:10;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*160;petals.push({x:t.x,y:t.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,rot:Math.random()*6,vr:(Math.random()-.5)*6,c:c[Math.random()*2|0],life:1.6+Math.random()})}}
+function bloom(x,y,c){blooms.push({x,y:Math.min(y,H-20),r:0,R:14+Math.random()*16,n:5+(Math.random()*3|0),rot:Math.random()*6,c,sw:Math.random()*6})}
+function say(s){const m=document.getElementById('msg');m.textContent=s;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,1600)}
+const PRAISE=['烦恼开成了花','慢慢来，也很好','今天也辛苦啦','呼——轻松一点了吧','你已经做得很好了'];
+function step(dt){
+ if(aim){holdT+=dt;if(holdT>.16){holdT=0;shoot(aim.x,aim.y)}}
+ spawnT-=dt;if(spawnT<=0){spawn();spawnT=1.1+Math.random()*1.2}
+ if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
+ for(const t of troubles){t.ph+=dt;t.y+=t.vy*dt;t.x+=Math.sin(t.ph*1.3)*12*dt}
+ // troubles that reach bottom just fade into falling petals (花谢), no penalty
+ for(const t of troubles)if(t.y>H+t.r){t.gone=1}
+ for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=dt*8;s.life-=dt;
+  for(const t of troubles){if(!t.gone&&Math.hypot(s.x-t.x,s.y-t.y)<t.r+10){s.life=0;t.hit++;burst(t,s.c);
+    if(t.hit>=t.hp){t.gone=1;score++;combo++;comboT=1.6;tone(combo-1);bloom(t.x,H-20-Math.random()*H*.85*Math.min(1,score/bloomGoal+.2),s.c);if(combo>0&&combo%5==0)say(PRAISE[Math.random()*PRAISE.length|0]);
+     if(score>=bloomGoal&&!won){won=true;say('花 满 天 🌸');for(let i=0;i<40;i++)bloom(Math.random()*W,Math.random()*H,PALETTE[i%6]);}}
+    break}}}
+ shots=shots.filter(s=>s.life>0&&s.y>-40&&s.x>-40&&s.x<W+40);troubles=troubles.filter(t=>!t.gone);
+ for(const p of petals){p.vy+=70*dt;p.vx*=.99;p.x+=p.vx*dt+Math.sin(p.rot)*10*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.life-=dt}
+ petals=petals.filter(p=>p.life>0);
+ for(const b of blooms){b.r+=(b.R-b.r)*dt*3;b.sw+=dt}
+ if(blooms.length>400)blooms.splice(0,blooms.length-400);
+ document.getElementById('score').textContent='绽放 '+score;
+ document.getElementById('combo').textContent=combo>1?('连击 ×'+combo):'';
+ document.getElementById('sky').textContent='花满天 '+Math.min(100,Math.round(score/bloomGoal*100))+'%';
+}
+function draw(){
+ const g=cx.createLinearGradient(0,0,0,H);const k=Math.min(1,score/bloomGoal);
+ g.addColorStop(0,`rgb(${29+60*k},${26+30*k},${46+50*k})`);g.addColorStop(1,`rgb(${60+120*k},${40+60*k},${80+60*k})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ for(const s of stars){s.t+=.02;cx.globalAlpha=.4+.4*Math.sin(s.t);cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.28);cx.fill()}cx.globalAlpha=1;
+ for(const b of blooms)flowerShape(b.x+Math.sin(b.sw)*2,b.y,b.r,b.n,b.rot+Math.sin(b.sw*.7)*.1,b.c[0],b.c[1],.85);
+ for(const t of troubles){cx.globalAlpha=.9;cx.beginPath();cx.arc(t.x,t.y,t.r,0,6.28);cx.fillStyle=t.hit?'rgba(120,110,140,.75)':'rgba(70,64,90,.85)';cx.fill();cx.strokeStyle='rgba(200,190,230,.5)';cx.lineWidth=2;cx.stroke();cx.globalAlpha=1;cx.fillStyle='#e9e4f5';cx.font='bold 16px "PingFang SC","Microsoft YaHei"';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t.w,t.x,t.y)}
+ for(const s of shots)flowerShape(s.x,s.y,11,5,s.rot,s.c[0],s.c[1],1);
+ for(const p of petals){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.min(1,p.life);cx.beginPath();cx.ellipse(0,0,6,3,0,0,6.28);cx.fillStyle=p.c;cx.fill();cx.restore()}
+ cx.globalAlpha=1;flowerShape(W/2,H-40,22,6,performance.now()/900,'#ff9cc0','#ffe3ee',1);
+}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running)step(dt);draw();requestAnimationFrame(loop)}
+document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;tone(0);say('把烦恼，变成花吧')};
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
