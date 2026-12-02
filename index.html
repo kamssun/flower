@@ -31,12 +31,14 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
   <p>烦恼会从天上慢慢飘下来。</p>
   <p>点击或拖动屏幕，用花朵把它们击碎，</p>
   <p>每一个烦恼都会变成一朵花，开满整片天空。</p>
-  <p>一天分五章：清晨、上午、午后、深夜、周末。</p>
-  <p>每通关一章，解锁一朵新的花，每朵花都是一种武器。</p>
+  <p>五朵花各是一种武器，底部随时切换。</p>
   <p>烦恼分<span style="color:#ff8a8a">工作</span>、<span style="color:#b59cff">情绪</span>、<span style="color:#7fd0ff">生活</span>、<span style="color:#ffc46b">社交</span>四类，用对的花有「克制」双倍伤害；攒满能量，可以放一场「花雨」。</p>
   <p style="font-size:13px;color:#b9a9d6">没有失败，没有倒计时，慢慢来就好</p>
-  <p style="margin-top:20px">选一段背景音乐</p>
-  <div class="mus"><button data-m="piano" class="on">🎹 钢琴</button><button data-m="healing">🌙 治愈</button><button data-m="nature">🌿 自然</button><button data-m="mute">🎵 只要音效</button></div>
+  <p style="margin-top:18px">选一种玩法</p>
+  <div class="mus" id="gm"><button data-g="relax" class="on">🌸 随心解压</button><button data-g="story">🌙 一天的故事</button></div>
+  <p style="font-size:13px;color:#b9a9d6;margin-top:6px" id="gmtip">五朵花全部可用，没有关卡和Boss，想打多久打多久</p>
+  <p style="margin-top:14px">选一段背景音乐</p>
+  <div class="mus" id="mm"><button data-m="piano" class="on">🎹 钢琴</button><button data-m="healing">🌙 治愈</button><button data-m="nature">🌿 自然</button><button data-m="mute">🎵 只要音效</button></div>
   <button id="start">开始</button>
 </div>
 <div id="fbar"></div>
@@ -83,7 +85,8 @@ const ch=()=>CH[chI];
 function pickWord(){const P=ch().pool,cats=Object.keys(P);for(let tries=0;tries<20;tries++){const cat=cats[Math.random()*cats.length|0],w=P[cat][Math.random()*P[cat].length|0];if(!recent.includes(w)||tries>15){recent.push(w);if(recent.length>6)recent.shift();return{w,cat}}}}
 function mk(w,cat,type,x,y,o){const r=(o&&o.r)||28+w.length*6,sp=1+lap*.25;
  return Object.assign({w,cat,type,x:x??(r+Math.random()*(W-2*r)),y:y??-r,r,r0:r,vy:(16+Math.random()*18)*sp*(type==='zig'?1.4:1),ph:Math.random()*6,hp:w.length>2?3:2,dmg:0,id:Math.random(),alpha:1,shield:type==='shield'},o||{})}
-function spawn(){let type=ch().types[Math.random()*ch().types.length|0];const {w,cat}=pickWord();
+const RELAX_TYPES=['normal','normal','normal','split','cluster','grow','zig'];
+function spawn(){let type=gmode==='relax'?RELAX_TYPES[Math.random()*RELAX_TYPES.length|0]:ch().types[Math.random()*ch().types.length|0];const {w,cat}=pickWord();
  if(type==='shield'&&!unlocked.includes(beatFlower(cat)))type='normal';
  if(type==='cluster'){const gid=Math.random(),x0=90+Math.random()*(W-180);for(let i=0;i<3;i++){const p=pickWord();troubles.push(mk(p.w,p.cat,'cluster',x0+(i-1)*58,-40-i*30,{gid,r:30,hp:2}))}return}
  troubles.push(mk(w,cat,type))}
@@ -187,8 +190,9 @@ function step(dt){
  if(state==='clear'){clearT-=dt;if(clearT<=0)nextChapter()}
  if(aim){holdT+=dt;if(holdT>FL[cur].cd){holdT=0;fire(aim.x,aim.y)}}
  if(state==='play'){
-  if(!boss&&chKills>=ch().goal)spawnBoss();
-  spawnT-=dt;if(spawnT<=0&&!boss){spawn();spawnT=Math.max(.45,(1.15-chKills/ch().goal*.4)/(1+lap*.3))*(.8+Math.random()*.5)/spm()}
+  if(gmode==='relax'){themeT+=dt;if(themeT>75){themeT=0;chI=(chI+1)%CH.length;say(ch().name,1600)}}
+  else if(!boss&&chKills>=ch().goal)spawnBoss();
+  spawnT-=dt;if(spawnT<=0&&!boss){spawn();spawnT=(gmode==='relax'?1.25:1)*Math.max(.45,(1.15-chKills/ch().goal*.4)/(1+lap*.3))*(.8+Math.random()*.5)/spm()}
   if(boss){minionT-=dt;if(minionT<=0&&boss.y>0){const p=pickWord();troubles.push(mk(p.w,p.cat,'normal',boss.x,boss.y+boss.r,{r:26,hp:1,vy:60}));minionT=2.4}}}
  if(rainT>0){rainT-=dt;for(let i=0;i<3;i++){const k=unlocked[Math.random()*unlocked.length|0];shots.push({k,x:Math.random()*W,y:-20,vx:(Math.random()-.5)*60,vy:520+Math.random()*200,rot:Math.random()*6,life:3,hits:{},rain:1})}}
  if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
@@ -213,7 +217,7 @@ function step(dt){
  stepFx(dt);
  for(const f of floats){f.y-=30*dt;f.life-=dt}floats=floats.filter(f=>f.life>0);
  for(const b of blooms){b.r+=(b.R-b.r)*dt*3;b.sw+=dt}if(blooms.length>420)blooms.splice(0,blooms.length-420);
- document.getElementById('score').textContent=ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
+ document.getElementById('score').textContent=gmode==='relax'?('随心 · '+ch().name):ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
  document.getElementById('combo').textContent=combo>1?('连击 ×'+combo):'';
  document.getElementById('sky').textContent='绽放 '+score;
  const rb=document.getElementById('rain');rb.style.display=running?'block':'none';rb.classList.toggle('full',charge>=CHARGE_MAX);rb.textContent=charge>=CHARGE_MAX?'🌸 花雨':('花雨 '+Math.round(charge/CHARGE_MAX*100)+'%');
@@ -248,12 +252,15 @@ function buildBar(){const bar=document.getElementById('fbar');bar.innerHTML='';
  updBar()}
 function updBar(){document.querySelectorAll('#fbar button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur))}
 let pick='piano';
-document.querySelectorAll('.mus button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('.mus button').forEach(x=>x.classList.toggle('on',x===b))});
+document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('#mm button').forEach(x=>x.classList.toggle('on',x===b))});
+let gmode='relax',themeT=0;
+const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',story:'一天分五章，逐章解锁新花，每章末有一个Boss'};
+document.querySelectorAll('#gm button').forEach(b=>b.onclick=()=>{gmode=b.dataset.g;document.querySelectorAll('#gm button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gmtip').textContent=GTIP[gmode]});
 const ORDER=['piano','healing','nature','mute'];
 document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length])};
 document.getElementById('sbtn').onclick=e=>{e.stopPropagation();spdI=(spdI+1)%SPD.length;document.getElementById('sbtn').textContent=SPD[spdI].n;say('下落速度：'+SPD[spdI].n)};
 document.getElementById('rain').onclick=e=>{e.stopPropagation();useRain()};
-document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('mbtn').style.display='block';document.getElementById('sbtn').style.display='block';document.getElementById('fbar').style.display='flex';say(CH[0].name,1800)};
+document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('mbtn').style.display='block';document.getElementById('sbtn').style.display='block';document.getElementById('fbar').style.display='flex';if(gmode==='relax'){unlocked=FK.slice();buildBar();say('随心解压 · 想打多久打多久',2000)}else say(CH[0].name,1800)};
 buildBar();
 
 // ===== 音乐引擎：全部用 WebAudio 实时合成，无外部音频文件 =====
