@@ -186,7 +186,7 @@ function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.c
  if(t.shield){if(crit){t.shield=false;floatTxt(t.x,t.y-t.r-8,'护盾破碎！',CATS[t.cat].col);burst(t.x,t.y,['#ffffff','#e6e0ff'],16);sfxHit()}else{floatTxt(t.x,t.y-t.r-8,'要用'+FL[beatFlower(t.cat)].name,'#ffffff')}return}
  const d=base*(crit?2:1);t.dmg+=d;burst(t.x,t.y,f.c,crit?14:8);
  if(t.type==='grow')t.r=Math.max(t.r0,t.r-8);
- if(crit)floatTxt(t.x,t.y-t.r-6,'克制！',CATS[t.cat].col);
+ if(crit)floatTxt(t.x,t.y-t.r-6,'绝配！',CATS[t.cat].col);
  if(t.dmg<t.hp){sfxHit();return}
  t.gone=1;breakFx(t,crit,kind);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'花雨能量 +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
  lvOnBreak(t,kind,crit);const by=H-210-Math.random()*(H-280);if(gmode!=='mine')bloom(t.x,by,kind);if(crit&&gmode!=='mine')bloom(t.x+(Math.random()-.5)*60,by-20,kind);
