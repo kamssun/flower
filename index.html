@@ -18,6 +18,9 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
 #fbar{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-around;padding:6px 4px 10px;background:rgba(20,16,34,.55);z-index:5}#fbar button{margin:0;padding:4px 2px;width:19%;border-radius:14px;background:transparent;border:2px solid transparent;color:#f3ecff;font-size:13px;letter-spacing:0;display:flex;flex-direction:column;align-items:center;line-height:1.3}#fbar button.on{border-color:#ffb3d0;background:rgba(255,255,255,.1)}#fbar small{font-size:11px}
 #rain{position:fixed;right:12px;top:38px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5;display:none}#rain.full{background:linear-gradient(90deg,#ff9cc0,#c89cff);border-color:transparent;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.08)}}#fbar button.lock{opacity:.55}
 #sbtn{position:fixed;left:12px;top:80px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5}
+#selbtn{position:fixed;left:12px;top:122px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5;display:none}
+#lvcard{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:rgba(20,16,34,.4)}#lvcard .box{background:rgba(40,32,64,.94);border-radius:22px;padding:22px 24px;text-align:center;color:#fff;min-width:250px}#lvcard button{margin:12px 5px 0;padding:10px 18px;font-size:16px;letter-spacing:1px}#lvcard button.g{background:rgba(255,255,255,.14)}
+#lvsel{position:fixed;inset:0;display:none;flex-direction:column;z-index:19;background:rgba(24,20,40,.97);color:#fff;padding:14px 10px 12px}#lvhead{text-align:center;font-size:16px;line-height:1.6;margin-bottom:8px}#lvgrid{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:4px;align-content:start}.lv{margin:0;padding:8px 0;font-size:17px;border-radius:12px;background:rgba(255,255,255,.1);letter-spacing:0;line-height:1.2}.lv small{display:block;font-size:10px;color:#ffd27a}.lv.lk{opacity:.4}.lv.bs{border:1px solid #ff9cc0}
 #msg{position:fixed;left:6%;right:6%;top:38%;line-height:1.6;text-align:center;color:#fff;font-size:22px;letter-spacing:2px;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #ff8fb8}
 </style>
 </head>
@@ -35,7 +38,7 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
   <p>烦恼分<span style="color:#ff8a8a">工作</span>、<span style="color:#b59cff">情绪</span>、<span style="color:#7fd0ff">生活</span>、<span style="color:#ffc46b">社交</span>四类，用对的花有「克制」双倍伤害；攒满能量，可以放一场「花雨」。</p>
   <p style="font-size:13px;color:#b9a9d6">没有失败，没有倒计时，慢慢来就好</p>
   <p style="margin-top:18px">选一种玩法</p>
-  <div class="mus" id="gm"><button data-g="relax" class="on">🌸 随心解压</button><button data-g="story">🌙 一天的故事</button></div>
+  <div class="mus" id="gm"><button data-g="relax" class="on">🌸 随心解压</button><button data-g="level">🏆 闯关 200 关</button></div>
   <p style="font-size:13px;color:#b9a9d6;margin-top:6px" id="gmtip">五朵花全部可用，没有关卡和Boss，想打多久打多久</p>
   <p style="margin-top:14px">选一段背景音乐</p>
   <div class="mus" id="mm"><button data-m="pure" class="on">✨ 纯净</button><button data-m="piano">🎹 钢琴</button><button data-m="mute">🔇 只要音效</button></div>
@@ -43,6 +46,9 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
 </div>
 <div id="fbar"></div>
 <button id="sbtn" style="display:none">🙂 正常</button>
+<button id="selbtn">📋 选关</button>
+<div id="lvcard"><div class="box"><div id="lvtxt"></div><button id="lvnext">下一关</button><button id="lvretry" class="g">再玩一次</button><button id="lvback" class="g">选关</button></div></div>
+<div id="lvsel"><div id="lvhead"></div><div id="lvgrid"></div><button id="lvhome" style="margin:10px auto 0;padding:9px 26px;font-size:15px;background:rgba(255,255,255,.14)">返回首页</button></div>
 <button id="rain">花雨 0%</button>
 <button id="mbtn" style="display:none">🎹 钢琴</button>
 <script>
@@ -82,11 +88,11 @@ const CHARGE_MAX=24;
 let troubles=[],shots=[],petals=[],blooms=[],stars=[],ripples=[],floats=[],score=0,combo=0,comboT=0,running=false,spawnT=0,minionT=0,last=0;
 for(let i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,t:Math.random()*6});
 const ch=()=>CH[chI];
-function pickWord(){const P=ch().pool,cats=Object.keys(P);for(let tries=0;tries<20;tries++){const cat=cats[Math.random()*cats.length|0],w=P[cat][Math.random()*P[cat].length|0];if(!recent.includes(w)||tries>15){recent.push(w);if(recent.length>6)recent.shift();return{w,cat}}}}
+function pickWord(){const P=(gmode==='level'&&LV)?LV.th.pool:ch().pool,cats=Object.keys(P);for(let tries=0;tries<20;tries++){const cat=cats[Math.random()*cats.length|0],w=P[cat][Math.random()*P[cat].length|0];if(!recent.includes(w)||tries>15){recent.push(w);if(recent.length>6)recent.shift();return{w,cat}}}}
 function mk(w,cat,type,x,y,o){const r=(o&&o.r)||28+w.length*6,sp=1+lap*.25;
- return Object.assign({w,cat,type,x:x??(r+Math.random()*(W-2*r)),y:y??-r,r,r0:r,vy:(16+Math.random()*18)*sp*(type==='zig'?1.4:1),ph:Math.random()*6,hp:w.length>2?3:2,dmg:0,id:Math.random(),alpha:1,shield:type==='shield'},o||{})}
+ const T=Object.assign({w,cat,type,x:x??(r+Math.random()*(W-2*r)),y:y??-r,r,r0:r,vy:(16+Math.random()*18)*sp*(type==='zig'?1.4:1),ph:Math.random()*6,hp:w.length>2?3:2,dmg:0,id:Math.random(),alpha:1,shield:type==='shield'},o||{});if(gmode==='level'&&LV&&type!=='boss'){T.vy*=LV.speed;T.hp+=LV.hpAdd}return T}
 const RELAX_TYPES=['normal','normal','normal','split','cluster','grow','zig'];
-function spawn(){let type=gmode==='relax'?RELAX_TYPES[Math.random()*RELAX_TYPES.length|0]:ch().types[Math.random()*ch().types.length|0];const {w,cat}=pickWord();
+function spawn(){let type=gmode==='level'?LV.types[Math.random()*LV.types.length|0]:gmode==='relax'?RELAX_TYPES[Math.random()*RELAX_TYPES.length|0]:ch().types[Math.random()*ch().types.length|0];const {w,cat}=pickWord();
  if(type==='shield'&&!unlocked.includes(beatFlower(cat)))type='normal';
  if(type==='cluster'){const gid=Math.random(),x0=90+Math.random()*(W-180);for(let i=0;i<3;i++){const p=pickWord();troubles.push(mk(p.w,p.cat,'cluster',x0+(i-1)*58,-40-i*30,{gid,r:30,hp:2}))}return}
  troubles.push(mk(w,cat,type))}
@@ -175,9 +181,9 @@ function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.c
  if(crit)floatTxt(t.x,t.y-t.r-6,'克制！',CATS[t.cat].col);
  if(t.dmg<t.hp){sfxHit();return}
  t.gone=1;breakFx(t,crit,kind);score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
- const by=H-130-Math.random()*(H-200);bloom(t.x,by,kind);if(crit)bloom(t.x+(Math.random()-.5)*60,by-20,kind);
+ lvOnBreak(t,kind,crit);const by=H-130-Math.random()*(H-200);bloom(t.x,by,kind);if(crit)bloom(t.x+(Math.random()-.5)*60,by-20,kind);
  if(t.type==='split'&&t.r0>24){for(const dx of[-26,26])troubles.push(mk(t.w,t.cat,'normal',t.x+dx,t.y,{r:t.r0*.6,hp:1,vy:t.vy*1.3}));floatTxt(t.x,t.y,'分裂了',CATS[t.cat].col)}
- if(t===boss){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);sfxWin();chapterClear();return}
+ if(t===boss){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);if(gmode!=='level'){sfxWin();chapterClear()}return}
  if(t.type!=='boss'&&state==='play'&&!boss)chKills++;
  if(combo%5===0)say(PRAISE[Math.random()*PRAISE.length|0])}
 function chapterClear(){state='clear';clearT=4.2;troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});
@@ -189,7 +195,7 @@ function nearest(x,y){let b=null,bd=1e9;for(const t of troubles){if(t.gone)conti
 function step(dt){
  if(state==='clear'){clearT-=dt;if(clearT<=0)nextChapter()}
  if(aim){holdT+=dt;if(holdT>FL[cur].cd){holdT=0;fire(aim.x,aim.y)}}
- if(state==='play'){
+ if(gmode==='level')lvStep(dt);else if(state==='play'){
   if(gmode==='relax'){themeT+=dt;if(themeT>75){themeT=0;chI=(chI+1)%CH.length;say(ch().name,1600)}}
   else if(!boss&&chKills>=ch().goal)spawnBoss();
   spawnT-=dt;if(spawnT<=0&&!boss){spawn();spawnT=(gmode==='relax'?1.25:1)*Math.max(.45,(1.15-chKills/ch().goal*.4)/(1+lap*.3))*(.8+Math.random()*.5)/spm()}
@@ -203,7 +209,7 @@ function step(dt){
    if(t.type==='grow')t.r=Math.min(t.r0*1.9,t.r+5*dt);
    if(t.type==='stealth')t.alpha=.15+.85*Math.abs(Math.sin(t.ph*1.1));
    t.x=Math.max(t.r,Math.min(W-t.r,t.x));
-   if(t.y>H-100+t.r){t.gone=1;burst(t.x,H-100,['#776c90','#a89cc0'],6)}}}
+   if(t.y>H-100+t.r){t.gone=1;if(gmode==='level'&&state==='play'&&t.type!=='boss')lvEsc++;burst(t.x,H-100,['#776c90','#a89cc0'],6)}}}
  for(const s of shots){const f=FL[s.k];
   if(f.home&&!s.rain){const t=nearest(s.x,s.y);if(t){const sp=Math.hypot(s.vx,s.vy),a0=Math.atan2(s.vy,s.vx),a1=Math.atan2(t.y-s.y,t.x-s.x);let da=a1-a0;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const a=a0+Math.max(-4*dt,Math.min(4*dt,da));s.vx=Math.cos(a)*sp;s.vy=Math.sin(a)*sp}}
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=dt*(s.k==='sunflower'?3:8);s.life-=dt;
@@ -217,7 +223,7 @@ function step(dt){
  stepFx(dt);
  for(const f of floats){f.y-=30*dt;f.life-=dt}floats=floats.filter(f=>f.life>0);
  for(const b of blooms){b.r+=(b.R-b.r)*dt*3;b.sw+=dt}if(blooms.length>420)blooms.splice(0,blooms.length-420);
- document.getElementById('score').textContent=gmode==='relax'?('随心 · '+ch().name):ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
+ document.getElementById('score').textContent=(gmode==='level'&&LV)?('第'+lvN+'关 · '+({pic:'拼画',flower:LV.goal.fk?FL[LV.goal.fk].name:'',cat:LV.goal.cat?CATS[LV.goal.cat].name:'',combo:'连击',boss:'Boss'}[LV.goal.k])+(LV.goal.k==='boss'?'':' '+Math.min(lvProg,lvTotal())+'/'+lvTotal())):gmode==='relax'?('随心 · '+ch().name):ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
  document.getElementById('combo').textContent=combo>1?('连击 ×'+combo):'';
  document.getElementById('sky').textContent='绽放 '+score;
  const rb=document.getElementById('rain');rb.style.display=running?'block':'none';rb.classList.toggle('full',charge>=CHARGE_MAX);rb.textContent=charge>=CHARGE_MAX?'🌸 花雨':('花雨 '+Math.round(charge/CHARGE_MAX*100)+'%');
@@ -225,10 +231,11 @@ function step(dt){
 function mix(a,b,k){return a.map((v,i)=>Math.round(v+(b[i]-v)*k))}
 let skyA=CH[0].sky;
 function draw(){
- const tgt=ch().sky;skyA=[mix(skyA[0],tgt[0],.02),mix(skyA[1],tgt[1],.02)];
+ const tgt=(gmode==='level'&&LV)?LV.th.sky:ch().sky;skyA=[mix(skyA[0],tgt[0],.02),mix(skyA[1],tgt[1],.02)];
  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${skyA[0]})`);g.addColorStop(1,`rgb(${skyA[1]})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);
  for(const s of stars){s.t+=.02;cx.globalAlpha=.3+.4*Math.sin(s.t);cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.28);cx.fill()}cx.globalAlpha=1;
  for(const b of blooms)drawFlower(b.k,b.x+Math.sin(b.sw)*2,b.y,b.r,b.rot+Math.sin(b.sw*.7)*.1,.88);
+ drawLevel();
  cx.textAlign='center';cx.textBaseline='middle';
  const groups={};for(const t of troubles)if(t.gid){(groups[t.gid]=groups[t.gid]||[]).push(t)}
  cx.strokeStyle='rgba(255,196,107,.5)';cx.lineWidth=2;for(const k in groups){const g2=groups[k];for(let i=1;i<g2.length;i++){cx.beginPath();cx.moveTo(g2[i-1].x,g2[i-1].y);cx.lineTo(g2[i].x,g2[i].y);cx.stroke()}}
@@ -241,26 +248,117 @@ function draw(){
  cx.globalAlpha=1;drawFlower(cur,LX(),LY(),26,performance.now()/900,1);
 }
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running)step(dt);draw();requestAnimationFrame(loop)}
+
+// ===== 闯关模式：200 关 =====
+const PICS=[
+ {n:'小花',g:['..x..','.xxx.','xx.xx','.xxx.','..x..']},
+ {n:'爱心',g:['.x.x.','xxxxx','.xxx.','..x..']},
+ {n:'星星',g:['..x..','xxxxx','.xxx.','xx.xx']},
+ {n:'月亮',g:['.xxx.','xx...','x....','xx...','.xxx.']},
+ {n:'小树',g:['..x..','.xxx.','xxxxx','..x..','..x..']},
+ {n:'小房子',g:['..x..','.xxx.','xxxxx','x.x.x','xxxxx']},
+ {n:'小鱼',g:['...xx..','.xxxx.x','xxxxxxx','.xxxx.x','...xx..']},
+ {n:'雨伞',g:['..xxx..','.xxxxx.','xxxxxxx','...x...','...x...','..xx...']},
+ {n:'蝴蝶',g:['xx...xx','xxx.xxx','.xxxxx.','xxx.xxx','xx...xx']},
+ {n:'蘑菇',g:['.xxxxx.','xxxxxxx','xxxxxxx','..xxx..','..xxx..']},
+ {n:'大爱心',g:['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...']},
+ {n:'小猫',g:['x.....x','xx...xx','xxxxxxx','x.x.x.x','xxxxxxx','.xxxxx.']},
+ {n:'太阳',g:['x..x..x','.xxxxx.','.xxxxx.','xxxxxxx','.xxxxx.','.xxxxx.','x..x..x']}
+];
+const PIC_CELLS=PICS.map(p=>p.g.join('').split('x').length-1);
+const THEMES=[
+ {name:'清晨',sky:[[40,52,92],[150,110,140]],pool:{life:['早起','通勤','堵车','挤地铁','闹钟','没吃早饭'],social:['电梯偶遇','尬聊']}},
+ {name:'上午',sky:[[34,48,80],[90,110,150]],pool:{work:['开会','KPI','DDL','改稿','写周报','打卡','汇报'],social:['被点名','催促']}},
+ {name:'午后',sky:[[60,44,70],[190,130,110]],pool:{social:['没回消息','群消息','已读不回','聚餐','人情'],life:['外卖迟到','月底']}},
+ {name:'傍晚',sky:[[70,46,80],[220,140,120]],pool:{work:['加班','临时通知'],life:['堵车','做饭','房贷'],mood:['累']}},
+ {name:'深夜',sky:[[18,16,40],[60,40,90]],pool:{mood:['内耗','焦虑','emo','想太多','失眠','后悔','自我怀疑']}},
+ {name:'周末',sky:[[70,50,100],[230,160,170]],pool:{life:['家务','房租'],social:['相亲','催婚','亲戚盘问'],mood:['周日焦虑']}},
+ {name:'春雨',sky:[[50,70,80],[140,170,160]],pool:{mood:['犯困','迷茫'],life:['下雨天','换季'],work:['年初计划']}},
+ {name:'夏夜',sky:[[20,30,60],[60,90,120]],pool:{life:['太热','蚊子','电费'],mood:['烦躁'],social:['局']}},
+ {name:'秋风',sky:[[60,40,40],[200,140,90]],pool:{mood:['失落','想家'],work:['年终考核','季度复盘'],life:['降温']}},
+ {name:'冬雪',sky:[[40,50,80],[170,180,210]],pool:{mood:['孤单','年末焦虑'],work:['年终总结'],social:['年会','拜年']}}
+];
+const BOSSW=['周一早上','年终总结','团建','深夜emo','周日晚上','季度考核','催婚三连','失眠夜','年会表演','开学第一天','述职','搬家','体检报告','早高峰','需求变更','相亲局','房租到期','双十一','春运','新年计划'];
+const LV_UNLOCK={sakura:1,rose:6,dandelion:12,sunflower:20,lotus:30};
+const TYPE_AT=[['zig',5],['split',10],['cluster',15],['grow',22],['stealth',35],['shield',45]];
+let LV=null,lvN=1,lvEsc=0,lvProg=0,lvSlots=[],lvFly=[],lvDone=false;
+let SAVE={max:1,stars:{},pics:{}};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('flower_lv')||'{}'))}catch(e){}
+function saveLv(){try{localStorage.setItem('flower_lv',JSON.stringify(SAVE))}catch(e){}}
+function levelDef(n){const d=(n-1)/199,th=THEMES[Math.floor((n-1)/20)%THEMES.length];
+ const types=['normal','normal'];TYPE_AT.forEach(([t,a])=>{if(n>=a)types.push(t)});
+ const flowers=FK.filter(k=>n>=LV_UNLOCK[k]);
+ const L={n,th,types,flowers,speed:.75+d*.95,spawn:1.5-d*.8,hpAdd:d>.5?1:0,goal:null};
+ if(n%10===0){L.goal={k:'boss',w:BOSSW[(n/10-1)%BOSSW.length],hp:Math.round(30+n*1.2)}}
+ else{const r=n%5;
+  if(r===1||r===4||n<=3){let pool=PICS.map((p,i)=>i).filter(i=>PIC_CELLS[i]<=12+n*.3);if(n>60)pool=pool.filter(i=>PIC_CELLS[i]>=19);if(!pool.length)pool=[1];const pi=pool[(n*7)%pool.length];L.goal={k:'pic',pi,total:PIC_CELLS[pi]}}
+  else if(r===2){const fk=flowers[(n>>1)%flowers.length];L.goal={k:'flower',fk,total:8+Math.floor(n*.12)}}
+  else if(r===3){const cats=Object.keys(th.pool),c=cats[n%cats.length];L.goal={k:'cat',cat:c,total:7+Math.floor(n*.1)}}
+  else{L.goal={k:'combo',total:Math.min(16,4+Math.floor(n/12))}}}
+ return L}
+function goalText(L){const g=L.goal;return g.k==='pic'?'用花拼出一幅「'+PICS[g.pi].n+'」':g.k==='flower'?'用'+FL[g.fk].name+'打碎 '+g.total+' 个烦恼':g.k==='cat'?'清除 '+g.total+' 个'+CATS[g.cat].name+'类烦恼':g.k==='combo'?'打出 '+g.total+' 连击':'打败 Boss「'+g.w+'」'}
+function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];troubles=[];shots=[];boss=null;combo=0;charge=0;
+ unlocked=LV.flowers.slice();if(!unlocked.includes(cur))cur=unlocked[unlocked.length-1];const nf=FK.find(k=>LV_UNLOCK[k]===n);if(nf)cur=nf;buildBar();
+ lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='x')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0})}))}
+ chI=Math.floor((n-1)/20)%CH.length;blooms=[];spawnT=1.2;
+ if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=mk(LV.goal.w,Object.keys(LV.th.pool)[0],'boss',W/2,-90,{r:Math.min(78,W*.18),hp:LV.goal.hp,vy:22});troubles.push(boss);minionT=2.5}},2500);
+ hideCard();say('<b>第 '+n+' 关 · '+LV.th.name+'</b><br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
+function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
+function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;const g=LV.goal;
+ if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const s=lvSlots.find(s=>!s.res);if(!s)break;s.res=1;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
+ else if(g.k==='flower'){if(kind===g.fk)lvProg++}
+ else if(g.k==='cat'){if(t.cat===g.cat)lvProg++}
+ else if(g.k==='combo'){lvProg=Math.max(lvProg,combo)}
+ else if(g.k==='boss'&&t.type==='boss')lvProg=1;
+ lvCheck()}
+function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(!lvDone&&lvProg>=lvTotal())levelWin()}
+function levelWin(){lvDone=true;state='won';const st=lvEsc<=2?3:lvEsc<=6?2:1;
+ SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(200,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
+ troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<24;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);sfxWin();
+ showCard('<div style="font-size:24px;margin-bottom:6px">第 '+lvN+' 关 完成</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'拼好了「'+PICS[LV.goal.pi].n+'」，已收进花画册':'漏掉的烦恼：'+lvEsc+' 个')+'</div>',lvN<200)}
+function lvStep(dt){
+ for(const f of lvFly){f.tt+=dt*1.8;if(f.tt>=1&&!f.s.f){f.s.f=f.k;lvCheck()}}lvFly=lvFly.filter(f=>f.tt<1);
+ if(state!=='play')return;
+ spawnT-=dt;if(spawnT<=0&&!(boss&&troubles.length>4)){spawn();spawnT=Math.max(.4,LV.spawn)*(.8+Math.random()*.5)/spm()}
+ if(boss){minionT-=dt;if(minionT<=0&&boss.y>0){const p=pickWord();troubles.push(mk(p.w,p.cat,'normal',boss.x,boss.y+boss.r,{r:26,hp:1,vy:60}));minionT=3}}}
+function drawLevel(){if(gmode!=='level'||!LV)return;
+ for(const s of lvSlots){if(s.f)drawFlower(s.f,s.x,s.y,s.r,0,.95);else{cx.globalAlpha=.35;cx.setLineDash([3,4]);cx.beginPath();cx.arc(s.x,s.y,s.r*.8,0,6.28);cx.strokeStyle='#ffffff';cx.lineWidth=1.5;cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}}
+ for(const f of lvFly){const e=f.tt*f.tt*(3-2*f.tt),x=f.x+(f.s.x-f.x)*e,y=f.y+(f.s.y-f.y)*e-Math.sin(e*3.14)*60;drawFlower(f.k,x,y,f.s.r*(.6+.4*e),e*6,1)}}
+// 关卡卡片 & 选关
+function showCard(html,hasNext){const c=document.getElementById('lvcard');document.getElementById('lvtxt').innerHTML=html;document.getElementById('lvnext').style.display=hasNext?'inline-block':'none';c.style.display='flex'}
+function hideCard(){document.getElementById('lvcard').style.display='none';document.getElementById('lvsel').style.display='none'}
+function openSel(){state='menu';troubles=[];shots=[];boss=null;const box=document.getElementById('lvgrid');box.innerHTML='';
+ const pc=Object.keys(SAVE.pics).length,ts=Object.values(SAVE.stars).reduce((a,b)=>a+b,0);
+ document.getElementById('lvhead').innerHTML='已解锁到第 '+SAVE.max+' 关 · ★ '+ts+'/600<br><span style="font-size:13px;color:#d8cdef">花画册 '+pc+'/'+PICS.length+'：'+(PICS.filter(p=>SAVE.pics[p.n]).map(p=>p.n).join('、')||'还没有')+'</span>';
+ for(let n=1;n<=200;n++){const b=document.createElement('button'),lk=n>SAVE.max,s=SAVE.stars[n]||0;b.className='lv'+(lk?' lk':'')+(n%10===0?' bs':'');
+  b.innerHTML=(lk?'🔒':n)+'<small>'+(lk?'':(n%10===0?'Boss':'')+(s?'<br>'+'★'.repeat(s):''))+'</small>';b.onclick=e=>{e.stopPropagation();if(!lk)startLevel(n)};box.appendChild(b)}
+ document.getElementById('lvcard').style.display='none';document.getElementById('lvsel').style.display='flex';
+ setTimeout(()=>{const t=box.children[Math.max(0,SAVE.max-6)];if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'})},50)}
+
 // ===== 选花栏 =====
 function buildBar(){const bar=document.getElementById('fbar');bar.innerHTML='';
  for(const k of FK){const f=FL[k],lock=!unlocked.includes(k),b=document.createElement('button');b.dataset.k=k;if(lock)b.classList.add('lock');
   const cv2=document.createElement('canvas');cv2.width=cv2.height=72;cv2.style.width=cv2.style.height='36px';b.appendChild(cv2);
   const nm=document.createElement('div');nm.textContent=lock?'🔒':f.name;b.appendChild(nm);
-  const tg=document.createElement('small');tg.textContent=lock?('第'+(CH.findIndex(c=>c.unlock===k)+1)+'章'):(f.beat?('克'+CATS[f.beat].name):'范围');if(f.beat&&!lock)tg.style.color=CATS[f.beat].col;b.appendChild(tg);
-  b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();if(lock){say('通关第'+(CH.findIndex(c=>c.unlock===k)+1)+'章解锁');return}cur=k;updBar();say(f.name+' · '+f.skill)};bar.appendChild(b);
+  const tg=document.createElement('small');tg.textContent=lock?(gmode==='level'?('第'+LV_UNLOCK[k]+'关'):('第'+(CH.findIndex(c=>c.unlock===k)+1)+'章')):(f.beat?('克'+CATS[f.beat].name):'范围');if(f.beat&&!lock)tg.style.color=CATS[f.beat].col;b.appendChild(tg);
+  b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();if(lock){say(gmode==='level'?('第'+LV_UNLOCK[k]+'关解锁'):('通关第'+(CH.findIndex(c=>c.unlock===k)+1)+'章解锁'));return}cur=k;updBar();say(f.name+' · '+f.skill)};bar.appendChild(b);
   const c2=cv2.getContext('2d'),sv=cx;cx=c2;cx.setTransform(2,0,0,2,0,0);drawFlower(k,18,18,15,0,lock?.3:1);cx=sv}
  updBar()}
 function updBar(){document.querySelectorAll('#fbar button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur))}
 let pick='pure';
 document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('#mm button').forEach(x=>x.classList.toggle('on',x===b))});
 let gmode='relax',themeT=0;
-const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',story:'一天分五章，逐章解锁新花，每章末有一个Boss'};
+const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',level:'200 关慢慢升难度，每关一个小目标：拼一幅画、收集花、清烦恼、打连击，每 10 关一个 Boss'};
 document.querySelectorAll('#gm button').forEach(b=>b.onclick=()=>{gmode=b.dataset.g;document.querySelectorAll('#gm button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gmtip').textContent=GTIP[gmode]});
 const ORDER=['pure','piano','mute'];
 document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length])};
 document.getElementById('sbtn').onclick=e=>{e.stopPropagation();spdI=(spdI+1)%SPD.length;document.getElementById('sbtn').textContent=SPD[spdI].n;say('下落速度：'+SPD[spdI].n)};
 document.getElementById('rain').onclick=e=>{e.stopPropagation();useRain()};
-document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('mbtn').style.display='block';document.getElementById('sbtn').style.display='block';document.getElementById('fbar').style.display='flex';if(gmode==='relax'){unlocked=FK.slice();buildBar();say('随心解压 · 想打多久打多久',2000)}else say(CH[0].name,1800)};
+document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('mbtn').style.display='block';document.getElementById('sbtn').style.display='block';document.getElementById('fbar').style.display='flex';if(gmode==='relax'){unlocked=FK.slice();buildBar();say('随心解压 · 想打多久打多久',2000)}else{unlocked=['sakura'];document.getElementById('selbtn').style.display='block';openSel()}};
+document.getElementById('selbtn').onclick=e=>{e.stopPropagation();openSel()};
+document.getElementById('lvnext').onclick=e=>{e.stopPropagation();startLevel(lvN+1)};
+document.getElementById('lvretry').onclick=e=>{e.stopPropagation();startLevel(lvN)};
+document.getElementById('lvhome').onclick=e=>{e.stopPropagation();location.reload()};
+document.getElementById('lvback').onclick=e=>{e.stopPropagation();openSel()};
 buildBar();
 
 // ===== 音乐引擎：全部用 WebAudio 实时合成，无外部音频文件 =====
