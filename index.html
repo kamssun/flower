@@ -14,6 +14,7 @@ h2{font-size:18px;margin:0 0 26px;letter-spacing:8px;color:#e6c9ff;font-weight:4
 p{margin:4px 18px;font-size:15px;color:#e8e0f2;line-height:1.7}
 button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:30px;background:linear-gradient(90deg,#ff9cc0,#c89cff);color:#fff;letter-spacing:4px}
 #hud{position:fixed;top:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;color:#ffe3ee;font-size:15px;pointer-events:none;text-shadow:0 0 6px #000}
+.mus{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}.mus button{margin:0;padding:8px 14px;font-size:15px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);letter-spacing:1px}.mus button.on{background:linear-gradient(90deg,#ff9cc0,#c89cff);border-color:transparent}#mbtn{position:fixed;left:12px;bottom:12px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5}
 #msg{position:fixed;left:0;right:0;top:42%;text-align:center;color:#fff;font-size:22px;letter-spacing:2px;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #ff8fb8}
 </style>
 </head>
@@ -28,8 +29,11 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
   <p>点击或拖动屏幕，用花朵把它们击碎，</p>
   <p>每一个烦恼都会变成一朵花，开满整片天空。</p>
   <p style="font-size:13px;color:#b9a9d6">没有失败，没有倒计时，慢慢来就好</p>
+  <p style="margin-top:20px">选一段背景音乐</p>
+  <div class="mus"><button data-m="piano" class="on">🎹 钢琴</button><button data-m="healing">🌙 治愈</button><button data-m="nature">🌿 自然</button><button data-m="mute">🎵 只要音效</button></div>
   <button id="start">开始</button>
 </div>
+<button id="mbtn" style="display:none">🎹 钢琴</button>
 <script>
 const cv=document.getElementById('c'),cx=cv.getContext('2d');
 let W,H,DPR=Math.min(2,window.devicePixelRatio||1);
@@ -37,14 +41,12 @@ function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style
 rs();addEventListener('resize',rs);
 const WORDS=['加班','内耗','焦虑','通勤','KPI','催促','失眠','压力','内卷','房贷','早起','改稿','开会','没回消息','想太多','不被理解','月底','emo','DDL','社交'];
 const PALETTE=[['#ff9cc0','#ffd3e2'],['#c89cff','#ead9ff'],['#ffd27a','#fff0c4'],['#8fd3ff','#d8f1ff'],['#9cf0c0','#dcffeb'],['#ff9f8f','#ffd8cf']];
-const CHIME=[523.3,587.3,659.3,784,880,1046.5,1174.7];
 let troubles=[],shots=[],petals=[],blooms=[],stars=[],score=0,combo=0,comboT=0,running=false,spawnT=0,last=0,ac=null,bloomGoal=120,won=false;
 for(let i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,t:Math.random()*6});
-function tone(i){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=CHIME[i%CHIME.length]*(i>=CHIME.length?2:1);g.gain.setValueAtTime(.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.2);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.3)}catch(e){}}
 function spawn(){const w=WORDS[Math.random()*WORDS.length|0];const r=26+w.length*6;troubles.push({w,x:r+Math.random()*(W-2*r),y:-r,r,vy:18+Math.random()*22,ph:Math.random()*6,hp:w.length>2?2:1,hit:0})}
 function flowerShape(x,y,r,n,rot,c1,c2,a){cx.save();cx.translate(x,y);cx.rotate(rot);cx.globalAlpha=a;for(let i=0;i<n;i++){cx.rotate(Math.PI*2/n);cx.beginPath();cx.ellipse(r*.55,0,r*.55,r*.28,0,0,Math.PI*2);const g=cx.createRadialGradient(r*.3,0,1,r*.55,0,r*.6);g.addColorStop(0,c2);g.addColorStop(1,c1);cx.fillStyle=g;cx.fill()}cx.beginPath();cx.arc(0,0,r*.2,0,Math.PI*2);cx.fillStyle='#fff6c9';cx.fill();cx.restore()}
 let aim=null,holdT=0;
-function shoot(tx,ty){const sx=W/2,sy=H-40,dx=tx-sx,dy=ty-sy,d=Math.hypot(dx,dy)||1,sp=620;const p=PALETTE[Math.random()*PALETTE.length|0];shots.push({x:sx,y:sy,vx:dx/d*sp,vy:dy/d*sp,rot:0,c:p,life:2})}
+function shoot(tx,ty){const sx=W/2,sy=H-40,dx=tx-sx,dy=ty-sy,d=Math.hypot(dx,dy)||1,sp=620;const p=PALETTE[Math.random()*PALETTE.length|0];shots.push({x:sx,y:sy,vx:dx/d*sp,vy:dy/d*sp,rot:0,c:p,life:2});sfxShoot()}
 function pt(e){const t=e.touches?e.touches[0]:e;return{x:t.clientX,y:t.clientY}}
 cv.addEventListener('pointerdown',e=>{if(!running)return;aim=pt(e);holdT=0;shoot(aim.x,aim.y)});
 cv.addEventListener('pointermove',e=>{if(aim)aim=pt(e)});
@@ -61,9 +63,9 @@ function step(dt){
  // troubles that reach bottom just fade into falling petals (花谢), no penalty
  for(const t of troubles)if(t.y>H+t.r){t.gone=1}
  for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=dt*8;s.life-=dt;
-  for(const t of troubles){if(!t.gone&&Math.hypot(s.x-t.x,s.y-t.y)<t.r+10){s.life=0;t.hit++;burst(t,s.c);
-    if(t.hit>=t.hp){t.gone=1;score++;combo++;comboT=1.6;tone(combo-1);bloom(t.x,H-20-Math.random()*H*.85*Math.min(1,score/bloomGoal+.2),s.c);if(combo>0&&combo%5==0)say(PRAISE[Math.random()*PRAISE.length|0]);
-     if(score>=bloomGoal&&!won){won=true;say('花 满 天 🌸');for(let i=0;i<40;i++)bloom(Math.random()*W,Math.random()*H,PALETTE[i%6]);}}
+  for(const t of troubles){if(!t.gone&&Math.hypot(s.x-t.x,s.y-t.y)<t.r+10){s.life=0;t.hit++;burst(t,s.c);if(t.hit<t.hp)sfxHit();
+    if(t.hit>=t.hp){t.gone=1;score++;combo++;comboT=1.6;sfxBreak(combo);bloom(t.x,H-20-Math.random()*H*.85*Math.min(1,score/bloomGoal+.2),s.c);if(combo>0&&combo%5==0)say(PRAISE[Math.random()*PRAISE.length|0]);
+     if(score>=bloomGoal&&!won){won=true;say('花 满 天 🌸');sfxWin();for(let i=0;i<40;i++)bloom(Math.random()*W,Math.random()*H,PALETTE[i%6]);}}
     break}}}
  shots=shots.filter(s=>s.life>0&&s.y>-40&&s.x>-40&&s.x<W+40);troubles=troubles.filter(t=>!t.gone);
  for(const p of petals){p.vy+=70*dt;p.vx*=.99;p.x+=p.vx*dt+Math.sin(p.rot)*10*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.life-=dt}
@@ -85,7 +87,100 @@ function draw(){
  cx.globalAlpha=1;flowerShape(W/2,H-40,22,6,performance.now()/900,'#ff9cc0','#ffe3ee',1);
 }
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running)step(dt);draw();requestAnimationFrame(loop)}
-document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;tone(0);say('把烦恼，变成花吧')};
+let pick='piano';
+document.querySelectorAll('.mus button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('.mus button').forEach(x=>x.classList.toggle('on',x===b))});
+const ORDER=['piano','healing','nature','mute'];
+document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length])};
+document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);const mb=document.getElementById('mbtn');mb.style.display='block';say('把烦恼，变成花吧')};
+
+// ===== 音乐引擎：全部用 WebAudio 实时合成，无外部音频文件 =====
+const A={ctx:null,mode:'piano',step:0,nextT:0,loops:[],lastHitStep:-1,birdT:null};
+const MODES={
+ piano:{name:'🎹 钢琴',bpm:84,key:60,prog:[[0,4,7,12],[7,11,14,19],[9,12,16,21],[5,9,12,17]]},
+ healing:{name:'🌙 治愈',bpm:70,key:57,prog:[[3,7,10,14],[2,5,10,14],[0,3,7,12],[-2,2,5,10]]},
+ nature:{name:'🌿 自然',bpm:60,key:62,prog:[[0,4,7,11],[5,9,12,16],[2,5,9,12],[7,11,14,17]]},
+ mute:{name:'🎵 只要音效',bpm:80,key:60,prog:[[0,4,7,12]]}
+};
+const PENTA=[0,2,4,7,9];
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function audioInit(){
+ if(A.ctx){A.ctx.resume();return}
+ const c=A.ctx=new (window.AudioContext||window.webkitAudioContext)();
+ const comp=c.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=3;comp.connect(c.destination);
+ A.master=c.createGain();A.master.gain.value=.9;A.master.connect(comp);
+ const len=c.sampleRate*3,ir=c.createBuffer(2,len,c.sampleRate);
+ for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)}
+ const conv=c.createConvolver();conv.buffer=ir;A.rev=c.createGain();A.rev.gain.value=.32;A.rev.connect(conv);conv.connect(A.master);
+ A.bgm=c.createGain();A.bgm.gain.value=.6;A.bgm.connect(A.master);A.bgm.connect(A.rev);
+ A.sfx=c.createGain();A.sfx.gain.value=.85;A.sfx.connect(A.master);A.sfx.connect(A.rev);
+ const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;A.noise=nb;
+ A.nextT=c.currentTime+.1;setInterval(sched,25);
+}
+function sd(){return 60/MODES[A.mode].bpm/4}
+function chordAt(step){const P=MODES[A.mode].prog;return P[Math.floor(step/16)%P.length]}
+function sched(){const c=A.ctx;if(!c)return;while(A.nextT<c.currentTime+.12){playStep(A.step,A.nextT);A.nextT+=sd();A.step++}}
+// ---- 音色 ----
+function env(g,t,v,a,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function piano(t,m,v,dest,dur){const c=A.ctx,f=mtof(m),g=c.createGain(),lp=c.createBiquadFilter();dur=dur||2.4;
+ lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(9000,f*8),t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*1.5),t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(v*.35,t+.35);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ g.connect(lp);lp.connect(dest||A.bgm);
+ [[1,1,'triangle',0],[1,.5,'sine',3],[2,.3,'sine',0],[3,.12,'sine',0],[4,.05,'sine',0]].forEach(([h,a,ty,det])=>{const o=c.createOscillator(),og=c.createGain();o.type=ty;o.frequency.value=f*h;o.detune.value=det;og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+.1)})}
+function bell(t,m,v,dest,dur){const c=A.ctx,f=mtof(m);dur=dur||2;
+ [[1,1],[2.76,.35],[5.4,.12],[2,.25]].forEach(([h,a],i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;env(g,t,v*a,.004,dur/(1+i*.8));o.connect(g);g.connect(dest||A.bgm);o.start(t);o.stop(t+dur+.1)})}
+function kalimba(t,m,v,dest){const c=A.ctx,f=mtof(m);
+ [[1,1,.9],[4.1,.25,.15],[2,.2,.4]].forEach(([h,a,d])=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*h;env(g,t,v*a,.003,d);o.connect(g);g.connect(dest||A.bgm);o.start(t);o.stop(t+d+.1)})}
+function pad(t,ms,v,dur){const c=A.ctx,lp=c.createBiquadFilter(),g=c.createGain();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.3;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+dur*.35);g.gain.setValueAtTime(v,t+dur*.7);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.8);g.connect(lp);lp.connect(A.bgm);
+ ms.forEach(m=>[-7,7].forEach(dt=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=mtof(m);o.detune.value=dt;const og=c.createGain();og.gain.value=.25;o.connect(og);og.connect(g);o.start(t);o.stop(t+dur+1)}))}
+function noiseHit(t,v,type,f0,f1,d,dest){const c=A.ctx,s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=A.noise;bp.type=type;bp.frequency.setValueAtTime(f0,t);bp.frequency.exponentialRampToValueAtTime(f1,t+d);bp.Q.value=1;env(g,t,v,.005,d);s.connect(bp);bp.connect(g);g.connect(dest||A.bgm);s.start(t,Math.random());s.stop(t+d+.05)}
+function kick(t,v,dest){const c=A.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.18);env(g,t,v,.003,.3);o.connect(g);g.connect(dest||A.bgm);o.start(t);o.stop(t+.4)}
+// ---- 背景音乐：按 16 分音符逐格编排 ----
+function playStep(step,t){
+ const M=MODES[A.mode],K=M.key,ch=chordAt(step),p=step%16;
+ if(A.mode==='piano'){
+  if(p===0){piano(t,K-24+ch[0],.32,0,3);piano(t,K-12+ch[0],.16,0,3)}
+  if(p===8)piano(t,K-12+ch[2%ch.length],.14,0,2);
+  if(p%2===0){const arp=[0,1,2,3,2,1,2,1],n=ch[arp[(p/2)%8]%ch.length];piano(t,K+n,.11+Math.random()*.04)}
+  if((p===4||p===12||p===14)&&Math.random()<.4){const n=PENTA[Math.random()*5|0];piano(t,K+12+n,.13,0,2.6)}
+  if(p%2===1)noiseHit(t,.012,'highpass',7000,9000,.05);
+ }else if(A.mode==='healing'){
+  if(p===0)pad(t,ch.map(n=>K+n),.06,sd()*16);
+  if(p===0||p===8)kick(t,.16);
+  if(p%4===2)noiseHit(t,.02,'highpass',6000,8000,.08);
+  if(p%2===0&&Math.random()<.7){const n=ch[(p/2+(step>>4))%ch.length];bell(t,K+12+n,.07,0,2.4)}
+ }else if(A.mode==='nature'){
+  if(p===0)pad(t,ch.slice(0,3).map(n=>K-12+n),.035,sd()*16);
+  if(p%2===0&&Math.random()<.22){const n=PENTA[Math.random()*5|0];kalimba(t,K+12+n,.12)}
+  if(p===0&&Math.random()<.5)piano(t,K+ch[0],.08,0,3);
+ }
+}
+// 自然环境声：雨、溪流、鸟鸣（循环）
+function startNature(){const c=A.ctx;
+ const mk=(type,f,q,v,lfo)=>{const s=c.createBufferSource(),bf=c.createBiquadFilter(),g=c.createGain();s.buffer=A.noise;s.loop=true;bf.type=type;bf.frequency.value=f;bf.Q.value=q;g.gain.value=v;
+  if(lfo){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=lfo;lg.gain.value=v*.5;l.connect(lg);lg.connect(g.gain);l.start();A.loops.push(l)}
+  s.connect(bf);bf.connect(g);g.connect(A.master);s.start();A.loops.push(s)};
+ mk('lowpass',1200,.5,.09,.07);mk('bandpass',650,.8,.05,.23);
+ const bird=()=>{if(A.mode!=='nature')return;const t=c.currentTime,n=2+(Math.random()*4|0),base=2200+Math.random()*1500;
+  for(let i=0;i<n;i++){const o=c.createOscillator(),g=c.createGain(),tt=t+i*.11;o.type='sine';o.frequency.setValueAtTime(base,tt);o.frequency.exponentialRampToValueAtTime(base*(1.2+Math.random()*.4),tt+.06);env(g,tt,.035,.005,.08);o.connect(g);g.connect(A.rev);g.connect(A.master);o.start(tt);o.stop(tt+.12)}
+  A.birdT=setTimeout(bird,2500+Math.random()*5000)};
+ A.birdT=setTimeout(bird,1200)}
+function stopLoops(){A.loops.forEach(n=>{try{n.stop()}catch(e){}});A.loops=[];clearTimeout(A.birdT)}
+function setMode(m){A.mode=m;if(!A.ctx)return;stopLoops();A.step=0;A.nextT=A.ctx.currentTime+.08;if(m==='nature')startNature();
+ const b=document.getElementById('mbtn');if(b)b.textContent=MODES[m].name}
+// ---- 游戏音效：对齐节拍、取当前和弦音，所以单发也不会突兀 ----
+function gridSlot(){let st=A.step,t=A.nextT;if(st<=A.lastHitStep){const k=A.lastHitStep+1-st;st+=k;t+=k*sd()}A.lastHitStep=st;return{st,t}}
+function voice(t,m,v){if(A.mode==='healing')bell(t,m,v*.8,A.sfx,2.2);else if(A.mode==='nature')kalimba(t,m,v*1.1,A.sfx);else piano(t,m,v,A.sfx,2.2)}
+function sfxShoot(){if(!A.ctx)return;noiseHit(A.ctx.currentTime,.03,'bandpass',2600,900,.12,A.sfx)}
+function sfxHit(){if(!A.ctx)return;const {st,t}=gridSlot(),ch=chordAt(st),K=MODES[A.mode].key;kalimba(t,K+ch[1%ch.length],.12,A.sfx)}
+function sfxBreak(combo){if(!A.ctx)return;const {st,t}=gridSlot(),ch=chordAt(st),K=MODES[A.mode].key;
+ const tones=[];for(let o=0;o<3;o++)ch.forEach(n=>tones.push(K+12*o+n));tones.sort((a,b)=>a-b);
+ const i=Math.min(combo-1,tones.length-1),m=tones[i];
+ voice(t,m,.26);kick(t,.22,A.sfx);
+ if(combo>=3)voice(t,m-12+ch[2%ch.length]-ch[0],.12);
+ if(combo%5===0){const s=sd()/2;for(let k=1;k<=4;k++)bell(t+k*s,tones[Math.min(tones.length-1,i+k)]+12,.08,A.sfx,1.2);noiseHit(t,.05,'highpass',5000,9000,1.2,A.sfx)}}
+function sfxWin(){if(!A.ctx)return;const t=A.nextT,ch=chordAt(A.step),K=MODES[A.mode].key;for(let k=0;k<12;k++)voice(t+k*sd(),K+ch[k%ch.length]+12*Math.floor(k/ch.length),.2);noiseHit(t,.06,'highpass',4000,9000,2.5,A.sfx)}
+
 requestAnimationFrame(loop);
 </script>
 </body>
