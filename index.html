@@ -16,7 +16,8 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
 #hud{position:fixed;top:10px;left:0;right:0;display:flex;justify-content:space-between;padding:0 16px;color:#ffe3ee;font-size:15px;pointer-events:none;text-shadow:0 0 6px #000}
 .mus{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}.mus button{margin:0;padding:8px 14px;font-size:15px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);letter-spacing:1px}.mus button.on{background:linear-gradient(90deg,#ff9cc0,#c89cff);border-color:transparent}#mbtn{position:fixed;left:12px;top:38px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5}
 #fbar{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-around;padding:6px 4px 10px;background:rgba(20,16,34,.55);z-index:5}#fbar button{margin:0;padding:4px 2px;width:19%;border-radius:14px;background:transparent;border:2px solid transparent;color:#f3ecff;font-size:13px;letter-spacing:0;display:flex;flex-direction:column;align-items:center;line-height:1.3}#fbar button.on{border-color:#ffb3d0;background:rgba(255,255,255,.1)}#fbar small{font-size:11px}
-#msg{position:fixed;left:0;right:0;top:42%;text-align:center;color:#fff;font-size:22px;letter-spacing:2px;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #ff8fb8}
+#rain{position:fixed;right:12px;top:38px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5;display:none}#rain.full{background:linear-gradient(90deg,#ff9cc0,#c89cff);border-color:transparent;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.08)}}#fbar button.lock{opacity:.55}
+#msg{position:fixed;left:6%;right:6%;top:38%;line-height:1.6;text-align:center;color:#fff;font-size:22px;letter-spacing:2px;pointer-events:none;opacity:0;transition:opacity .8s;text-shadow:0 0 12px #ff8fb8}
 </style>
 </head>
 <body>
@@ -29,43 +30,64 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
   <p>烦恼会从天上慢慢飘下来。</p>
   <p>点击或拖动屏幕，用花朵把它们击碎，</p>
   <p>每一个烦恼都会变成一朵花，开满整片天空。</p>
-  <p>每朵花都是一种武器：玫瑰连射、向日葵穿透、蒲公英追踪、樱花散射、莲花范围绽放。</p>
-  <p>烦恼分<span style="color:#ff8a8a">工作</span>、<span style="color:#b59cff">情绪</span>、<span style="color:#7fd0ff">生活</span>、<span style="color:#ffc46b">社交</span>四类，用对的花有「克制」双倍伤害。</p>
+  <p>一天分五章：清晨、上午、午后、深夜、周末。</p>
+  <p>每通关一章，解锁一朵新的花，每朵花都是一种武器。</p>
+  <p>烦恼分<span style="color:#ff8a8a">工作</span>、<span style="color:#b59cff">情绪</span>、<span style="color:#7fd0ff">生活</span>、<span style="color:#ffc46b">社交</span>四类，用对的花有「克制」双倍伤害；攒满能量，可以放一场「花雨」。</p>
   <p style="font-size:13px;color:#b9a9d6">没有失败，没有倒计时，慢慢来就好</p>
   <p style="margin-top:20px">选一段背景音乐</p>
   <div class="mus"><button data-m="piano" class="on">🎹 钢琴</button><button data-m="healing">🌙 治愈</button><button data-m="nature">🌿 自然</button><button data-m="mute">🎵 只要音效</button></div>
   <button id="start">开始</button>
 </div>
 <div id="fbar"></div>
+<button id="rain">花雨 0%</button>
 <button id="mbtn" style="display:none">🎹 钢琴</button>
 <script>
 const cv=document.getElementById('c');let cx=cv.getContext('2d');
 let W,H,DPR=Math.min(2,window.devicePixelRatio||1);
 function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(DPR,0,0,DPR,0,0)}
 rs();addEventListener('resize',rs);
-// ===== 烦恼分类 =====
-const CATS={
- work:{name:'工作',col:'#ff8a8a',words:['加班','KPI','开会','DDL','改稿','内卷','写周报']},
- mood:{name:'情绪',col:'#b59cff',words:['内耗','焦虑','emo','想太多','失眠','压力']},
- life:{name:'生活',col:'#7fd0ff',words:['通勤','房贷','早起','月底','堵车','下雨天']},
- social:{name:'社交',col:'#ffc46b',words:['社交','催促','没回消息','不被理解','被点名','尬聊']}
-};
-const CATK=Object.keys(CATS);
-// ===== 花 = 武器 =====
+const CATS={work:{name:'工作',col:'#ff8a8a'},mood:{name:'情绪',col:'#b59cff'},life:{name:'生活',col:'#7fd0ff'},social:{name:'社交',col:'#ffc46b'}};
 const FL={
  sakura:{name:'樱花',skill:'散樱·三连扇射',beat:'social',c:['#ff9cc0','#ffe0ea'],cd:.2,sp:640,r:10,dmg:1},
- sunflower:{name:'向日葵',skill:'日轮·穿透一切',beat:'mood',c:['#ffc83d','#fff1b8'],cd:.5,sp:420,r:19,dmg:2,pierce:1},
- dandelion:{name:'蒲公英',skill:'追风·自动追踪',beat:'life',c:['#f4f4ff','#ffffff'],cd:.24,sp:380,r:10,dmg:1,home:1},
  rose:{name:'玫瑰',skill:'荆棘·极速连射',beat:'work',c:['#e8455f','#ffb3c0'],cd:.09,sp:860,r:9,dmg:1},
+ dandelion:{name:'蒲公英',skill:'追风·自动追踪',beat:'life',c:['#f4f4ff','#ffffff'],cd:.24,sp:380,r:10,dmg:1,home:1},
+ sunflower:{name:'向日葵',skill:'日轮·穿透一切',beat:'mood',c:['#ffc83d','#fff1b8'],cd:.5,sp:420,r:19,dmg:2,pierce:1},
  lotus:{name:'莲花',skill:'涟漪·范围绽放',beat:null,c:['#ffa8d0','#fff4fa'],cd:.38,sp:520,r:12,dmg:1,aoe:95}
 };
 const FK=Object.keys(FL);
-let cur='sakura';
-let troubles=[],shots=[],petals=[],blooms=[],stars=[],ripples=[],floats=[],score=0,combo=0,comboT=0,running=false,spawnT=0,last=0,bloomGoal=120,won=false;
+// ===== 章节：一天的五个时段 =====
+const CH=[
+ {name:'清晨·出门',sky:[[40,52,92],[150,110,140]],goal:15,unlock:'sakura',types:['normal','zig'],
+  pool:{life:['早起','通勤','堵车','挤地铁','下雨天','没吃早饭','闹钟'],social:['电梯偶遇','尬聊']},
+  boss:{w:'周一早上',cat:'life',hp:28},quote:'能按时出门，已经很了不起了'},
+ {name:'上午·工位',sky:[[34,48,80],[90,110,150]],goal:20,unlock:'rose',types:['normal','zig','split'],
+  pool:{work:['开会','KPI','DDL','改稿','写周报','加班','汇报','需求变更','打卡'],social:['被点名','催促']},
+  boss:{w:'年终总结',cat:'work',hp:42},quote:'事情是做不完的，人要先照顾好'},
+ {name:'午后·人群',sky:[[60,44,70],[190,130,110]],goal:24,unlock:'dandelion',types:['normal','zig','split','cluster'],
+  pool:{social:['没回消息','群消息','不被理解','聚餐','已读不回','人情','比较'],life:['房贷','月底','外卖迟到']},
+  boss:{w:'团建',cat:'social',hp:48},quote:'不想社交也没关系，你不欠谁热闹'},
+ {name:'深夜·内耗',sky:[[18,16,40],[60,40,90]],goal:28,unlock:'sunflower',types:['normal','grow','stealth','shield','split'],
+  pool:{mood:['内耗','焦虑','emo','想太多','失眠','后悔','压力','自我怀疑','胡思乱想']},
+  boss:{w:'深夜emo',cat:'mood',hp:56},quote:'夜深了，想不通的事，明天再说'},
+ {name:'周末·花满天',sky:[[70,50,100],[230,160,170]],goal:32,unlock:'lotus',types:['normal','zig','split','cluster','grow','stealth','shield'],
+  pool:{work:['周末加班','临时通知'],mood:['周日焦虑','emo'],life:['家务','房租'],social:['相亲','催婚','亲戚盘问']},
+  boss:{w:'周日晚上',cat:'mood',hp:66},quote:'你把一整周的烦恼，都开成了花'}
+];
+let chI=0,lap=0,state='play',chKills=0,boss=null,clearT=0,unlocked=['sakura'],cur='sakura',charge=0,rainT=0,recent=[];
+const CHARGE_MAX=24;
+let troubles=[],shots=[],petals=[],blooms=[],stars=[],ripples=[],floats=[],score=0,combo=0,comboT=0,running=false,spawnT=0,minionT=0,last=0;
 for(let i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,t:Math.random()*6});
-function spawn(){const cat=CATK[Math.random()*CATK.length|0],ws=CATS[cat].words,w=ws[Math.random()*ws.length|0],r=28+w.length*6;
- troubles.push({w,cat,x:r+Math.random()*(W-2*r),y:-r,r,vy:16+Math.random()*20,ph:Math.random()*6,hp:w.length>2?3:2,dmg:0,id:Math.random()})}
-// ===== 画花：五种花各有形状 =====
+const ch=()=>CH[chI];
+function pickWord(){const P=ch().pool,cats=Object.keys(P);for(let tries=0;tries<20;tries++){const cat=cats[Math.random()*cats.length|0],w=P[cat][Math.random()*P[cat].length|0];if(!recent.includes(w)||tries>15){recent.push(w);if(recent.length>6)recent.shift();return{w,cat}}}}
+function mk(w,cat,type,x,y,o){const r=(o&&o.r)||28+w.length*6,sp=1+lap*.25;
+ return Object.assign({w,cat,type,x:x??(r+Math.random()*(W-2*r)),y:y??-r,r,r0:r,vy:(16+Math.random()*18)*sp*(type==='zig'?1.4:1),ph:Math.random()*6,hp:w.length>2?3:2,dmg:0,id:Math.random(),alpha:1,shield:type==='shield'},o||{})}
+function spawn(){let type=ch().types[Math.random()*ch().types.length|0];const {w,cat}=pickWord();
+ if(type==='shield'&&!unlocked.includes(beatFlower(cat)))type='normal';
+ if(type==='cluster'){const gid=Math.random(),x0=90+Math.random()*(W-180);for(let i=0;i<3;i++){const p=pickWord();troubles.push(mk(p.w,p.cat,'cluster',x0+(i-1)*58,-40-i*30,{gid,r:30,hp:2}))}return}
+ troubles.push(mk(w,cat,type))}
+function beatFlower(cat){return FK.find(k=>FL[k].beat===cat)}
+function spawnBoss(){const b=ch().boss;boss=mk(b.w,b.cat,'boss',W/2,-90,{r:Math.min(78,W*.18),hp:Math.round(b.hp*(1+lap*.3)),vy:22});troubles.push(boss);say('「'+b.w+'」来了');minionT=2}
+// ===== 画花 =====
 function petalPath(len,wid,notch){cx.beginPath();cx.moveTo(0,0);cx.quadraticCurveTo(len*.5,-wid,len,notch?-wid*.25:0);if(notch)cx.lineTo(len*.86,0);cx.lineTo(len,notch?wid*.25:0);cx.quadraticCurveTo(len*.5,wid,0,0)}
 function grad(r,c){const g=cx.createRadialGradient(0,0,1,0,0,r);g.addColorStop(0,c[1]);g.addColorStop(1,c[0]);return g}
 function drawFlower(kind,x,y,r,rot,a){const f=FL[kind];cx.save();cx.translate(x,y);cx.rotate(rot);cx.globalAlpha=a;
@@ -78,7 +100,7 @@ function drawFlower(kind,x,y,r,rot,a){const f=FL[kind];cx.save();cx.translate(x,
 // ===== 射击 =====
 let aim=null,holdT=0;
 const LX=()=>W/2,LY=()=>H-112;
-function fire(tx,ty){const f=FL[cur],sx=LX(),sy=LY(),base=Math.atan2(ty-sy,tx-sx);
+function fire(tx,ty){if(state!=='play')return;const f=FL[cur],sx=LX(),sy=LY(),base=Math.atan2(ty-sy,tx-sx);
  const angs=cur==='sakura'?[-.2,0,.2]:cur==='dandelion'?[-.15,.15]:[0];
  for(const da of angs){const a=base+da;shots.push({k:cur,x:sx,y:sy,vx:Math.cos(a)*f.sp,vy:Math.sin(a)*f.sp,rot:Math.random()*6,life:3,hits:{}})}
  sfxShoot()}
@@ -88,69 +110,100 @@ cv.addEventListener('pointermove',e=>{if(aim)aim=pt(e)});
 addEventListener('pointerup',()=>aim=null);
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=60+Math.random()*170;petals.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,rot:Math.random()*6,vr:(Math.random()-.5)*6,c:c[Math.random()*2|0],life:1.5+Math.random()})}}
 function bloom(x,y,kind){blooms.push({k:kind,x,y:Math.min(y,H-130),r:0,R:14+Math.random()*16,rot:Math.random()*6,sw:Math.random()*6})}
-function floatTxt(x,y,s,col){floats.push({x,y,s,col,life:1})}
-function say(s){const m=document.getElementById('msg');m.textContent=s;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,1600)}
+function floatTxt(x,y,s,col){floats.push({x,y,s,col,life:1.1})}
+function say(s,ms){const m=document.getElementById('msg');m.innerHTML=s;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>m.style.opacity=0,ms||1600)}
 const PRAISE=['烦恼开成了花','慢慢来，也很好','今天也辛苦啦','呼——轻松一点了吧','你已经做得很好了'];
-function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.cat,d=base*(crit?2:1);t.dmg+=d;burst(t.x,t.y,f.c,crit?14:8);
+function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.cat;
+ if(t.type==='stealth'&&t.alpha<.45){return}
+ if(t.shield){if(crit){t.shield=false;floatTxt(t.x,t.y-t.r-8,'护盾破碎！',CATS[t.cat].col);burst(t.x,t.y,['#ffffff','#e6e0ff'],16);sfxHit()}else{floatTxt(t.x,t.y-t.r-8,'要用'+FL[beatFlower(t.cat)].name,'#ffffff')}return}
+ const d=base*(crit?2:1);t.dmg+=d;burst(t.x,t.y,f.c,crit?14:8);
+ if(t.type==='grow')t.r=Math.max(t.r0,t.r-8);
  if(crit)floatTxt(t.x,t.y-t.r-6,'克制！',CATS[t.cat].col);
  if(t.dmg<t.hp){sfxHit();return}
- t.gone=1;score++;combo++;comboT=1.6;sfxBreak(combo);
- const by=H-130-Math.random()*(H-200)*Math.min(1,score/bloomGoal+.2);bloom(t.x,by,kind);if(crit)bloom(t.x+(Math.random()-.5)*60,by-20,kind);
- if(combo%5===0)say(PRAISE[Math.random()*PRAISE.length|0]);
- if(score>=bloomGoal&&!won){won=true;say('花 满 天 🌸');sfxWin();for(let i=0;i<50;i++)bloom(Math.random()*W,Math.random()*(H-140),FK[i%5])}}
+ t.gone=1;score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
+ const by=H-130-Math.random()*(H-200);bloom(t.x,by,kind);if(crit)bloom(t.x+(Math.random()-.5)*60,by-20,kind);
+ if(t.type==='split'&&t.r0>24){for(const dx of[-26,26])troubles.push(mk(t.w,t.cat,'normal',t.x+dx,t.y,{r:t.r0*.6,hp:1,vy:t.vy*1.3}));floatTxt(t.x,t.y,'分裂了',CATS[t.cat].col)}
+ if(t===boss){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);sfxWin();chapterClear();return}
+ if(t.type!=='boss'&&state==='play'&&!boss)chKills++;
+ if(combo%5===0)say(PRAISE[Math.random()*PRAISE.length|0])}
+function chapterClear(){state='clear';clearT=4.2;troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});
+ const nx=CH[(chI+1)%CH.length],newF=chI+1<CH.length?nx.unlock:null;
+ say('<b>'+ch().name+' · 完成</b><br><span style="font-size:16px">'+ch().quote+'</span>'+(newF?'<br><span style="font-size:15px;color:#ffd6ea">解锁新花：'+FL[newF].name+'（'+FL[newF].skill+'）</span>':'<br><span style="font-size:15px;color:#ffd6ea">进入无尽花园，烦恼会越来越快</span>'),4000)}
+function nextChapter(){chI++;if(chI>=CH.length){chI=0;lap++}const u=ch().unlock;if(!unlocked.includes(u)){unlocked.push(u);cur=u}buildBar();chKills=0;state='play';spawnT=1;say(ch().name+(lap?' · 第'+(lap+1)+'轮':''),1800)}
+function useRain(){if(charge<CHARGE_MAX||state!=='play')return;charge=0;rainT=2.6;say('花 雨',1200);sfxWin()}
 function nearest(x,y){let b=null,bd=1e9;for(const t of troubles){if(t.gone)continue;const d=Math.hypot(t.x-x,t.y-y);if(d<bd){bd=d;b=t}}return b}
 function step(dt){
+ if(state==='clear'){clearT-=dt;if(clearT<=0)nextChapter()}
  if(aim){holdT+=dt;if(holdT>FL[cur].cd){holdT=0;fire(aim.x,aim.y)}}
- spawnT-=dt;if(spawnT<=0){spawn();spawnT=1+Math.random()*1.1}
+ if(state==='play'){
+  if(!boss&&chKills>=ch().goal)spawnBoss();
+  spawnT-=dt;if(spawnT<=0&&!boss){spawn();spawnT=Math.max(.45,(1.15-chKills/ch().goal*.4)/(1+lap*.3))*(.8+Math.random()*.5)}
+  if(boss){minionT-=dt;if(minionT<=0&&boss.y>0){const p=pickWord();troubles.push(mk(p.w,p.cat,'normal',boss.x,boss.y+boss.r,{r:26,hp:1,vy:60}));minionT=2.4}}}
+ if(rainT>0){rainT-=dt;for(let i=0;i<3;i++){const k=unlocked[Math.random()*unlocked.length|0];shots.push({k,x:Math.random()*W,y:-20,vx:(Math.random()-.5)*60,vy:520+Math.random()*200,rot:Math.random()*6,life:3,hits:{},rain:1})}}
  if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
- for(const t of troubles){t.ph+=dt;t.y+=t.vy*dt;t.x+=Math.sin(t.ph*1.3)*12*dt;if(t.y>H-100+t.r){t.gone=1;burst(t.x,H-100,['#776c90','#a89cc0'],6)}}
+ for(const t of troubles){t.ph+=dt;
+  if(t.type==='boss'){if(t.y<H*.24)t.y+=t.vy*dt;t.x=W/2+Math.sin(t.ph*.6)*(W/2-t.r-10)}
+  else{t.y+=t.vy*dt;
+   if(t.type==='zig')t.x+=Math.sin(t.ph*3)*110*dt;else t.x+=Math.sin(t.ph*1.3)*12*dt;
+   if(t.type==='grow')t.r=Math.min(t.r0*1.9,t.r+5*dt);
+   if(t.type==='stealth')t.alpha=.15+.85*Math.abs(Math.sin(t.ph*1.1));
+   t.x=Math.max(t.r,Math.min(W-t.r,t.x));
+   if(t.y>H-100+t.r){t.gone=1;burst(t.x,H-100,['#776c90','#a89cc0'],6)}}}
  for(const s of shots){const f=FL[s.k];
-  if(f.home){const t=nearest(s.x,s.y);if(t){const sp=Math.hypot(s.vx,s.vy),a0=Math.atan2(s.vy,s.vx),a1=Math.atan2(t.y-s.y,t.x-s.x);let da=a1-a0;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const a=a0+Math.max(-4*dt,Math.min(4*dt,da));s.vx=Math.cos(a)*sp;s.vy=Math.sin(a)*sp}}
+  if(f.home&&!s.rain){const t=nearest(s.x,s.y);if(t){const sp=Math.hypot(s.vx,s.vy),a0=Math.atan2(s.vy,s.vx),a1=Math.atan2(t.y-s.y,t.x-s.x);let da=a1-a0;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const a=a0+Math.max(-4*dt,Math.min(4*dt,da));s.vx=Math.cos(a)*sp;s.vy=Math.sin(a)*sp}}
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.rot+=dt*(s.k==='sunflower'?3:8);s.life-=dt;
   for(const t of troubles){if(t.gone||s.hits[t.id]||Math.hypot(s.x-t.x,s.y-t.y)>t.r+f.r)continue;
-   s.hits[t.id]=1;damage(t,s.k,f.dmg);
-   if(f.aoe){ripples.push({x:s.x,y:s.y,r:10,R:f.aoe,life:.6});for(const o of troubles)if(o!==t&&!o.gone&&Math.hypot(o.x-s.x,o.y-s.y)<f.aoe+o.r)damage(o,s.k,1)}
-   if(!f.pierce){s.life=0;break}}}
+   s.hits[t.id]=1;const sh=t.shield;damage(t,s.k,f.dmg);
+   if(f.aoe&&!sh){ripples.push({x:s.x,y:s.y,r:10,R:f.aoe,life:.6});for(const o of troubles)if(o!==t&&!o.gone&&Math.hypot(o.x-s.x,o.y-s.y)<f.aoe+o.r)damage(o,s.k,1)}
+   if(!f.pierce&&!s.rain){s.life=0;break}}}
  shots=shots.filter(s=>s.life>0&&s.y>-60&&s.x>-60&&s.x<W+60&&s.y<H);troubles=troubles.filter(t=>!t.gone);
  for(const p of petals){p.vy+=70*dt;p.vx*=.99;p.x+=p.vx*dt+Math.sin(p.rot)*10*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.life-=dt}petals=petals.filter(p=>p.life>0);
  for(const r of ripples){r.r+=(r.R-r.r)*dt*8;r.life-=dt}ripples=ripples.filter(r=>r.life>0);
  for(const f of floats){f.y-=30*dt;f.life-=dt}floats=floats.filter(f=>f.life>0);
  for(const b of blooms){b.r+=(b.R-b.r)*dt*3;b.sw+=dt}if(blooms.length>420)blooms.splice(0,blooms.length-420);
- document.getElementById('score').textContent='绽放 '+score;
+ document.getElementById('score').textContent=ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
  document.getElementById('combo').textContent=combo>1?('连击 ×'+combo):'';
- document.getElementById('sky').textContent='花满天 '+Math.min(100,Math.round(score/bloomGoal*100))+'%';
+ document.getElementById('sky').textContent='绽放 '+score;
+ const rb=document.getElementById('rain');rb.style.display=running?'block':'none';rb.classList.toggle('full',charge>=CHARGE_MAX);rb.textContent=charge>=CHARGE_MAX?'🌸 花雨':('花雨 '+Math.round(charge/CHARGE_MAX*100)+'%');
 }
+function mix(a,b,k){return a.map((v,i)=>Math.round(v+(b[i]-v)*k))}
+let skyA=CH[0].sky;
 function draw(){
- const g=cx.createLinearGradient(0,0,0,H),k=Math.min(1,score/bloomGoal);
- g.addColorStop(0,`rgb(${29+60*k},${26+30*k},${46+50*k})`);g.addColorStop(1,`rgb(${60+120*k},${40+60*k},${80+60*k})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);
- for(const s of stars){s.t+=.02;cx.globalAlpha=.4+.4*Math.sin(s.t);cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.28);cx.fill()}cx.globalAlpha=1;
+ const tgt=ch().sky;skyA=[mix(skyA[0],tgt[0],.02),mix(skyA[1],tgt[1],.02)];
+ const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${skyA[0]})`);g.addColorStop(1,`rgb(${skyA[1]})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ for(const s of stars){s.t+=.02;cx.globalAlpha=.3+.4*Math.sin(s.t);cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.28);cx.fill()}cx.globalAlpha=1;
  for(const b of blooms)drawFlower(b.k,b.x+Math.sin(b.sw)*2,b.y,b.r,b.rot+Math.sin(b.sw*.7)*.1,.88);
  cx.textAlign='center';cx.textBaseline='middle';
- for(const t of troubles){const c=CATS[t.cat];cx.globalAlpha=.92;cx.beginPath();cx.arc(t.x,t.y,t.r,0,6.28);cx.fillStyle='rgba(60,54,82,.88)';cx.fill();cx.lineWidth=3;cx.strokeStyle=c.col;cx.stroke();
-  const hpw=t.r*1.2;cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(t.x-hpw/2,t.y+t.r*.5,hpw,4);cx.fillStyle=c.col;cx.fillRect(t.x-hpw/2,t.y+t.r*.5,hpw*(1-t.dmg/t.hp),4);
-  cx.globalAlpha=1;cx.fillStyle='#f1ecfb';cx.font='bold 16px "PingFang SC","Microsoft YaHei"';cx.fillText(t.w,t.x,t.y-2);cx.font='11px "PingFang SC","Microsoft YaHei"';cx.fillStyle=c.col;cx.fillText(c.name,t.x,t.y-t.r*.55)}
+ const groups={};for(const t of troubles)if(t.gid){(groups[t.gid]=groups[t.gid]||[]).push(t)}
+ cx.strokeStyle='rgba(255,196,107,.5)';cx.lineWidth=2;for(const k in groups){const g2=groups[k];for(let i=1;i<g2.length;i++){cx.beginPath();cx.moveTo(g2[i-1].x,g2[i-1].y);cx.lineTo(g2[i].x,g2[i].y);cx.stroke()}}
+ for(const t of troubles){const c=CATS[t.cat],B=t.type==='boss';cx.globalAlpha=.92*t.alpha;cx.beginPath();cx.arc(t.x,t.y,t.r,0,6.28);cx.fillStyle=B?'rgba(40,30,60,.92)':'rgba(60,54,82,.88)';cx.fill();cx.lineWidth=B?5:3;cx.strokeStyle=c.col;cx.stroke();
+  if(t.shield){cx.setLineDash([6,6]);cx.beginPath();cx.arc(t.x,t.y,t.r+7,0,6.28);cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.stroke();cx.setLineDash([])}
+  const hpw=t.r*1.2;cx.fillStyle='rgba(255,255,255,.18)';cx.fillRect(t.x-hpw/2,t.y+t.r*.5,hpw,B?7:4);cx.fillStyle=c.col;cx.fillRect(t.x-hpw/2,t.y+t.r*.5,hpw*(1-t.dmg/t.hp),B?7:4);
+  cx.fillStyle='#f1ecfb';cx.font=(B?'bold 22px ':'bold 16px ')+'"PingFang SC","Microsoft YaHei"';cx.fillText(t.w,t.x,t.y-2);
+  cx.font='11px "PingFang SC","Microsoft YaHei"';cx.fillStyle=c.col;const tag={zig:'乱窜',split:'会分裂',grow:'越想越大',stealth:'会躲',shield:'护盾',cluster:'抱团',boss:'BOSS'}[t.type];cx.fillText(c.name+(tag?'·'+tag:''),t.x,t.y-t.r*.55);cx.globalAlpha=1}
  for(const r of ripples){cx.globalAlpha=r.life/.6;cx.beginPath();cx.arc(r.x,r.y,r.r,0,6.28);cx.strokeStyle='#ffd6ea';cx.lineWidth=3;cx.stroke()}cx.globalAlpha=1;
  for(const s of shots)drawFlower(s.k,s.x,s.y,FL[s.k].r,s.rot,1);
  for(const p of petals){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.min(1,p.life);cx.beginPath();cx.ellipse(0,0,6,3,0,0,6.28);cx.fillStyle=p.c;cx.fill();cx.restore()}
- for(const f of floats){cx.globalAlpha=f.life;cx.font='bold 15px "PingFang SC","Microsoft YaHei"';cx.fillStyle=f.col;cx.fillText(f.s,f.x,f.y)}
+ for(const f of floats){cx.globalAlpha=Math.min(1,f.life);cx.font='bold 15px "PingFang SC","Microsoft YaHei"';cx.fillStyle=f.col;cx.fillText(f.s,f.x,f.y)}
  cx.globalAlpha=1;drawFlower(cur,LX(),LY(),26,performance.now()/900,1);
 }
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running)step(dt);draw();requestAnimationFrame(loop)}
 // ===== 选花栏 =====
 function buildBar(){const bar=document.getElementById('fbar');bar.innerHTML='';
- for(const k of FK){const f=FL[k],b=document.createElement('button');b.dataset.k=k;
-  const cv2=document.createElement('canvas');cv2.width=cv2.height=72;cv2.style.width=cv2.style.height='36px';
-  b.appendChild(cv2);const nm=document.createElement('div');nm.textContent=f.name;b.appendChild(nm);
-  const tg=document.createElement('small');tg.textContent=f.beat?('克'+CATS[f.beat].name):'范围';if(f.beat)tg.style.color=CATS[f.beat].col;b.appendChild(tg);
-  b.onpointerdown=e=>{e.stopPropagation()};b.onclick=e=>{e.stopPropagation();cur=k;updBar();say(f.name+' · '+f.skill)};bar.appendChild(b);
-  const c2=cv2.getContext('2d'),sv=cx;cx=c2;cx.setTransform(2,0,0,2,0,0);drawFlower(k,18,18,15,0,1);cx=sv}
+ for(const k of FK){const f=FL[k],lock=!unlocked.includes(k),b=document.createElement('button');b.dataset.k=k;if(lock)b.classList.add('lock');
+  const cv2=document.createElement('canvas');cv2.width=cv2.height=72;cv2.style.width=cv2.style.height='36px';b.appendChild(cv2);
+  const nm=document.createElement('div');nm.textContent=lock?'🔒':f.name;b.appendChild(nm);
+  const tg=document.createElement('small');tg.textContent=lock?('第'+(CH.findIndex(c=>c.unlock===k)+1)+'章'):(f.beat?('克'+CATS[f.beat].name):'范围');if(f.beat&&!lock)tg.style.color=CATS[f.beat].col;b.appendChild(tg);
+  b.onpointerdown=e=>e.stopPropagation();b.onclick=e=>{e.stopPropagation();if(lock){say('通关第'+(CH.findIndex(c=>c.unlock===k)+1)+'章解锁');return}cur=k;updBar();say(f.name+' · '+f.skill)};bar.appendChild(b);
+  const c2=cv2.getContext('2d'),sv=cx;cx=c2;cx.setTransform(2,0,0,2,0,0);drawFlower(k,18,18,15,0,lock?.3:1);cx=sv}
  updBar()}
 function updBar(){document.querySelectorAll('#fbar button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur))}
 let pick='piano';
 document.querySelectorAll('.mus button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('.mus button').forEach(x=>x.classList.toggle('on',x===b))});
 const ORDER=['piano','healing','nature','mute'];
 document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length])};
-document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('mbtn').style.display='block';document.getElementById('fbar').style.display='flex';say('选一朵花，把烦恼变成花吧')};
+document.getElementById('rain').onclick=e=>{e.stopPropagation();useRain()};
+document.getElementById('start').onclick=()=>{document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('mbtn').style.display='block';document.getElementById('fbar').style.display='flex';say(CH[0].name,1800)};
 buildBar();
 
 // ===== 音乐引擎：全部用 WebAudio 实时合成，无外部音频文件 =====
