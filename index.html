@@ -143,7 +143,8 @@ function stepFx(dt){const G=H-100;for(const p of fx){p.life-=dt;
  else if(p.k==='peb'){p.vy+=600*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;if(p.y>G&&p.vy>0){p.y=G;p.vy*=-.45;p.vx*=.7;p.b++}}
  else if(p.k==='heart'||p.k==='spark'){p.vy-=20*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;if(p.rot!==undefined)p.rot+=dt*6}
  else if(p.k==='drop'){p.y+=p.vy*dt}
- else if(p.k==='ring'){p.r+=(p.R-p.r)*dt*10}}
+ else if(p.k==='ring'){p.r+=(p.R-p.r)*dt*10}
+ else if(p.k==='fly'){p.o.x+=p.vx*dt;p.o.y+=p.vy*dt;p.vy+=200*dt;p.o.r*=1-dt*.8;p.o.alpha=Math.max(0,p.life)}}
  fx=fx.filter(p=>p.life>0);if(fx.length>600)fx.splice(0,fx.length-600)}
 function drawFx(){for(const p of fx){cx.save();cx.globalAlpha=Math.max(0,Math.min(1,p.life*(p.L?1/p.L:1)));
  if(p.k==='strip'){cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.col||'#efe9dc';cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.strokeStyle='rgba(74,63,53,.25)';cx.strokeRect(-p.w/2,-p.h/2,p.w,p.h)}
@@ -154,6 +155,7 @@ function drawFx(){for(const p of fx){cx.save();cx.globalAlpha=Math.max(0,Math.mi
  else if(p.k==='ring'){cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.28);cx.strokeStyle='#ffe2b0';cx.lineWidth=3;cx.stroke()}
  else if(p.k==='heart'){cx.translate(p.x,p.y);const s=p.sz;cx.beginPath();cx.moveTo(0,s*.3);cx.bezierCurveTo(-s,-s*.4,-s*.4,-s*1.1,0,-s*.45);cx.bezierCurveTo(s*.4,-s*1.1,s,-s*.4,0,s*.3);cx.fillStyle='#ff9cc0';cx.fill()}
  else if(p.k==='spark'){cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.col||'#ffe27a';cx.beginPath();for(let i=0;i<8;i++){const rr=i%2?3:8,a=i/8*6.28;cx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}cx.closePath();cx.fill()}
+ else if(p.k==='fly'){cx.restore();drawTrouble(p.o);continue}
  else if(p.k==='flash'){cx.fillStyle='#fff';cx.globalAlpha=p.life/p.L*.5;cx.fillRect(0,0,W,H)}
  cx.restore()}}
 // ===== 速度 =====
@@ -289,7 +291,7 @@ function saveLv(){try{localStorage.setItem('flower_lv',JSON.stringify(SAVE))}cat
 function levelDef(n){const d=(n-1)/199,th=THEMES[Math.floor((n-1)/20)%THEMES.length];
  const types=['normal','normal'];TYPE_AT.forEach(([t,a])=>{if(n>=a)types.push(t)});
  const flowers=FK.filter(k=>n>=LV_UNLOCK[k]);
- const L={n,th,types,flowers,speed:.75+d*.95,spawn:1.5-d*.8,hpAdd:d>.5?1:0,goal:null};
+ const L={n,th,bounce:((n-1)%5===1||(n-1)%5===3)&&n%10!==0,types,flowers,speed:.75+d*.95,spawn:1.5-d*.8,hpAdd:d>.5?1:0,goal:null};
  if(n%10===0){L.goal={k:'boss',w:lifeTopic(n).boss,hp:Math.round(30+n*1.2)}}
  else{const r=n%5;
   if(r===1||r===4||n<=3){let pool=PICS.map((p,i)=>i).filter(i=>PIC_CELLS[i]<=12+n*.3);if(n>60)pool=pool.filter(i=>PIC_CELLS[i]>=19);if(!pool.length)pool=[1];const pi=pool[(n*7)%pool.length];L.goal={k:'pic',pi,total:PIC_CELLS[pi]}}
@@ -303,7 +305,7 @@ function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;l
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='x')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];spawnT=1.2;
  if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=makeBoss(n);troubles.push(boss);minionT=99}},2500);
- hideCard();say('<b>人生第 '+n+' 关 · '+lifeTopic(n).t+'（'+((n-1)%5+1)+'/5）</b><br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
+ hideCard();say('<b>人生第 '+n+' 关 · '+lifeTopic(n).t+'（'+((n-1)%5+1)+'/5）</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">这一关不用回嘴，把这些话统统弹走</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
 function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;const g=LV.goal;
  if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const s=lvSlots.find(s=>!s.res);if(!s)break;s.res=1;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
@@ -436,8 +438,8 @@ const LIFE=[
 LIFE.push(
 {t:'试用期',cat:'work',boss:'转正答辩',q:[['新人要多学习','学习不等于背锅'],['这个你顺手做下','我的手不太顺'],['试用期工资打八折','那我效率也八折'],['年轻人多吃点苦','苦我自己会挑'],['能不能早点来','能不能早点走'],['怎么还没转正','在给你们考察期']]},
 {t:'加班',cat:'work',boss:'周末加班',q:[['今晚加个班','我今晚约了床'],['大家都没走','那大家辛苦了'],['年轻就该奋斗','奋斗不等于熬夜'],['这周末来一下','周末我不在服务区'],['加班才有前途','我只看到发际线'],['公司就是家','那我回家了']]},
-{t:'领导PUA',cat:'mood',boss:'画大饼',q:[['你这做得不行','那您示范一下'],['我是为你好','那给我涨点工资'],['别人都能做到','那让别人来'],['格局要打开','工资先打开'],['公司不养闲人','我也不养闲心'],['给你一个机会','我先给自己一个机会']]},
-{t:'开会',cat:'work',boss:'两小时例会',q:[['再开个短会','短会从不短'],['大家说说想法','我的想法是散会'],['这个点我补充一下','补充了二十分钟'],['会后对齐一下','先对齐下班时间'],['你来做会议纪要','纪要：开了个会'],['下周再碰一次','下周我碰不了']]},
+{t:'领导PUA',cat:'mood',boss:'画大饼',q:[['你这做得不行','那您示范一下'],['我是为你好','那给我涨点工资'],['别人都能做到','那让别人来'],['格局要打开','工资先打开'],['公司不养闲人','我也不养闲心'],['给你一个机会','我先给自己一个机会'],['我年轻时比你苦','那是时代的错'],['这点小事都做不好','那您来点大事'],['公司培养你不容易','我也培养自己不容易'],['不想干有的是人干','那让他们来']]},
+{t:'开会和客户',cat:'work',boss:'甲方爸爸',q:[['再开个短会','短会从不短'],['大家说说想法','我的想法是散会'],['这个点我补充一下','补充了二十分钟'],['会后对齐一下','先对齐下班时间'],['你来做会议纪要','纪要：开了个会'],['下周再碰一次','下周我碰不了'],['logo再大一点','再大就成广告牌了'],['要五彩斑斓的黑','我去调一下宇宙'],['预算不多效果要好','那我许个愿'],['今晚能给吗','能给你一个拥抱'],['还是用第一版吧','第一版说它很欣慰']]},
 {t:'同事关系',cat:'social',boss:'甩锅侠',q:[['这个锅你背一下','我是不粘锅'],['中午一起吃饭吧','我今天和自己有约'],['你工资多少啊','够我开心'],['帮我带杯奶茶','你先把上次的钱转我'],['他背后说你','那他挺关注我'],['团建必须来','团建我精神参加']]},
 {t:'工资',cat:'work',boss:'工资条',q:[['工资到账了吗','到了又走了'],['今年不涨薪','那我也不涨活'],['钱不是最重要的','那多给点不重要的'],['你还想要多少','我想要合理的'],['月光族要不得','月亮光光，心里亮堂'],['存钱了吗','存了不少经验']]},
 {t:'绩效KPI',cat:'work',boss:'年终考核',q:[['KPI又没完成','KPI不懂我'],['写个述职报告','我述了个寂寞'],['这季度要翻倍','那人也翻倍吗'],['数据怎么这么难看','数据也想放个假'],['打C不冤吧','我心里打A+'],['要有结果导向','结果是我很累']]},
@@ -460,7 +462,7 @@ LIFE.push(
 );
 
 LIFE.push(
-{t:'催生',cat:'social',boss:'催生大队',q:[['什么时候要孩子','等孩子自己来报到'],['不生老了怎么办','老了？大办特办'],['趁年轻赶紧生','趁年轻赶紧玩'],['一个太孤单了','两个太费钱了'],['养儿防老','我自己防老'],['生个二胎吧','先给我生点钱']]},
+{t:'催生',cat:'social',boss:'催生大队',q:[['什么时候要孩子','等孩子自己来报到'],['不生老了怎么办','老了？大办特办'],['趁年轻赶紧生','趁年轻赶紧玩'],['一个太孤单了','两个太费钱了'],['养儿防老','我自己防老'],['生个二胎吧','先给我生点钱'],['怎么还不生孩子','我连自己都养不起'],['老了生不出来怎么办','那就省下奶粉钱'],['孩子是婚姻的纽带','我们靠爱，不靠绳']]},
 {t:'带娃',cat:'life',boss:'夜醒娃',q:[['孩子又哭了','哭是在练肺活量'],['你怎么带的孩子','用爱带的'],['奶粉又涨价了','娃比我吃得好'],['孩子不睡觉','我也不睡，陪着'],['别惯着孩子','我惯着我自己'],['这孩子像谁','像他自己']]},
 {t:'鸡娃教育',cat:'work',boss:'家长群',q:[['报了几个班','报了个快乐班'],['别人家孩子会三门外语','我家孩子会快乐'],['不能输在起跑线','人生是马拉松'],['家长群又刷屏了','我选择性失明'],['作业要家长签字','签：已阅，很棒'],['孩子成绩上不去','健康长大就好']]},
 {t:'过年盘问',cat:'social',boss:'年夜饭',q:[['一个月挣多少','够过年'],['有对象了吗','有，在路上'],['在哪上班','在地球上班'],['怎么还不买车','我有共享单车'],['人家都升职了','我升级了心态'],['明年带个人回来','明年带个快乐回来']]},
@@ -481,7 +483,7 @@ function spawnQuote(type){const tp=gmode==='level'&&LV?lifeTopic(LV.n):LIFE[Math
  for(let i=0;i<12;i++){q=tp.q[Math.random()*tp.q.length|0];if(!recentQ.includes(q[0]))break}recentQ.push(q[0]);if(recentQ.length>4)recentQ.shift();
  if(type==='split'||type==='cluster')type='normal';if(type==='shield'&&!unlocked.includes(beatFlower(tp.cat)))type='normal';
  const t=mk(q[0],tp.cat,type,undefined,undefined,{r:quoteR(q[0])});t.kind='quote';t.reply=q[1];t.r0=t.r;troubles.push(t);return t}
-function showReply(t){if(!t.reply)return;replies.push({x:Math.max(80,Math.min(W-80,t.x)),y:t.y,s:t.reply,life:2.4,big:t.type==='boss'});if(replies.length>4)replies.shift()}
+function showReply(t){if(!t.reply)return;if(gmode==='level'&&LV&&LV.bounce&&t.type!=='boss'){const o=Object.assign({},t,{shield:false});fx.push({k:'fly',o,vx:(t.x<W/2?-1:1)*(160+Math.random()*120),vy:-260-Math.random()*120,life:1.1});floatTxt(t.x,t.y,'弹走！','#ffd6ea');return}replies.push({x:Math.max(80,Math.min(W-80,t.x)),y:t.y,s:t.reply,life:2.4,big:t.type==='boss'});if(replies.length>4)replies.shift()}
 function stepReplies(dt){for(const r of replies){r.y-=22*dt;r.life-=dt}replies=replies.filter(r=>r.life>0)}
 function drawReplies(){cx.textAlign='center';cx.textBaseline='middle';for(const r of replies){const fs=r.big?20:16;cx.font='bold '+fs+'px "PingFang SC","Microsoft YaHei"';const w=cx.measureText(r.s).width+26,h=fs+16;
  cx.globalAlpha=Math.min(1,r.life/.5,(2.4-r.life)/.15+.2);cx.fillStyle=r.big?'#ff6f9f':'rgba(255,127,174,.95)';cx.beginPath();cx.roundRect?cx.roundRect(r.x-w/2,r.y-h/2,w,h,h/2):cx.rect(r.x-w/2,r.y-h/2,w,h);cx.fill();
