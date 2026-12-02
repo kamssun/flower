@@ -125,13 +125,13 @@ function drawTrouble(t){const c=CATS[t.cat],B=t.type==='boss',sk=SKIN[t.cat];cx.
  if(t.cat==='mood'&&Math.sin(t.ph*4)>0){cx.strokeStyle='rgba(180,200,255,.6)';cx.lineWidth=1.5;for(const xx of[-.4,0,.4]){cx.beginPath();cx.moveTo(xx*t.r,t.r*.85);cx.lineTo(xx*t.r-3,t.r*1.1);cx.stroke()}}
  if(t.cat==='social'){cx.beginPath();cx.ellipse(-t.r*.5,-t.r*.4,t.r*.22,t.r*.1,-.5,0,6.283);cx.fillStyle='rgba(255,255,255,.35)';cx.fill()}
  if(t.shield){cx.setLineDash([6,6]);cx.beginPath();cx.arc(0,0,t.r*1.25,0,6.283);cx.strokeStyle='#ffffff';cx.lineWidth=2;cx.stroke();cx.setLineDash([])}
- const hpw=t.r*1.2;cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(-hpw/2,t.r*.42,hpw,B?7:4);cx.fillStyle=c.col;cx.fillRect(-hpw/2,t.r*.42,hpw*(1-t.dmg/t.hp),B?7:4);
- cx.fillStyle=sk.text;cx.font=(B?'bold 22px ':'bold 16px ')+'"PingFang SC","Microsoft YaHei"';cx.fillText(t.w,0,-1);
+ const hpw=t.r*1.2;cx.fillStyle='rgba(0,0,0,.18)';cx.fillRect(-hpw/2,Math.max(t.r*.42,21),hpw,B?7:4);cx.fillStyle=c.col;cx.fillRect(-hpw/2,Math.max(t.r*.42,21),hpw*(1-t.dmg/t.hp),B?7:4);
+ cx.fillStyle=sk.text;cx.font=(B?'bold 22px ':'bold 15px ')+'"PingFang SC","Microsoft YaHei"';if(t.w.length>5&&!B){const h=Math.ceil(t.w.length/2);cx.fillText(t.w.slice(0,h),0,-10);cx.fillText(t.w.slice(h),0,9)}else cx.fillText(t.w,0,-1);
  cx.font='bold 11px "PingFang SC","Microsoft YaHei"';cx.fillStyle=c.col;const tag={zig:'乱窜',split:'会分裂',grow:'越想越大',stealth:'会躲',shield:'护盾',cluster:'抱团',boss:'BOSS'}[t.type];cx.fillText(c.name+(tag?'·'+tag:''),0,-t.r*(t.cat==='mood'?1.02:.95)-6);
  cx.restore()}
 // ===== 击碎特效：每类烦恼碎法不同 =====
 let fx=[];
-function breakFx(t,crit,kind){if(t.kind&&t.kind!=='word'){enemyFx(t,crit);return}const x=t.x,y=t.y,s=t.type==='boss'?2.2:1,R=()=>Math.random();
+function breakFx(t,crit,kind){if(t.kind&&t.kind!=='word'&&t.kind!=='quote'){enemyFx(t,crit);return}const x=t.x,y=t.y,s=t.type==='boss'?2.2:1,R=()=>Math.random();
  if(t.cat==='work'){for(let i=0;i<16*s;i++){const a=R()*6.28,v=80+R()*220;fx.push({k:'strip',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,rot:R()*6,vr:(R()-.5)*14,w:4+R()*5,h:9+R()*9,life:1.6+R()*.6})}}
  else if(t.cat==='mood'){fx.push({k:'ray',x,y,r:t.r,life:.9,L:.9});fx.push({k:'bow',x,y:y+t.r*.3,r:t.r*1.3*s,life:1.6,L:1.6});for(let i=0;i<8*s;i++)fx.push({k:'drop',x:x+(R()-.5)*t.r*1.6,y:y+t.r*.5,vy:120+R()*80,life:.8})}
  else if(t.cat==='life'){for(let i=0;i<11*s;i++){const a=-R()*3.14,v=80+R()*200;fx.push({k:'peb',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:R()*6,vr:(R()-.5)*8,sz:3+R()*6,life:2+R()*.5,b:0})}}
@@ -182,7 +182,7 @@ function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.c
  if(t.type==='grow')t.r=Math.max(t.r0,t.r-8);
  if(crit)floatTxt(t.x,t.y-t.r-6,'克制！',CATS[t.cat].col);
  if(t.dmg<t.hp){sfxHit();return}
- t.gone=1;breakFx(t,crit,kind);score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
+ t.gone=1;breakFx(t,crit,kind);showReply(t);score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
  lvOnBreak(t,kind,crit);const by=H-130-Math.random()*(H-200);bloom(t.x,by,kind);if(crit)bloom(t.x+(Math.random()-.5)*60,by-20,kind);
  if(t.type==='split'&&t.r0>24){for(const dx of[-26,26])troubles.push(mk(t.w,t.cat,'normal',t.x+dx,t.y,{r:t.r0*.6,hp:1,vy:t.vy*1.3}));floatTxt(t.x,t.y,'分裂了',CATS[t.cat].col)}
  if(t.type==='boss'){const o=troubles.find(x=>x!==t&&!x.gone&&x.type==='boss');if(o){boss=o;return}}if(t===boss||t.type==='boss'){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);if(gmode!=='level'){sfxWin();chapterClear()}return}
@@ -222,10 +222,10 @@ function step(dt){
  shots=shots.filter(s=>s.life>0&&s.y>-60&&s.x>-60&&s.x<W+60&&s.y<H);troubles=troubles.filter(t=>!t.gone);
  for(const p of petals){p.vy+=70*dt;p.vx*=.99;p.x+=p.vx*dt+Math.sin(p.rot)*10*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;p.life-=dt}petals=petals.filter(p=>p.life>0);
  for(const r of ripples){r.r+=(r.R-r.r)*dt*8;r.life-=dt}ripples=ripples.filter(r=>r.life>0);
- stepFx(dt);
+ stepFx(dt);stepReplies(dt);
  for(const f of floats){f.y-=30*dt;f.life-=dt}floats=floats.filter(f=>f.life>0);
  for(const b of blooms){b.r+=(b.R-b.r)*dt*3;b.sw+=dt}if(blooms.length>420)blooms.splice(0,blooms.length-420);
- document.getElementById('score').textContent=(gmode==='level'&&LV)?('第'+lvN+'关 · '+({pic:'拼画',flower:LV.goal.fk?FL[LV.goal.fk].name:'',cat:LV.goal.cat?CATS[LV.goal.cat].name:'',combo:'连击',boss:'Boss'}[LV.goal.k])+(LV.goal.k==='boss'?'':' '+Math.min(lvProg,lvTotal())+'/'+lvTotal())):gmode==='relax'?('随心 · '+ch().name):ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
+ document.getElementById('score').textContent=(gmode==='level'&&LV)?('第'+lvN+'关 '+lifeTopic(lvN).t+' · '+({pic:'拼画',flower:LV.goal.fk?FL[LV.goal.fk].name:'',cat:LV.goal.cat?CATS[LV.goal.cat].name:'',combo:'连击',boss:'Boss'}[LV.goal.k])+(LV.goal.k==='boss'?'':' '+Math.min(lvProg,lvTotal())+'/'+lvTotal())):gmode==='relax'?('随心 · '+ch().name):ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
  document.getElementById('combo').textContent=combo>1?('连击 ×'+combo):'';
  document.getElementById('sky').textContent='绽放 '+score;
  const rb=document.getElementById('rain');rb.style.display=running?'block':'none';rb.classList.toggle('full',charge>=CHARGE_MAX);rb.textContent=charge>=CHARGE_MAX?'🌸 花雨':('花雨 '+Math.round(charge/CHARGE_MAX*100)+'%');
@@ -241,11 +241,11 @@ function draw(){
  cx.textAlign='center';cx.textBaseline='middle';
  const groups={};for(const t of troubles)if(t.gid){(groups[t.gid]=groups[t.gid]||[]).push(t)}
  cx.strokeStyle='rgba(255,196,107,.5)';cx.lineWidth=2;for(const k in groups){const g2=groups[k];for(let i=1;i<g2.length;i++){cx.beginPath();cx.moveTo(g2[i-1].x,g2[i-1].y);cx.lineTo(g2[i].x,g2[i].y);cx.stroke()}}
- for(const t of troubles)(t.kind&&t.kind!=='word'?drawEnemy(t):drawTrouble(t));
+ for(const t of troubles)(t.kind&&t.kind!=='word'&&t.kind!=='quote'?drawEnemy(t):drawTrouble(t));
  for(const r of ripples){cx.globalAlpha=r.life/.6;cx.beginPath();cx.arc(r.x,r.y,r.r,0,6.28);cx.strokeStyle='#ffd6ea';cx.lineWidth=3;cx.stroke()}cx.globalAlpha=1;
  for(const s of shots)drawFlower(s.k,s.x,s.y,FL[s.k].r,s.rot,1);
  for(const p of petals){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.min(1,p.life);cx.beginPath();cx.ellipse(0,0,6,3,0,0,6.28);cx.fillStyle=p.c;cx.fill();cx.restore()}
- drawFx();
+ drawFx();drawReplies();
  for(const f of floats){cx.globalAlpha=Math.min(1,f.life);cx.font='bold 15px "PingFang SC","Microsoft YaHei"';cx.fillStyle=f.col;cx.fillText(f.s,f.x,f.y)}
  cx.globalAlpha=1;drawFlower(cur,LX(),LY(),26,performance.now()/900,1);
 }
@@ -290,11 +290,11 @@ function levelDef(n){const d=(n-1)/199,th=THEMES[Math.floor((n-1)/20)%THEMES.len
  const types=['normal','normal'];TYPE_AT.forEach(([t,a])=>{if(n>=a)types.push(t)});
  const flowers=FK.filter(k=>n>=LV_UNLOCK[k]);
  const L={n,th,types,flowers,speed:.75+d*.95,spawn:1.5-d*.8,hpAdd:d>.5?1:0,goal:null};
- if(n%10===0){L.goal={k:'boss',w:BOSSES[(n/10-1)%BOSSES.length].n,hp:Math.round(30+n*1.2)}}
+ if(n%10===0){L.goal={k:'boss',w:lifeTopic(n).boss,hp:Math.round(30+n*1.2)}}
  else{const r=n%5;
   if(r===1||r===4||n<=3){let pool=PICS.map((p,i)=>i).filter(i=>PIC_CELLS[i]<=12+n*.3);if(n>60)pool=pool.filter(i=>PIC_CELLS[i]>=19);if(!pool.length)pool=[1];const pi=pool[(n*7)%pool.length];L.goal={k:'pic',pi,total:PIC_CELLS[pi]}}
   else if(r===2){const fk=flowers[(n>>1)%flowers.length];L.goal={k:'flower',fk,total:8+Math.floor(n*.12)}}
-  else if(r===3){const cats=Object.keys(th.pool),c=cats[n%cats.length];L.goal={k:'cat',cat:c,total:7+Math.floor(n*.1)}}
+  else if(r===3){const c=lifeTopic(n).cat;L.goal={k:'cat',cat:c,total:7+Math.floor(n*.1)}}
   else{L.goal={k:'combo',total:Math.min(16,4+Math.floor(n/12))}}}
  return L}
 function goalText(L){const g=L.goal;return g.k==='pic'?'用花拼出一幅「'+PICS[g.pi].n+'」':g.k==='flower'?'用'+FL[g.fk].name+'打碎 '+g.total+' 个烦恼':g.k==='cat'?'清除 '+g.total+' 个'+CATS[g.cat].name+'类烦恼':g.k==='combo'?'打出 '+g.total+' 连击':'打败 Boss「'+g.w+'」'}
@@ -303,7 +303,7 @@ function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;l
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='x')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];spawnT=1.2;
  if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=makeBoss(n);troubles.push(boss);minionT=99}},2500);
- hideCard();say('<b>第 '+n+' 关 · '+LV.th.name+'</b><br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
+ hideCard();say('<b>人生第 '+n+' 关 · '+lifeTopic(n).t+'（'+((n-1)%5+1)+'/5）</b><br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
 function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;const g=LV.goal;
  if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const s=lvSlots.find(s=>!s.res);if(!s)break;s.res=1;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
@@ -332,7 +332,7 @@ function openSel(){state='menu';troubles=[];shots=[];boss=null;const box=documen
  const pc=Object.keys(SAVE.pics).length,ts=Object.values(SAVE.stars).reduce((a,b)=>a+b,0);
  document.getElementById('lvhead').innerHTML='已解锁到第 '+SAVE.max+' 关 · ★ '+ts+'/600<br><span style="font-size:13px;color:#d8cdef">花画册 '+pc+'/'+PICS.length+'：'+(PICS.filter(p=>SAVE.pics[p.n]).map(p=>p.n).join('、')||'还没有')+'</span>';
  for(let n=1;n<=200;n++){const b=document.createElement('button'),lk=n>SAVE.max,s=SAVE.stars[n]||0;b.className='lv'+(lk?' lk':'')+(n%10===0?' bs':'');
-  b.innerHTML=(lk?'🔒':n)+'<small>'+(lk?'':(n%10===0?'Boss':'')+(s?'<br>'+'★'.repeat(s):''))+'</small>';b.onclick=e=>{e.stopPropagation();if(!lk)startLevel(n)};box.appendChild(b)}
+  b.innerHTML=(lk?'🔒':n)+'<small>'+lifeTopic(n).t+(lk?'':(n%10===0?'Boss':'')+(s?'<br>'+'★'.repeat(s):''))+'</small>';b.onclick=e=>{e.stopPropagation();if(!lk)startLevel(n)};box.appendChild(b)}
  document.getElementById('lvcard').style.display='none';document.getElementById('lvsel').style.display='flex';
  setTimeout(()=>{const t=box.children[Math.max(0,SAVE.max-6)];if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'})},50)}
 
@@ -347,7 +347,8 @@ const THEME_KINDS=[['clock','cloud','leaf','word'],['paper','ice','yarn','word']
  ['yarn','bubble','spike','clock'],['cloud','leaf','bug','bubble'],['bug','bolt','ice','spike'],['leaf','rock','yarn','cloud'],['snow','ice','rock','clock']];
 const ALL_KINDS=Object.keys(KINDS).concat(['word']);
 function themeKinds(){if(gmode==='level'&&LV)return THEME_KINDS[Math.floor((LV.n-1)/20)%10];return ALL_KINDS}
-function spawnEnemy(type){let k=themeKinds()[Math.random()*themeKinds().length|0];
+function spawnEnemy(type){if((gmode==='level'&&Math.random()<.75)||(gmode==='relax'&&Math.random()<.4)){spawnQuote(type);return}let k=themeKinds()[Math.random()*themeKinds().length|0];
+ if(k==='word'&&gmode==='level'){spawnQuote(type);return}
  if(k==='word'){const {w,cat}=pickWord();if(type==='shield'&&!unlocked.includes(beatFlower(cat)))type='normal';troubles.push(Object.assign(mk(w,cat,type),{kind:'word'}));return}
  const K=KINDS[k];if(k==='bolt'||k==='bubble'||k==='snow')type=type==='split'||type==='grow'?'normal':type;
  if(type==='shield'&&!unlocked.includes(beatFlower(K.cat)))type='normal';
@@ -408,14 +409,83 @@ const BOSSES=[
 function makeBoss(n){const bi=(n/10-1)%BOSSES.length,B=BOSSES[bi],cat=B.cat||(KINDS[B.k]?KINDS[B.k].cat:'mood');
  const t=mk(B.w||B.n,cat,'boss',W/2,-90,{r:Math.min(74,W*.17),hp:Math.round((30+n*1.2)*(B.hpx||1)),vy:22});
  Object.assign(t,{kind:B.k,bossName:B.n,tint:B.tint,glow:CATS[cat].col,m:B.m,mT:2.5,rT:2});
+ if(gmode==='level'){t.bossName=lifeTopic(n).boss;t.w=t.bossName;t.reply='「'+t.bossName+'」被花治愈了';if(!t.m.minion||t.m.minion==='word')t.m=Object.assign({},t.m,{minion:'quote'})}
  if(B.m.shield&&unlocked.includes(beatFlower(cat)))t.shield=true;if(B.m.arc)t.arc=0;return t}
 function bossMech(t,dt){const m=t.m||{};if(t.arc!==undefined)t.arc+=dt*1.6;
  if(m.dash)t.x=W/2+Math.sin(t.ph*1.3)*(W/2-t.r-10);
  if(t.y<0)return;
- if(m.minion){t.mT-=dt;if(t.mT<=0){t.mT=3;if(m.minion==='word'){const p=pickWord();troubles.push(Object.assign(mk(p.w,p.cat,'normal',t.x,t.y+t.r,{r:26,hp:1,vy:60}),{kind:'word'}))}else{const K=KINDS[m.minion],e=mk(K.n,K.cat,'normal',t.x,t.y+t.r,{r:22,hp:1,vy:60});e.kind=m.minion;troubles.push(e)}}}
+ if(m.minion){t.mT-=dt;if(t.mT<=0){t.mT=3;if(m.minion==='quote'){const q=spawnQuote('normal');q.x=t.x;q.y=t.y+t.r;q.vy=60}else if(m.minion==='word'){const p=pickWord();troubles.push(Object.assign(mk(p.w,p.cat,'normal',t.x,t.y+t.r,{r:26,hp:1,vy:60}),{kind:'word'}))}else{const K=KINDS[m.minion],e=mk(K.n,K.cat,'normal',t.x,t.y+t.r,{r:22,hp:1,vy:60});e.kind=m.minion;troubles.push(e)}}}
  if(m.rain){t.rT-=dt;if(t.rT<=0){t.rT=1.8;const K=KINDS[m.rain],e=mk(K.n,K.cat,'normal',20+Math.random()*(W-40),-20,{r:18,hp:1,vy:170});e.kind=m.rain;troubles.push(e)}}
  if(m.split&&!t.didSplit&&t.dmg>=t.hp/2){t.didSplit=1;const c=Object.assign({},t,{id:Math.random(),x:t.x+40,r:t.r*.75,hp:Math.ceil((t.hp-t.dmg)*.6),dmg:0,didSplit:1,bossName:t.bossName+'·分身',ph:t.ph+3});t.r*=.75;troubles.push(c);floatTxt(t.x,t.y,'分裂了！','#fff');sfxHit()}}
 function arcBlocks(t,s){if(t.arc===undefined||!s)return false;let a=Math.atan2(s.y-t.y,s.x-t.x)-t.arc;a=((a%6.283)+6.283)%6.283;return a<2.1}
+
+
+const LIFE=[
+{t:'上学早起',cat:'life',boss:'起床铃',q:[['快起来要迟到了','再睡五分钟就五分钟'],['早读开始了','我在梦里读完了'],['作业带了没','带了，带的是勇气'],['怎么又迟到','是太阳起早了'],['上课别打瞌睡','我在闭目思考'],['书包怎么这么重','装的是祖国的未来']]},
+{t:'考试',cat:'mood',boss:'期末考',q:[['考了多少分','够我自己开心'],['别人家孩子满分','那让他来当你孩子'],['怎么又没考好','给后面的进步留空间'],['这题讲过八遍了','第九遍我就懂了'],['考前不复习','我在养精蓄锐'],['分数决定命运','我命由我不由卷']]},
+{t:'写作业',cat:'work',boss:'寒假作业',q:[['作业写完没','写完了一半的一半'],['字写这么丑','这叫个人风格'],['一道题想一小时','慢工出细活'],['不写完不准睡','那我就不睡了，你也别睡'],['又要报补习班','我已经满格了'],['抄的吧','我抄的是灵感']]},
+{t:'中考高考',cat:'mood',boss:'高考',q:[['一考定终身','人生又不是单选题'],['考不上好大学怎么办','条条大路通罗马'],['别人都在刷题','我在刷新自己'],['还剩一百天','每天都是新的一天'],['考砸就完了','完了也能重开'],['你压力别太大','我压力小得很，你别急']]},
+{t:'选专业',cat:'work',boss:'志愿表',q:[['这专业好就业吗','我喜欢最重要'],['学这个有什么用','有用的东西多着呢'],['听家里的准没错','那家里替我上课？'],['冷门专业饿死人','冷门才不挤'],['选计算机吧','我选我自己'],['文科没出路','文科有思路']]},
+{t:'大学宿舍',cat:'social',boss:'室友呼噜',q:[['熄灯了还打游戏','我在练习夜视能力'],['又点外卖','食堂留给需要的人'],['你今天几点起','看心情，心情还没醒'],['宿舍卫生谁搞','轮值表在梦里'],['借我抄下笔记','你先把饭钱还我'],['一起去自习吗','你先去，我精神陪伴']]},
+{t:'毕业论文',cat:'work',boss:'答辩',q:[['论文写多少了','写了个题目，很有分量'],['查重过了吗','我的原创比较原始'],['导师又打回来了','打回来说明还爱我'],['参考文献不够','我参考了人生'],['这周交初稿','初稿在脑子里，很完整'],['还要改第十版','第十版才是最终版v2']]},
+{t:'考研考公',cat:'mood',boss:'上岸',q:[['考公才稳定','情绪稳定也算'],['今年又没上岸','我在海里练游泳'],['考研人数又涨了','我不卷人数，我卷自己'],['都三战了','三战是熟练工'],['体制内多好','好的地方多着呢'],['考不上就回家','家也挺好的']]},
+{t:'找工作',cat:'work',boss:'海投',q:[['投了多少简历','投出了一片海洋'],['怎么还没找到工作','好工作在找我的路上'],['要有三年经验','我有三年人生经验'],['期望薪资多少','你开个价我听听'],['你这学历不够','我的学习力够'],['先干着再说','那先给钱再说']]},
+{t:'面试',cat:'social',boss:'终面',q:[['说说你的缺点','太优秀了'],['五年后你在哪','在我想在的地方'],['为什么离职','想去看看更大的世界'],['你有什么问题','咱这能准时下班吗'],['回去等通知吧','我先通知自己放假'],['抗压能力怎么样','压不扁的那种']]}
+];
+
+LIFE.push(
+{t:'试用期',cat:'work',boss:'转正答辩',q:[['新人要多学习','学习不等于背锅'],['这个你顺手做下','我的手不太顺'],['试用期工资打八折','那我效率也八折'],['年轻人多吃点苦','苦我自己会挑'],['能不能早点来','能不能早点走'],['怎么还没转正','在给你们考察期']]},
+{t:'加班',cat:'work',boss:'周末加班',q:[['今晚加个班','我今晚约了床'],['大家都没走','那大家辛苦了'],['年轻就该奋斗','奋斗不等于熬夜'],['这周末来一下','周末我不在服务区'],['加班才有前途','我只看到发际线'],['公司就是家','那我回家了']]},
+{t:'领导PUA',cat:'mood',boss:'画大饼',q:[['你这做得不行','那您示范一下'],['我是为你好','那给我涨点工资'],['别人都能做到','那让别人来'],['格局要打开','工资先打开'],['公司不养闲人','我也不养闲心'],['给你一个机会','我先给自己一个机会']]},
+{t:'开会',cat:'work',boss:'两小时例会',q:[['再开个短会','短会从不短'],['大家说说想法','我的想法是散会'],['这个点我补充一下','补充了二十分钟'],['会后对齐一下','先对齐下班时间'],['你来做会议纪要','纪要：开了个会'],['下周再碰一次','下周我碰不了']]},
+{t:'同事关系',cat:'social',boss:'甩锅侠',q:[['这个锅你背一下','我是不粘锅'],['中午一起吃饭吧','我今天和自己有约'],['你工资多少啊','够我开心'],['帮我带杯奶茶','你先把上次的钱转我'],['他背后说你','那他挺关注我'],['团建必须来','团建我精神参加']]},
+{t:'工资',cat:'work',boss:'工资条',q:[['工资到账了吗','到了又走了'],['今年不涨薪','那我也不涨活'],['钱不是最重要的','那多给点不重要的'],['你还想要多少','我想要合理的'],['月光族要不得','月亮光光，心里亮堂'],['存钱了吗','存了不少经验']]},
+{t:'绩效KPI',cat:'work',boss:'年终考核',q:[['KPI又没完成','KPI不懂我'],['写个述职报告','我述了个寂寞'],['这季度要翻倍','那人也翻倍吗'],['数据怎么这么难看','数据也想放个假'],['打C不冤吧','我心里打A+'],['要有结果导向','结果是我很累']]},
+{t:'跳槽裁员',cat:'mood',boss:'优化通知',q:[['你被优化了','我这就去优化人生'],['裸辞你疯了','我只是醒了'],['外面工作不好找','里面也不好待'],['跳槽要慎重','我已经慎重三年了'],['年纪大不好找','年纪大经验多'],['先骑驴找马','驴累了，我也累了']]},
+{t:'租房',cat:'life',boss:'房东涨租',q:[['房租又涨了','我的心也凉了'],['押一付三','押一个梦想'],['这房子朝北','冬暖夏凉，阴凉'],['合租室友太吵','当是免费白噪音'],['又要搬家了','又能断舍离了'],['租房不是家','有我在就是家']]},
+{t:'通勤',cat:'life',boss:'早高峰',q:[['地铁挤不上','下一趟是我的'],['通勤两小时','我在车上环游城市'],['又堵车了','正好听完一张专辑'],['怎么又迟到','交通比我还累'],['住远一点便宜','远是远，心近'],['早高峰挤成纸片','纸片人也有梦想']]}
+);
+
+LIFE.push(
+{t:'买房',cat:'life',boss:'三十年房贷',q:[['没房谁跟你结婚','爱我的人'],['房价还要涨','我的心态也在涨'],['首付凑齐了吗','凑齐了勇气'],['房贷三十年','三十年后我还年轻'],['租不如买','买不起就租'],['有房才有安全感','安全感我自己给']]},
+{t:'减肥身材',cat:'mood',boss:'体重秤',q:[['你又胖了','我在长福气'],['少吃点吧','吃饱才有力气减肥'],['明天再减','明天的我很优秀'],['穿这个显胖','显得我很有分量'],['你看人家多瘦','人家也没我快乐'],['健身卡办了吗','办了，在钱包健身']]},
+{t:'熬夜脱发',cat:'mood',boss:'凌晨三点',q:[['又熬夜了','夜也舍不得我'],['头发越来越少','脑子越来越多'],['早点睡吧','手机还没困'],['黑眼圈好重','这是国宝同款'],['熬夜伤身体','不熬伤心情'],['睡前别玩手机','手机也需要陪伴']]},
+{t:'社交',cat:'social',boss:'饭局',q:[['出来玩呀','我在家充电'],['你怎么不说话','我在用心聆听'],['多认识点人','认识自己就够忙了'],['群里@你了','我网络不好'],['敬一杯吧','我以茶代酒，以水代茶'],['你好内向啊','内向是我的超能力']]},
+{t:'恋爱',cat:'social',boss:'暧昧对象',q:[['他怎么不回消息','他手机在忙'],['你要求太高了','我值得'],['谈恋爱好累','单身好香'],['你配不上他','是他配不上我'],['他是不是喜欢你','先问问我喜不喜欢'],['主动点会死吗','不会，但会尴尬']]},
+{t:'分手',cat:'mood',boss:'前任',q:[['你们为什么分手','因为我想过好日子'],['他有新欢了','祝他幸福，祝我更幸福'],['还放不下吗','我放下了，手机没放下'],['复合吧','好马不吃回头草'],['以后谁要你','我要我自己'],['都怪你','行，那就怪我太好']]},
+{t:'催婚',cat:'social',boss:'七大姑八大姨',q:[['什么时候结婚','等我先发财'],['不结婚老了怎么办','老了？大办特办'],['再挑就没人要了','我不是商品'],['年纪不小了','年纪是经验值'],['人家孩子都上学了','那他真厉害'],['你妈都急死了','我妈有我陪着呢']]},
+{t:'相亲',cat:'social',boss:'相亲角',q:[['对方条件挺好','那你先去谈'],['先见一面吧','先发个简历'],['你有房有车吗','我有梦想'],['年收入多少','够我养自己'],['能接受异地吗','我只接受异想天开'],['婚后要辞职吗','你先把工资给我']]},
+{t:'结婚彩礼',cat:'life',boss:'婚礼清单',q:[['彩礼要多少','要一个真心'],['婚礼必须大办','婚礼是两个人的事'],['钻戒买多大','够亮就行'],['酒席摆几桌','摆一桌刚刚好'],['婚后跟谁过年','跟我们自己'],['结婚是两家人的事','过日子是两个人的事']]},
+{t:'婚后家务',cat:'life',boss:'一池子碗',q:[['这碗谁洗','谁做饭谁不洗'],['家务是女人的事','家是两个人的'],['你怎么不收拾','东西在它舒服的地方'],['又要拖地','地板也想休息'],['晚饭吃什么','吃你做的'],['衣服堆成山了','那是艺术装置']]}
+);
+
+LIFE.push(
+{t:'催生',cat:'social',boss:'催生大队',q:[['什么时候要孩子','等孩子自己来报到'],['不生老了怎么办','老了？大办特办'],['趁年轻赶紧生','趁年轻赶紧玩'],['一个太孤单了','两个太费钱了'],['养儿防老','我自己防老'],['生个二胎吧','先给我生点钱']]},
+{t:'带娃',cat:'life',boss:'夜醒娃',q:[['孩子又哭了','哭是在练肺活量'],['你怎么带的孩子','用爱带的'],['奶粉又涨价了','娃比我吃得好'],['孩子不睡觉','我也不睡，陪着'],['别惯着孩子','我惯着我自己'],['这孩子像谁','像他自己']]},
+{t:'鸡娃教育',cat:'work',boss:'家长群',q:[['报了几个班','报了个快乐班'],['别人家孩子会三门外语','我家孩子会快乐'],['不能输在起跑线','人生是马拉松'],['家长群又刷屏了','我选择性失明'],['作业要家长签字','签：已阅，很棒'],['孩子成绩上不去','健康长大就好']]},
+{t:'过年盘问',cat:'social',boss:'年夜饭',q:[['一个月挣多少','够过年'],['有对象了吗','有，在路上'],['在哪上班','在地球上班'],['怎么还不买车','我有共享单车'],['人家都升职了','我升级了心态'],['明年带个人回来','明年带个快乐回来']]},
+{t:'中年危机',cat:'mood',boss:'三十五岁',q:[['三十五岁被淘汰','三十五岁才开始'],['上有老下有小','中间有我很能干'],['你怎么还没成功','成功在排队'],['人到中年万事休','万事休，我不休'],['同学都当老板了','我当自己的老板'],['还有梦想吗','有，今晚早睡']]},
+{t:'体检',cat:'mood',boss:'体检报告',q:[['体检报告出来了','先深呼吸'],['又有小结节','小东西，别闹'],['该少喝点酒了','那多喝点水'],['要多运动','我在床上做运动：翻身'],['血压有点高','情绪先降一降'],['颈椎不好','那我抬头看天']]},
+{t:'父母变老',cat:'mood',boss:'时间',q:[['爸妈老得好快','那我多回家'],['常回家看看','这周就回'],['他们不会用手机','我教，慢慢教'],['唠叨个没完','是想你了'],['身体还好吗','带去体检了'],['你怎么不打电话','现在就打']]},
+{t:'退休',cat:'life',boss:'延迟退休',q:[['退休金够吗','够我跳广场舞'],['延迟退休了','那我先提前快乐'],['退休了干什么','干我想干的'],['退休会空虚','我的爱好排满了'],['跟不上时代了','我在冲浪呢'],['帮忙带孙子吧','先让我旅个游']]},
+{t:'老了怎么办',cat:'mood',boss:'老了',q:[['老了怎么办','大办特办'],['老了没人管','我自己管得很好'],['老了很孤单','约上老朋友打牌'],['老了不中用','老了很有用：会做饭'],['老了生病怎么办','早点存钱多运动'],['老了还折腾啥','折腾才年轻']]},
+{t:'人生意义',cat:'mood',boss:'内耗',q:[['人生有什么意义','今天的晚饭很香'],['别人都比我好','我也有我的好'],['我是不是很失败','你只是还在路上'],['想太多睡不着','先睡，明天再想'],['不够努力','我已经很努力了'],['活着好累','累了就歇一歇']]}
+);
+const LIFE_CAT_BEAT={};
+
+// ===== 人生 200 关：每 5 关一个人生难题，掉下来的是别人说的话，打碎弹出回怼 =====
+const lifeTopic=n=>LIFE[Math.min(LIFE.length-1,Math.floor((n-1)/5))];
+let recentQ=[],replies=[];
+function quoteR(s){const L=s.length>5?Math.ceil(s.length/2):s.length;return Math.max(36,L*9+18)}
+function spawnQuote(type){const tp=gmode==='level'&&LV?lifeTopic(LV.n):LIFE[Math.random()*LIFE.length|0];let q;
+ for(let i=0;i<12;i++){q=tp.q[Math.random()*tp.q.length|0];if(!recentQ.includes(q[0]))break}recentQ.push(q[0]);if(recentQ.length>4)recentQ.shift();
+ if(type==='split'||type==='cluster')type='normal';if(type==='shield'&&!unlocked.includes(beatFlower(tp.cat)))type='normal';
+ const t=mk(q[0],tp.cat,type,undefined,undefined,{r:quoteR(q[0])});t.kind='quote';t.reply=q[1];t.r0=t.r;troubles.push(t);return t}
+function showReply(t){if(!t.reply)return;replies.push({x:Math.max(80,Math.min(W-80,t.x)),y:t.y,s:t.reply,life:2.4,big:t.type==='boss'});if(replies.length>4)replies.shift()}
+function stepReplies(dt){for(const r of replies){r.y-=22*dt;r.life-=dt}replies=replies.filter(r=>r.life>0)}
+function drawReplies(){cx.textAlign='center';cx.textBaseline='middle';for(const r of replies){const fs=r.big?20:16;cx.font='bold '+fs+'px "PingFang SC","Microsoft YaHei"';const w=cx.measureText(r.s).width+26,h=fs+16;
+ cx.globalAlpha=Math.min(1,r.life/.5,(2.4-r.life)/.15+.2);cx.fillStyle=r.big?'#ff6f9f':'rgba(255,127,174,.95)';cx.beginPath();cx.roundRect?cx.roundRect(r.x-w/2,r.y-h/2,w,h,h/2):cx.rect(r.x-w/2,r.y-h/2,w,h);cx.fill();
+ cx.beginPath();cx.moveTo(r.x-8,r.y+h/2-1);cx.lineTo(r.x,r.y+h/2+9);cx.lineTo(r.x+8,r.y+h/2-1);cx.fill();cx.fillStyle='#fff';cx.fillText(r.s,r.x,r.y+1)}cx.globalAlpha=1}
 
 // ===== 选花栏 =====
 function buildBar(){const bar=document.getElementById('fbar');bar.innerHTML='';
@@ -430,7 +500,7 @@ function updBar(){document.querySelectorAll('#fbar button').forEach(b=>b.classLi
 let pick='pure';
 document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('#mm button').forEach(x=>x.classList.toggle('on',x===b))});
 let gmode='relax',themeT=0;
-const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',level:'200 关慢慢升难度，每关一个小目标：拼一幅画、收集花、清烦恼、打连击，每 10 关一个 Boss'};
+const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',level:'人生 200 关：从上学考试、加班买房到催婚带娃、老了怎么办，打碎别人的话，弹出你的回怼'};
 document.querySelectorAll('#gm button').forEach(b=>b.onclick=()=>{gmode=b.dataset.g;document.querySelectorAll('#gm button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gmtip').textContent=GTIP[gmode]});
 const ORDER=['pure','piano','mute'];
 document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length])};
