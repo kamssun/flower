@@ -185,8 +185,8 @@ function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.c
  const d=base*(crit?2:1);t.dmg+=d;burst(t.x,t.y,f.c,crit?14:8);
  if(t.type==='grow')t.r=Math.max(t.r0,t.r-8);
  if(crit)floatTxt(t.x,t.y-t.r-6,'绝配！',CATS[t.cat].col);
- if(t.dmg<t.hp){sfxHit();return}
- t.gone=1;breakFx(t,crit,kind);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'花雨能量 +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
+ if(t.dmg<t.hp){sfxHit();t.flash=.12;shakeT=Math.max(shakeT,.06);shakeM=Math.max(shakeM,1.6);return}
+ t.gone=1;breakFx(t,crit,kind);juice(t,crit);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'花雨能量 +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
  lvOnBreak(t,kind,crit);const by=H-210-Math.random()*(H-280);if(gmode!=='mine')bloom(t.x,by,kind);if(crit&&gmode!=='mine')bloom(t.x+(Math.random()-.5)*60,by-20,kind);
  if(t.type==='split'&&t.r0>24){for(const dx of[-26,26])troubles.push(mk(t.w,t.cat,'normal',t.x+dx,t.y,{r:t.r0*.6,hp:1,vy:t.vy*1.3}));floatTxt(t.x,t.y,'分裂了',CATS[t.cat].col)}
  if(t.type==='boss'){const o=troubles.find(x=>x!==t&&!x.gone&&x.type==='boss');if(o){boss=o;return}}if(t===boss||t.type==='boss'){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);if(gmode!=='level'){sfxWin();chapterClear()}return}
@@ -236,7 +236,7 @@ function step(dt){
 }
 function mix(a,b,k){return a.map((v,i)=>Math.round(v+(b[i]-v)*k))}
 let skyA=CH[0].sky;
-function draw(){
+function draw(){const sh=shakeT>0?shakeM*Math.min(1,shakeT*6):0;cx.save();cx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
  const tgt=gmode==='mine'?mineSky():(gmode==='level'&&LV)?LV.th.sky:ch().sky;skyA=[mix(skyA[0],tgt[0],.02),mix(skyA[1],tgt[1],.02)];
  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,`rgb(${skyA[0]})`);g.addColorStop(1,`rgb(${skyA[1]})`);cx.fillStyle=g;cx.fillRect(0,0,W,H);
  for(const s of stars){s.t+=.02;cx.globalAlpha=.3+.4*Math.sin(s.t);cx.fillStyle='#fff';cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,6.28);cx.fill()}cx.globalAlpha=1;
@@ -252,9 +252,19 @@ function draw(){
  for(const p of petals){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.globalAlpha=Math.min(1,p.life);cx.beginPath();cx.ellipse(0,0,6,3,0,0,6.28);cx.fillStyle=p.c;cx.fill();cx.restore()}
  drawFx();drawReplies();
  for(const f of floats){cx.globalAlpha=Math.min(1,f.life);cx.font='bold 15px "PingFang SC","Microsoft YaHei"';cx.fillStyle=f.col;cx.fillText(f.s,f.x,f.y)}
- cx.globalAlpha=1;drawFlower(cur,LX(),LY(),26,performance.now()/900,1);
+ cx.globalAlpha=1;recoil*=.82;drawFlower(cur,LX(),LY(),26*(1+recoil*.3),performance.now()/900,1);
+ for(const t of troubles)if(t.flash>0){t.flash-=.016;cx.globalAlpha=Math.min(1,t.flash*6);cx.beginPath();cx.arc(t.x,t.y,t.r*.95,0,6.28);cx.fillStyle='#ffffff';cx.fill();cx.globalAlpha=1}
+ cx.restore();
+ if(bigTxt){bigTxt.life-=.016;const k=1-bigTxt.life/bigTxt.L,sc=k<.15?.6+k/.15*.55:1.15-Math.min(.15,(k-.15));cx.save();cx.translate(W/2,H*.4);cx.scale(sc,sc);cx.globalAlpha=Math.min(1,bigTxt.life/.3);cx.textAlign='center';cx.textBaseline='middle';cx.font='bold 46px "PingFang SC","Microsoft YaHei"';cx.shadowColor=bigTxt.col;cx.shadowBlur=24;cx.fillStyle='#fff';cx.fillText(bigTxt.s,0,0);cx.restore();if(bigTxt.life<=0)bigTxt=null}
 }
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running&&!paused)step(dt);draw();requestAnimationFrame(loop)}
+let shakeT=0,shakeM=0,hitStop=0,slowT=0,recoil=0,bigTxt=null;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running&&!paused){if(hitStop>0)hitStop-=dt;else step(dt*(slowT>0?.3:1));if(slowT>0)slowT-=dt;if(shakeT>0)shakeT-=dt}draw();requestAnimationFrame(loop)}
+function juice(t,crit){const B=t.type==='boss';shakeT=Math.max(shakeT,B?.5:.13);shakeM=B?10:Math.min(7,2.5+combo*.18);hitStop=B?.16:.04;
+ const n=Math.min(14,2+combo);for(let i=0;i<n;i++){const a=Math.random()*6.28,v=90+Math.random()*(120+combo*12);fx.push({k:'spark',x:t.x,y:t.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:0,life:.6+Math.random()*.4})}
+ if([5,10,20,30,50,80].includes(combo)){bigTxt={s:combo+' 连！',life:1.1,L:1.1,col:combo>=20?'#ffd27a':'#ffb3d0'};shakeT=.3;shakeM+=3;
+  for(let i=0;i<20+combo;i++){const a=Math.random()*6.28,v=200+Math.random()*300;fx.push({k:'spark',x:LX(),y:LY()-60,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,rot:0,life:1.2,col:i%2?'#ffd27a':'#ffb3d0'})}
+  for(let i=0;i<Math.min(12,combo);i++)bloom(Math.random()*W,H*.1+Math.random()*(H*.5),unlocked[i%unlocked.length]);sfxWin()}}
+function finale(txt){slowT=1;shakeT=.35;shakeM=7;bigTxt={s:txt,life:1.6,L:1.6,col:'#ffd27a'}}
 
 // ===== 闯关模式：200 关 =====
 const PICS=[
@@ -317,7 +327,7 @@ function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;const g=L
  else if(g.k==='combo'){lvProg=Math.max(lvProg,combo)}
  else if(g.k==='boss'&&t.type==='boss'&&!troubles.some(x=>x!==t&&!x.gone&&x.type==='boss'))lvProg=1;
  lvCheck()}
-function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(!lvDone&&lvProg>=lvTotal())levelWin()}
+function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(!lvDone&&lvProg>=lvTotal()){lvDone=true;finale('过关！');const n=lvN;setTimeout(()=>{if(lvN===n){lvDone=false;levelWin()}},1100)}}
 function levelWin(){lvDone=true;state='won';document.getElementById('lvretry').textContent='再玩一次';document.getElementById('lvback').textContent='选关';const st=lvEsc<=2?3:lvEsc<=6?2:1;
  SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(150,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
  troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<24;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);sfxWin();
@@ -489,10 +499,10 @@ function spawnQuote(type){const tp=gmode==='level'&&LV?(Math.random()<.6?lifeTop
  for(let i=0;i<12;i++){q=tp.q[Math.random()*tp.q.length|0];if(!recentQ.includes(q[0]))break}recentQ.push(q[0]);if(recentQ.length>4)recentQ.shift();
  if(type==='split'||type==='cluster')type='normal';if(type==='shield'&&!unlocked.includes(beatFlower(tp.cat)))type='normal';
  const t=mk(q[0],tp.cat,type,undefined,undefined,{r:quoteR(q[0])});t.kind='quote';t.reply=q[1];t.r0=t.r;t.vy*=.8;placeX(t);troubles.push(t);return t}
-function showReply(t){if(!t.reply)return;if(gmode==='level'&&LV&&LV.bounce&&t.type!=='boss'){const o=Object.assign({},t,{shield:false});fx.push({k:'fly',o,vx:(t.x<W/2?-1:1)*(160+Math.random()*120),vy:-260-Math.random()*120,life:1.1});floatTxt(t.x,t.y,'弹走！','#ffd6ea');return}replies.push({x:Math.max(80,Math.min(W-80,t.x)),y:t.y,s:t.reply,life:2.4,big:t.type==='boss'});if(replies.length>4)replies.shift()}
-function stepReplies(dt){for(const r of replies){r.y-=22*dt;r.life-=dt}replies=replies.filter(r=>r.life>0)}
-function drawReplies(){cx.textAlign='center';cx.textBaseline='middle';for(const r of replies){const fs=r.big?20:16;cx.font='bold '+fs+'px "PingFang SC","Microsoft YaHei"';const w=cx.measureText(r.s).width+26,h=fs+16;
- cx.globalAlpha=Math.min(1,r.life/.5,(2.4-r.life)/.15+.2);cx.fillStyle=r.big?'#ff6f9f':'rgba(255,127,174,.95)';cx.beginPath();cx.roundRect?cx.roundRect(r.x-w/2,r.y-h/2,w,h,h/2):cx.rect(r.x-w/2,r.y-h/2,w,h);cx.fill();
+function showReply(t){if(!t.reply)return;if(gmode==='level'&&LV&&LV.bounce&&t.type!=='boss'){const o=Object.assign({},t,{shield:false});fx.push({k:'fly',o,vx:(t.x<W/2?-1:1)*(160+Math.random()*120),vy:-260-Math.random()*120,life:1.1});floatTxt(t.x,t.y,'弹走！','#ffd6ea');return}replies.push({x:Math.max(90,Math.min(W-90,t.x)),y:Math.max(90,t.y),s:t.reply,life:3.4,big:t.type==='boss'});if(replies.length>4)replies.shift()}
+function stepReplies(dt){for(const r of replies){if(r.life<2.4)r.y-=22*dt;r.life-=dt}replies=replies.filter(r=>r.life>0)}
+function drawReplies(){cx.textAlign='center';cx.textBaseline='middle';for(const r of replies){const fs=r.big?23:18;cx.font='bold '+fs+'px "PingFang SC","Microsoft YaHei"';const w=cx.measureText(r.s).width+26,h=fs+16;
+ cx.globalAlpha=Math.min(1,r.life/.5,(3.4-r.life)/.12+.2);cx.fillStyle=r.big?'#ff6f9f':'rgba(255,127,174,.95)';cx.beginPath();cx.roundRect?cx.roundRect(r.x-w/2,r.y-h/2,w,h,h/2):cx.rect(r.x-w/2,r.y-h/2,w,h);cx.fill();
  cx.beginPath();cx.moveTo(r.x-8,r.y+h/2-1);cx.lineTo(r.x,r.y+h/2+9);cx.lineTo(r.x+8,r.y+h/2-1);cx.fill();cx.fillStyle='#fff';cx.fillText(r.s,r.x,r.y+1)}cx.globalAlpha=1}
 
 
@@ -524,7 +534,7 @@ function fire(tx,ty){if(state!=='play')return;const k=cur,f=FL[k],L=flv(k),sx=LX
  if(k==='tanhua')ex.dmg=L>=3?3:2;
  if(k==='bianhua')ex.blastN=6+L*2;
  if(k==='xuelian'){ex.frz=1.8+L*.5;ex.frR=50+L*12}
- for(const da of angs){const a=base+da;shots.push(Object.assign({k,x:sx,y:sy,vx:Math.cos(a)*f.sp,vy:Math.sin(a)*f.sp,rot:Math.random()*6,life:3,hits:{}},ex))}
+ recoil=1;for(const da of angs){const a=base+da;shots.push(Object.assign({k,x:sx,y:sy,vx:Math.cos(a)*f.sp,vy:Math.sin(a)*f.sp,rot:Math.random()*6,life:3,hits:{}},ex))}
  sfxShoot()}
 function afterHit(s,t,sh){const f=FL[s.k];if(s.mini||sh)return;const H0=Object.assign({},s.hits);
  if(s.rays)for(let i=0;i<6;i++){const a=i/6*6.28;shots.push({k:'sunflower',x:s.x,y:s.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,rot:0,life:.55,hits:Object.assign({},H0),r:8,dmg:1,mini:1})}
@@ -644,7 +654,7 @@ function drawEl(e){const s=Math.min(W,560)/400;cx.scale(s,s);const T=performance
 // ---- 流程 ----
 function mineSpawn(){const onScr=troubles.filter(t=>!t.gone).map(t=>t.w);const pool=MINE.left.filter(w=>!onScr.includes(w));if(!pool.length)return;const w=pool[Math.random()*pool.length|0];
  const t=mk(w,['work','mood','life','social'][Math.random()*4|0],'normal',undefined,undefined,{r:quoteR(w),hp:1});t.kind='quote';t.vy*=.8;placeX(t);troubles.push(t)}
-function mineBreak(w){if(MINE.done[w])return;MINE.done[w]=1;MINE.left=MINE.left.filter(x=>x!==w);if(MINE.dir==='fade')fadeWord(w);else addScene(w);if(!MINE.left.length&&!MINE.end){MINE.end=1;MINE.endT=0;setTimeout(mineFinish,1600)}}
+function mineBreak(w){if(MINE.done[w])return;MINE.done[w]=1;MINE.left=MINE.left.filter(x=>x!==w);if(MINE.dir==='fade')fadeWord(w);else addScene(w);if(!MINE.left.length&&!MINE.end){MINE.end=1;MINE.endT=0;finale('全部打碎！');setTimeout(mineFinish,1600)}}
 function mineFinish(){state='won';troubles.forEach(t=>t.gone=1);sfxWin();
  const msg=MINE.dir==='fade'?'<div style="font-size:24px">烦恼都散了</div><div style="font-size:15px;color:#d8cdef;margin-top:6px">'+MINE.words.length+' 个烦恼，一个不剩，天亮了</div>':'<div style="font-size:24px">这是你的风景</div><div style="font-size:15px;color:#d8cdef;margin-top:6px">'+MINE.words.length+' 个烦恼，开成了一整幅画</div>';
  showCard(msg,false);document.getElementById('lvretry').textContent='再来一次';document.getElementById('lvback').textContent='换一批烦恼'}
