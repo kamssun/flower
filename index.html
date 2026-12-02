@@ -218,7 +218,7 @@ function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.c
  if(t.type==='grow')t.r=Math.max(t.r0,t.r-8);
  if(crit)floatTxt(t.x,t.y-t.r-6,'绝配！',CATS[t.cat].col);
  if(t.dmg<t.hp){sfxHit();t.flash=.12;shakeT=Math.max(shakeT,.06);shakeM=Math.max(shakeM,1.6);return}
- t.gone=1;breakFx(t,crit,kind);juice(t,crit);artAdd(t.x,t.y,kind);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'落英 +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
+ t.gone=1;breakFx(t,crit,kind);juice(t,crit);artAdd(t.x,t.y,kind,t.w);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'落英 +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
  lvOnBreak(t,kind,crit);const by=H-210-Math.random()*(H-280);if(crit&&gmode!=='mine')bloom(t.x,t.y,kind);
  if(t.type==='split'&&t.r0>24){for(const dx of[-26,26])troubles.push(mk(t.w,t.cat,'normal',t.x+dx,t.y,{r:t.r0*.6,hp:1,vy:t.vy*1.3}));floatTxt(t.x,t.y,'分裂了',CATS[t.cat].col)}
  if(t.type==='boss'){const o=troubles.find(x=>x!==t&&!x.gone&&x.type==='boss');if(o){boss=o;return}}if(t===boss||t.type==='boss'){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);if(gmode!=='level'){sfxWin();chapterClear()}return}
@@ -748,14 +748,14 @@ function treeReset(){TREE={nodes:[],segs:[],root:null,n:0}}
 function trnd(i){const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 function treeOff(){return gmode==='mine'&&MINE&&MINE.dir==='scene'}
 function treeRoot(){if(!TREE.root){TREE.root={x:W*(.4+trnd(Date.now()%97)*.2),y:H-112,d:0,root:1};TREE.nodes.push(TREE.root)}return TREE.root}
-function artAdd(x,y,k){if(treeOff())return;const r0=treeRoot();x=Math.max(34,Math.min(W-34,x));y=Math.max(0,Math.min(H-200,y));y=H*.16+y*(H-200-H*.16)/(H-200);TREE.n++;const i=TREE.n;
+function artAdd(x,y,k,w){if(treeOff())return;const r0=treeRoot();x=Math.max(34,Math.min(W-34,x));y=Math.max(0,Math.min(H-200,y));y=H*.16+y*(H-200-H*.16)/(H-200);TREE.n++;const i=TREE.n;
  let near=null,nd=1e9;for(const o of TREE.nodes){if(!o.k)continue;const d=Math.hypot(o.x-x,o.y-y);if(d<nd){nd=d;near=o}}
- if(near&&nd<26){bloomRaw(near.x+(trnd(i)-.5)*34,near.y+(trnd(i+9)-.5)*30,k);return}
+ if(near&&nd<26){if(w&&!near.w)near.w=w;bloomRaw(near.x+(trnd(i)-.5)*34,near.y+(trnd(i+9)-.5)*30,k);return}
  let best=r0,bc=1e9;for(const o of TREE.nodes){const d=Math.hypot(o.x-x,o.y-y)+(o.y<y-8?160:0)+(o.root?90:0);if(d<bc){bc=d;best=o}}
  const L=Math.hypot(x-best.x,y-best.y),nj=Math.min(5,Math.floor(L/85)),bend=(trnd(i*3)-.5)*.5;let prev=best;
  const px=-(y-best.y)/(L||1),py=(x-best.x)/(L||1);
  for(let q=1;q<=nj+1;q++){const t=q/(nj+1),last=q===nj+1,sw=Math.sin(t*Math.PI)*bend*L*.5;
-  const n=last?{x,y,k,d:prev.d+1}:{x:best.x+(x-best.x)*t+px*sw+(trnd(i*7+q)-.5)*14,y:best.y+(y-best.y)*t+py*sw+(trnd(i*9+q)-.5)*10,k:null,d:prev.d+1,joint:1};
+  const n=last?{x,y,k,w,d:prev.d+1}:{x:best.x+(x-best.x)*t+px*sw+(trnd(i*7+q)-.5)*14,y:best.y+(y-best.y)*t+py*sw+(trnd(i*9+q)-.5)*10,k:null,d:prev.d+1,joint:1};
   const l2=Math.hypot(n.x-prev.x,n.y-prev.y);
   TREE.segs.push({a:prev,b:n,cx:(prev.x+n.x)/2+(trnd(i*13+q)-.5)*l2*.35,cy:(prev.y+n.y)/2+(trnd(i*17+q)-.5)*l2*.2,g:0,leaf:trnd(i*19+q)<.5,lt:trnd(i*23+q),dl:q*.15});
   TREE.nodes.push(n);prev=n}
@@ -789,7 +789,9 @@ function makeArt(title,hd){if(treeOff()){const c=document.createElement('canvas'
   const sun=c.createRadialGradient(AW*.75,AH*.18,10,AW*.75,AH*.18,AW*.45);sun.addColorStop(0,'rgba(255,255,255,.75)');sun.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sun;c.fillRect(0,0,AW,AH);
   c.fillStyle='rgba(120,160,110,.3)';c.beginPath();c.ellipse(T(R0.x,0)[0],gy+6*K,AW*.36,34*K,0,0,6.28);c.fill()}
  drawTreeOn(c,T,sc,false,gy);
- const sv=cx;cx=c;for(const b of blooms.slice().sort((a,b)=>a.y-b.y)){const [x,y]=T(b.x,b.y);c.save();c.shadowColor='rgba(80,40,60,.22)';c.shadowBlur=8*K;drawFlower(b.k,x,y,(b.R||18)*sc,b.rot,1);c.restore()}cx=sv;
+ const sv=cx;cx=c;const lab=ns.filter(n=>n.w);const step=Math.max(1,Math.ceil(lab.length/16));c.save();c.font='italic '+(19*K)+'px '+ARTFONT;c.fillStyle=gf?'rgba(40,30,24,.62)':'rgba(90,50,70,.6)';c.textBaseline='middle';
+ lab.forEach((n,i)=>{if(i%step)return;const [x,y]=T(n.x,n.y),off=26*sc;if(x>AW*.62){c.textAlign='right';c.fillText(n.w,x-off,y+off*.6)}else{c.textAlign='left';c.fillText(n.w,x+off,y+off*.6)}});c.restore();c.textAlign='center';
+ for(const b of blooms.slice().sort((a,b)=>a.y-b.y)){const [x,y]=T(b.x,b.y);c.save();c.shadowColor='rgba(80,40,60,.22)';c.shadowBlur=8*K;drawFlower(b.k,x,y,(b.R||18)*sc,b.rot,1);c.restore()}cx=sv;
  for(let i=0;i<40;i++){const n=ns[Math.floor(trnd(i*13)*ns.length)],[x,y]=T(n.x,n.y);c.save();c.translate(x+(trnd(i*17)-.5)*260*K,Math.min(gy,y+trnd(i*19)*300*K));c.rotate(trnd(i)*6.28);c.globalAlpha=.3+trnd(i*23)*.35;c.fillStyle=gf?'#e7a1a8':'#f39ab8';c.beginPath();c.ellipse(0,0,8*K,4*K,0,0,6.28);c.fill();c.restore()}
  const d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();c.textAlign='center';c.textBaseline='middle';
  if(gf){c.fillStyle='rgba(30,22,18,.9)';c.font='bold '+(48*K)+'px '+ARTFONT;const tx=AW-110*K;[...(title||'一树闲花')].forEach((ch,i)=>c.fillText(ch,tx,150*K+i*58*K));
