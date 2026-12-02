@@ -38,7 +38,7 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
   <h1>花飞花谢花满天</h1>
   <h2>F L O W E R</h2>
   <p class="sub">把烦恼，变成花</p>
-  <div class="mus" id="gm"><button data-g="relax" class="on">随心解压</button><button data-g="level">人生 150 关</button><button data-g="mine">我的烦恼</button></div>
+  <div class="mus" id="gm"><button data-g="level" class="on">人生 150 关</button><button data-g="relax">随心解压</button><button data-g="mine">我的烦恼</button></div>
   <p id="gmtip" style="display:none"></p>
   <button id="start">开始</button>
 </div>
@@ -720,7 +720,7 @@ function buildBar(){const bar=document.getElementById('fbar');bar.innerHTML='';
 function updBar(){document.querySelectorAll('#fbar button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur))}
 let pick='pure';
 document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('#mm button').forEach(x=>x.classList.toggle('on',x===b))});
-let gmode='relax',themeT=0;
+let gmode='level',themeT=0;
 const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',level:'人生 150 关：从上学考试、加班买房到催婚带娃、老了怎么办，打碎别人的话，弹出你的回怼'};
 document.querySelectorAll('#gm button').forEach(b=>b.onclick=()=>{gmode=b.dataset.g;document.querySelectorAll('#gm button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gmtip').textContent=GTIP[gmode]});
 const ORDER=['pure','piano','mute'];
