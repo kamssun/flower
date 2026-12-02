@@ -37,7 +37,7 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
   <h1>花飞花谢花满天</h1>
   <h2>F L O W E R</h2>
   <p class="sub">把烦恼，变成花</p>
-  <div class="mus" id="gm"><button data-g="relax" class="on">随心解压</button><button data-g="level">人生 200 关</button><button data-g="mine">我的烦恼</button></div>
+  <div class="mus" id="gm"><button data-g="relax" class="on">随心解压</button><button data-g="level">人生 150 关</button><button data-g="mine">我的烦恼</button></div>
   <p id="gmtip" style="display:none"></p>
   <button id="start">开始</button>
 </div>
@@ -122,13 +122,13 @@ function shapePath(t){const r=t.r;cx.beginPath();
  else{cx.ellipse(0,-r*.05,r*1.08,r*.8,0,0,6.283);cx.moveTo(-r*.35,r*.62);cx.lineTo(-r*.6,r*1.05);cx.lineTo(-r*.05,r*.7)}}
 const SKIN={work:{fill:'#efe9dc',text:'#4a3f35'},mood:{fill:'#5d567a',text:'#ffffff'},life:{fill:'#77706a',text:'#ffffff'},social:{fill:'rgba(255,196,107,.22)',text:'#ffffff'}};
 const QTINT={work:'rgba(255,138,138,.3)',mood:'rgba(181,156,255,.3)',life:'rgba(127,208,255,.28)',social:'rgba(255,196,107,.26)'};
-function drawTrouble(t){const B=t.type==='boss',r=t.r;cx.save();cx.translate(t.x,t.y);cx.globalAlpha=.95*t.alpha;
- if(B){cx.shadowColor='#ff9cc0';cx.shadowBlur=22+8*Math.sin(t.ph*3)}
- cx.beginPath();cx.arc(0,0,r,0,6.283);cx.fillStyle=B?'rgba(52,42,76,.92)':'rgba(70,64,90,.86)';cx.fill();cx.shadowBlur=0;cx.lineWidth=B?3:2;cx.strokeStyle='rgba(225,215,245,.55)';cx.stroke();
- if(t.dmg>0){cx.beginPath();cx.arc(0,0,r-3,-1.571,-1.571+6.283*(1-t.dmg/t.hp));cx.strokeStyle='rgba(255,182,210,.85)';cx.lineWidth=2.5;cx.stroke()}
- if(t.shield){cx.setLineDash([6,6]);cx.beginPath();cx.arc(0,0,r+7,0,6.283);cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=2;cx.stroke();cx.setLineDash([])}
- cx.fillStyle='#f1ecfb';cx.textAlign='center';cx.textBaseline='middle';cx.font=(B?'bold 21px ':'bold 15px ')+'"PingFang SC","Microsoft YaHei"';
- if(t.w.length>4&&!B){const h=Math.ceil(t.w.length/2);cx.fillText(t.w.slice(0,h),0,-9);cx.fillText(t.w.slice(h),0,10)}else cx.fillText(t.w,0,0);
+const SOFT=['sakura','lotus','xuelian','tanhua'];
+function drawTrouble(t){const B=t.type==='boss',r=t.r;if(!t.fk)t.fk=SOFT[Math.floor(t.id*1000)%SOFT.length];
+ const k=1-.3*t.dmg/t.hp;drawFlower(t.fk,t.x,t.y,r*1.2*k*(B?1.15:1),t.ph*.25,(B?.55:.42)*t.alpha);
+ cx.save();cx.translate(t.x,t.y);cx.globalAlpha=t.alpha;
+ if(t.shield){cx.setLineDash([6,6]);cx.beginPath();cx.arc(0,0,r+6,0,6.283);cx.strokeStyle='rgba(255,255,255,.8)';cx.lineWidth=2;cx.stroke();cx.setLineDash([])}
+ cx.fillStyle='#ffffff';cx.textAlign='center';cx.textBaseline='middle';cx.font=(B?'bold 21px ':'bold 16px ')+'"PingFang SC","Microsoft YaHei"';cx.shadowColor='rgba(70,30,70,.85)';cx.shadowBlur=6;
+ if(t.w.length>4&&!B){const h=Math.ceil(t.w.length/2);cx.fillText(t.w.slice(0,h),0,-10);cx.fillText(t.w.slice(h),0,10)}else cx.fillText(t.w,0,0);
  cx.restore()}
 
 // ===== 击碎特效：每类烦恼碎法不同 =====
@@ -291,10 +291,10 @@ const TYPE_AT=[['zig',5],['split',10],['cluster',15],['grow',22],['stealth',35],
 let LV=null,lvN=1,lvEsc=0,lvProg=0,lvSlots=[],lvFly=[],lvDone=false;
 let SAVE={max:1,stars:{},pics:{}};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('flower_lv')||'{}'))}catch(e){}
 function saveLv(){try{localStorage.setItem('flower_lv',JSON.stringify(SAVE))}catch(e){}}
-function levelDef(n){const d=(n-1)/199,th=THEMES[Math.floor((n-1)/20)%THEMES.length];
+function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.length];
  const types=['normal','normal'];TYPE_AT.forEach(([t,a])=>{if(n>=a)types.push(t)});
  const flowers=FK.filter(k=>n>=LV_UNLOCK[k]);
- const L={n,th,bounce:((n-1)%5===1||(n-1)%5===3)&&n%10!==0,types,flowers,speed:.75+d*.95,spawn:1.5-d*.8,hpAdd:d>.5?1:0,goal:null};
+ const L={n,th,bounce:n%3===2&&n%10!==0,types,flowers,speed:.75+d*.95,spawn:1.5-d*.8,hpAdd:d>.5?1:0,goal:null};
  if(n%10===0){L.goal={k:'boss',w:lifeTopic(n).boss,hp:Math.round(30+n*1.2)}}
  else{const r=n%5;
   if(r===1||r===4||n<=3){let pool=PICS.map((p,i)=>i).filter(i=>PIC_CELLS[i]<=12+n*.3);if(n>60)pool=pool.filter(i=>PIC_CELLS[i]>=19);if(!pool.length)pool=[1];const pi=pool[(n*7)%pool.length];L.goal={k:'pic',pi,total:PIC_CELLS[pi]}}
@@ -308,7 +308,7 @@ function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;l
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='x')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];spawnT=.4;
  if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=makeBoss(n);troubles.push(boss);minionT=99}},2500);
- hideCard();say('<b>人生第 '+n+' 关 · '+lifeTopic(n).t+'（'+((n-1)%5+1)+'/5）</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">这一关不用回嘴，把这些话统统弹走</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
+ hideCard();say('<b>人生第 '+n+' 关 · '+lifeTopic(n).t+' · '+lifeTopic2(n).t+'</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">这一关不用回嘴，把这些话统统弹走</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
 function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;const g=LV.goal;
  if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const s=lvSlots.find(s=>!s.res);if(!s)break;s.res=1;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
@@ -319,9 +319,9 @@ function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;const g=L
  lvCheck()}
 function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(!lvDone&&lvProg>=lvTotal())levelWin()}
 function levelWin(){lvDone=true;state='won';document.getElementById('lvretry').textContent='再玩一次';document.getElementById('lvback').textContent='选关';const st=lvEsc<=2?3:lvEsc<=6?2:1;
- SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(200,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
+ SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(150,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
  troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<24;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);sfxWin();
- showCard('<div style="font-size:24px;margin-bottom:6px">第 '+lvN+' 关 完成</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'拼好了「'+PICS[LV.goal.pi].n+'」，已放进人生花园':'漏掉的烦恼：'+lvEsc+' 个')+'</div>',lvN<200)}
+ showCard('<div style="font-size:24px;margin-bottom:6px">第 '+lvN+' 关 完成</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'拼好了「'+PICS[LV.goal.pi].n+'」，已放进人生花园':'漏掉的烦恼：'+lvEsc+' 个')+'</div>',lvN<150)}
 function lvStep(dt){
  for(const f of lvFly){f.tt+=dt*1.8;if(f.tt>=1&&!f.s.f){f.s.f=f.k;lvCheck()}}lvFly=lvFly.filter(f=>f.tt<1);
  if(state!=='play')return;
@@ -335,8 +335,8 @@ function showCard(html,hasNext){const c=document.getElementById('lvcard');docume
 function hideCard(){document.getElementById('lvcard').style.display='none';document.getElementById('lvsel').style.display='none'}
 function openSel(){state='menu';troubles=[];shots=[];boss=null;const box=document.getElementById('lvgrid');box.innerHTML='';
  const pc=Object.keys(SAVE.pics).length,ts=Object.values(SAVE.stars).reduce((a,b)=>a+b,0);
- document.getElementById('lvhead').innerHTML='<button id="gbtn" style="margin:0 0 6px;padding:6px 16px;font-size:14px;background:rgba(255,255,255,.14)">🖼 人生花园</button><br>已解锁到第 '+SAVE.max+' 关 · ★ '+ts+'/600<br><span style="font-size:13px;color:#d8cdef">花画册 '+pc+'/'+PICS.length+'：'+(PICS.filter(p=>SAVE.pics[p.n]).map(p=>p.n).join('、')||'还没有')+'</span>';
- for(let n=1;n<=200;n++){const b=document.createElement('button'),lk=n>SAVE.max,s=SAVE.stars[n]||0;b.className='lv'+(lk?' lk':'')+(n%10===0?' bs':'');
+ document.getElementById('lvhead').innerHTML='<button id="gbtn" style="margin:0 0 6px;padding:6px 16px;font-size:14px;background:rgba(255,255,255,.14)">🖼 人生花园</button><br>已解锁到第 '+SAVE.max+' 关 · ★ '+ts+'/450<br><span style="font-size:13px;color:#d8cdef">花画册 '+pc+'/'+PICS.length+'：'+(PICS.filter(p=>SAVE.pics[p.n]).map(p=>p.n).join('、')||'还没有')+'</span>';
+ for(let n=1;n<=150;n++){const b=document.createElement('button'),lk=n>SAVE.max,s=SAVE.stars[n]||0;b.className='lv'+(lk?' lk':'')+(n%10===0?' bs':'');
   b.innerHTML=(lk?'🔒':n)+'<small>'+lifeTopic(n).t+(lk?'':(n%10===0?'Boss':'')+(s?'<br>'+'★'.repeat(s):''))+'</small>';b.onclick=e=>{e.stopPropagation();if(!lk)startLevel(n)};box.appendChild(b)}
  document.getElementById('lvcard').style.display='none';document.getElementById('lvsel').style.display='flex';document.getElementById('gbtn').onclick=e=>{e.stopPropagation();openGarden()};
  setTimeout(()=>{const t=box.children[Math.max(0,SAVE.max-6)];if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'})},50)}
@@ -482,10 +482,10 @@ LIFE.push(
 const LIFE_CAT_BEAT={};
 
 // ===== 人生 200 关：每 5 关一个人生难题，掉下来的是别人说的话，打碎弹出回怼 =====
-const lifeTopic=n=>LIFE[Math.min(LIFE.length-1,Math.floor((n-1)/5))];
+const lifeTopic=n=>LIFE[(n-1)%LIFE.length];const lifeTopic2=n=>LIFE[((n-1)*7+13)%LIFE.length];
 let recentQ=[],replies=[];
 function quoteR(s){const L=s.length>4?Math.ceil(s.length/2):s.length;return Math.max(32,L*8+16)}
-function spawnQuote(type){const tp=gmode==='level'&&LV?lifeTopic(LV.n):LIFE[Math.random()*LIFE.length|0];let q;
+function spawnQuote(type){const tp=gmode==='level'&&LV?(Math.random()<.6?lifeTopic(LV.n):lifeTopic2(LV.n)):LIFE[Math.random()*LIFE.length|0];let q;
  for(let i=0;i<12;i++){q=tp.q[Math.random()*tp.q.length|0];if(!recentQ.includes(q[0]))break}recentQ.push(q[0]);if(recentQ.length>4)recentQ.shift();
  if(type==='split'||type==='cluster')type='normal';if(type==='shield'&&!unlocked.includes(beatFlower(tp.cat)))type='normal';
  const t=mk(q[0],tp.cat,type,undefined,undefined,{r:quoteR(q[0])});t.kind='quote';t.reply=q[1];t.r0=t.r;t.vy*=.8;placeX(t);troubles.push(t);return t}
@@ -658,7 +658,7 @@ function updBar(){document.querySelectorAll('#fbar button').forEach(b=>b.classLi
 let pick='pure';
 document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('#mm button').forEach(x=>x.classList.toggle('on',x===b))});
 let gmode='relax',themeT=0;
-const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',level:'人生 200 关：从上学考试、加班买房到催婚带娃、老了怎么办，打碎别人的话，弹出你的回怼'};
+const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',level:'人生 150 关：从上学考试、加班买房到催婚带娃、老了怎么办，打碎别人的话，弹出你的回怼'};
 document.querySelectorAll('#gm button').forEach(b=>b.onclick=()=>{gmode=b.dataset.g;document.querySelectorAll('#gm button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gmtip').textContent=GTIP[gmode]});
 const ORDER=['pure','piano','mute'];
 document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length]);document.getElementById('mbtn').textContent='音乐：'+MODES[A.mode].name};
