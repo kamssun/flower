@@ -40,6 +40,16 @@ button{background:#a8322d!important;color:#fbf1e4!important;border:none!importan
 #menu button,#lvcard button.g{background:transparent!important;color:#5a3a2a!important;border:1px solid #8a5a3a!important}#menu #mClose{background:#a8322d!important;color:#fbf1e4!important}
 #lvsel,#garden{background:rgba(240,232,214,.98)!important;color:#2b2320!important}.lv{background:rgba(138,90,58,.12)!important;color:#3b302a!important}.lv small{color:#a8322d!important}
 #minetxt{background:#fbf6ea!important;color:#2b2320!important;border:1px solid #8a5a3a!important}#mdtip,#lvhead span{color:#6a5a4a!important}
+
+#ui{justify-content:flex-end!important;padding-bottom:9vh;box-sizing:border-box;background:linear-gradient(180deg,rgba(244,237,220,.2),rgba(244,237,220,.05) 60%,rgba(230,217,189,.5))!important}
+#covercv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#ui .vt{position:absolute;right:13%;top:13%;display:flex;flex-direction:row-reverse;gap:18px;align-items:flex-start}
+#ui .vtitle{writing-mode:vertical-rl;font-size:46px;letter-spacing:14px;color:#1d1712;font-weight:bold;text-shadow:0 0 1px rgba(29,23,18,.6),1px 1px 0 rgba(29,23,18,.15)}
+#ui .vsub{writing-mode:vertical-rl;font-size:16px;letter-spacing:9px;color:#6a5446;margin-top:70px}
+#ui .seal{position:absolute;right:calc(13% + 4px);top:calc(13% + 448px);width:34px;padding:5px 0;background:#b0302b;color:#f8ecd8;font-size:15px;line-height:1.25;text-align:center;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(248,236,216,.55);transform:rotate(-3deg)}
+#ui .cbot{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
+#gm button{letter-spacing:3px}
+#start{width:66px;height:66px;padding:0!important;margin:0!important;border-radius:8px!important;font-size:28px!important;letter-spacing:0!important;box-shadow:inset 0 0 0 3px rgba(251,241,228,.6),0 4px 14px rgba(120,40,30,.3)}
 </style>
 </head>
 <body>
@@ -47,12 +57,14 @@ button{background:#a8322d!important;color:#fbf1e4!important;border:none!importan
 <div id="hud"><span id="score">绽放 0</span><span id="combo"></span><span id="sky">花满天 0%</span></div>
 <div id="msg"></div>
 <div id="ui">
-  <h1>花飞花谢花满天</h1>
-  <h2>落 花 · 闲 愁</h2>
-  <p class="sub">且将闲愁，化作落花</p>
+  <canvas id="covercv"></canvas>
+  <div class="vt"><div class="vtitle">花飞花谢花满天</div><div class="vsub">且将闲愁　化作落花</div></div>
+  <div class="seal">落<br>英</div>
+  <div class="cbot">
   <div class="mus" id="gm"><button data-g="level" class="on">浮生百五十关</button><button data-g="relax">闲庭信步</button><button data-g="mine">心中块垒</button></div>
   <p id="gmtip" style="display:none"></p>
-  <button id="start">开始</button>
+  <button id="start">启</button>
+  </div>
 </div>
 <div id="fbar"></div>
 <button id="menubtn">☰</button>
@@ -751,6 +763,16 @@ document.getElementById('lvretry').onclick=e=>{e.stopPropagation();if(gmode==='m
 document.getElementById('lvhome').onclick=e=>{e.stopPropagation();location.reload()};
 document.getElementById('lvback').onclick=e=>{e.stopPropagation();if(gmode==='mine'){hideCard();openMineUI()}else openSel()};
 buildBar();
+function drawCover(){const cc=document.getElementById('covercv');if(!cc||!cc.getContext)return;const w=innerWidth,h=innerHeight;cc.width=w*DPR;cc.height=h*DPR;const c=cc.getContext('2d');if(!c||!c.scale)return;c.scale(DPR,DPR);
+ let sd=42;const rnd=()=>{sd=(sd*16807)%2147483647;return(sd-1)/2147483646};const brush=(pts,w0)=>{for(let k=0;k<3;k++){c.strokeStyle='rgba(38,28,22,'+(.55-k*.15)+')';c.lineCap='round';c.lineJoin='round';c.lineWidth=w0*(1-k*.25);c.beginPath();pts.forEach(([x,y],i)=>{const jx=x+(rnd()-.5)*1.2,jy=y+(rnd()-.5)*1.2;i?c.lineTo(jx,jy):c.moveTo(jx,jy)});c.stroke()}};
+ const S=Math.min(w,h*.7);const B=[[-.05,.05],[.12,.11],[.25,.2],[.36,.24],[.5,.33]].map(([x,y])=>[x*S*1.12,y*S*1.12]);brush(B,9);
+ const b2=[[.12,.11],[.2,.05],[.3,.02]].map(([x,y])=>[x*S*1.12,y*S*1.12]);brush(b2,5);const b3=[[.25,.2],[.27,.33],[.22,.42]].map(([x,y])=>[x*S*1.12,y*S*1.12]);brush(b3,4.5);const b4=[[.36,.24],[.45,.2],[.55,.22]].map(([x,y])=>[x*S*1.12,y*S*1.12]);brush(b4,3.5);
+ const sv=cx;cx=c;const F=[[.2,.05,1],[.3,.02,.8],[.14,.12,.9],[.28,.33,.85],[.22,.42,.7],[.45,.2,.95],[.55,.22,.75],[.4,.3,.7],[.5,.33,.9]];
+ F.forEach(([x,y,s],i)=>drawFlower('sakura',x*S*1.12,y*S*1.12,S*.055*s,i*1.3,.95));cx=sv;
+ for(const [x,y] of [[.08,.08],[.33,.27],[.17,.16],[.52,.27],[.6,.24]]){c.fillStyle='rgba(176,48,43,.85)';c.beginPath();c.arc(x*S*1.12,y*S*1.12,S*.012,0,6.28);c.fill()}
+ c.strokeStyle='rgba(40,30,25,.55)';c.lineWidth=1.5;for(const [bx,by] of [[.62,.36],[.68,.33]]){const x=bx*w,y=by*h;c.beginPath();c.moveTo(x-7,y);c.quadraticCurveTo(x-3,y-4,x,y);c.quadraticCurveTo(x+3,y-4,x+7,y);c.stroke()}}
+drawCover();addEventListener('resize',drawCover);
+
 
 // ===== 音乐引擎：全部用 WebAudio 实时合成，无外部音频文件 =====
 const A={ctx:null,mode:'pure',step:0,nextT:0,loops:[],lastHitStep:-1,birdT:null};
