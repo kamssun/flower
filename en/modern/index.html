@@ -35,7 +35,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 #gm button,#mdir button,#start,#lvcard button,#menu button{min-height:44px}#menubtn{width:44px!important;height:44px!important}#fbar button{min-height:50px}
 #ui .vers{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;z-index:2}#ui .vers a{color:inherit;opacity:.55;text-decoration:none;padding:6px 2px}#ui .vers a.cur{opacity:1;font-weight:bold;text-decoration:underline}
 .priv{font-size:12px;opacity:.65;margin-top:8px}
-#menu .vol{display:flex;flex-direction:column;gap:6px;font-size:14px}#menu .vol label{display:flex;align-items:center;justify-content:space-between;gap:10px}#menu .vol input{width:120px;accent-color:#ff8fb6}#signrow{display:none;gap:6px;flex-wrap:nowrap;justify-content:center;width:94%;max-width:520px;margin:2px 0}#signrow input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(160,110,90,.5);background:rgba(255,255,255,.9);color:#2b2320;flex:1;min-width:0}#signrow input#signN{flex:.8}#signrow button{margin:0;padding:8px 16px;font-size:14px}#gm{flex-wrap:wrap;justify-content:center;max-width:94%}#ui h2{letter-spacing:2px!important;font-size:15px!important}#ui .sub{letter-spacing:1px!important}</style>
+#menu .vol{display:flex;flex-direction:column;gap:6px;font-size:14px}#menu .vol label{display:flex;align-items:center;justify-content:space-between;gap:10px}#menu .vol input{width:120px;accent-color:#ff8fb6}#signrow{display:none;gap:6px;flex-wrap:nowrap;justify-content:center;width:94%;max-width:520px;margin:2px 0}#signrow input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(160,110,90,.5);background:rgba(255,255,255,.9);color:#2b2320;flex:1;min-width:0}#signrow input#signN{flex:.8}#signrow button{margin:0;padding:8px 12px;font-size:14px;flex:none}#gm{flex-wrap:wrap;justify-content:center;max-width:94%}#ui h2{letter-spacing:2px!important;font-size:15px!important}#ui .sub{letter-spacing:1px!important}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Ma+Shan+Zheng&family=Long+Cang&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" media="print" onload="this.media='all'">
 </head>
 <body>
@@ -63,7 +63,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 <div class="priv">🔒 Your worries stay in this browser only. Nothing is uploaded.</div><button id="mgo">Start Popping</button></div></div>
 
 <div id="gal"><div style="font-size:20px;margin-bottom:8px">My Gallery</div><div id="galgrid"></div><button id="galclose">Close</button></div>
-<div id="art"><img id="artimg"><div id="arttip"></div><div id="signrow"><input id="signN" maxlength="20" placeholder="Signature: your name"><input id="signM" maxlength="24" placeholder="Motto (optional)"><button id="signOk">Sign</button></div><div><a id="artdl" download="My Tree.jpg"><button>Save</button></a><button id="arthd">Watch ad · HD</button><button id="artshop" class="g">Print it</button><button id="artclose" class="g">Close</button></div></div>
+<div id="art"><img id="artimg"><div id="arttip"></div><div id="signrow"><input id="signN" maxlength="20" placeholder="Signature: your name"><input id="signM" maxlength="24" placeholder="Motto (optional)"><button id="signT" class="g">印</button><button id="signOk">Sign</button></div><div><a id="artdl" download="My Tree.jpg"><button>Save</button></a><button id="arthd">Watch ad · HD</button><button id="artshop" class="g">Print it</button><button id="artclose" class="g">Close</button></div></div>
 <div id="adbox"><div id="adtxt"></div></div>
 <div id="lvsel"><div id="lvhead"></div><div id="lvgrid"></div><button id="lvhome" style="margin:10px auto 0;padding:9px 26px;font-size:15px;background:rgba(255,255,255,.14)">Home</button></div>
 <button id="rain">Rain 0%</button>
@@ -838,7 +838,8 @@ function sealDraw(c,x,y,S,text,K){const h=sHash(text),r=seeded(h+7);c.save();c.t
 function drawSign(c,AW,AH,K,gf){const nm=SIGN.n.trim(),mt=SIGN.m.trim();c.save();c.textAlign='center';c.textBaseline='middle';
  if(mt){if(gf&&!isLat(mt)){const a=[...mt].slice(0,10),w=46*K,hh=a.length*40*K+24*K,x=96*K,y=80*K;c.strokeStyle='#b0302b';c.lineWidth=3*K;c.beginPath();if(c.roundRect)c.roundRect(x-w/2,y,w,hh,w/2);else c.rect(x-w/2,y,w,hh);c.stroke();c.fillStyle='#b0302b';c.font=(32*K)+'px '+artFont(mt);a.forEach((t,i)=>c.fillText(t,x,y+32*K+i*40*K))}
   else{c.fillStyle=gf?'#b0302b':'rgba(150,70,100,.85)';c.font=(gf?34:40)*K+'px '+artFont(mt,!gf);c.fillText(mt.slice(0,24),AW/2,80*K)}}
- if(nm){if(gf){const S=104*K;sealDraw(c,118*K,AH-150*K,S,nm,K)}else{c.fillStyle='rgba(70,40,50,.85)';c.font=(isLat(nm)?72:66)*K+'px '+artFont(nm,1);c.textAlign='left';c.fillText(nm.slice(0,14),84*K,AH-72*K)}}
+ const useSeal=SIGN.t?SIGN.t==='seal':gf;
+ if(nm){if(useSeal){const S=104*K;sealDraw(c,118*K,AH-150*K,S,nm,K)}else if(gf&&!isLat(nm)){const a=[...nm].slice(0,8),x=110*K,y0=AH-110*K-(a.length+1)*50*K;c.fillStyle='rgba(30,22,18,.88)';c.font=(46*K)+'px '+artFont(nm);a.forEach((t,i)=>c.fillText(t,x,y0+i*50*K));c.fillText('',x,y0+a.length*50*K+8*K)}else{c.fillStyle='rgba(70,40,50,.85)';c.font=(isLat(nm)?72:66)*K+'px '+artFont(nm,1);c.textAlign='left';c.fillText(nm.slice(0,14),84*K,AH-72*K)}}
  c.restore()}
 function reSign(){artFonts().then(reSign0)}
 function reSign0(){SIGN.n=document.getElementById('signN').value.slice(0,20);SIGN.m=document.getElementById('signM').value.slice(0,24);try{localStorage.setItem('flower_sign',JSON.stringify(SIGN))}catch(e){}
@@ -898,6 +899,8 @@ document.getElementById('menubtn').onclick=e=>{e.stopPropagation();paused=true;a
 document.getElementById('mClose').onclick=e=>{e.stopPropagation();closeMenu()};
 document.getElementById('mGarden').onclick=e=>{e.stopPropagation();openGarden()};
 document.getElementById('mCal').onclick=e=>{e.stopPropagation();openCal()};dLabel();
+document.getElementById('signT').onclick=e=>{e.stopPropagation();const g=STYLE==='gufeng';SIGN.t=(SIGN.t?SIGN.t==='seal':g)?'text':'seal';signTLabel();reSign()};
+function signTLabel(){const b=document.getElementById('signT');if(b)b.textContent=(SIGN.t?SIGN.t==='seal':STYLE==='gufeng')?'Seal':'Name'}signTLabel();
 document.getElementById('signOk').onclick=e=>{e.stopPropagation();reSign()};for(const id of ['signN','signM']){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('keydown',e=>{if(e.key==='Enter')reSign()})}
 document.getElementById('gclose').onclick=e=>{e.stopPropagation();document.getElementById('garden').style.display='none'};
 function openMineUI(){state='menu';troubles=[];shots=[];const ta=document.getElementById('minetxt');try{ta.value=localStorage.getItem('flower_mine')||''}catch(e){}document.getElementById('mineui').style.display='flex'}
