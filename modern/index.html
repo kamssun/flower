@@ -35,7 +35,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 #gm button,#mdir button,#start,#lvcard button,#menu button{min-height:44px}#menubtn{width:44px!important;height:44px!important}#fbar button{min-height:50px}
 #ui .vers{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;z-index:2}#ui .vers a{color:inherit;opacity:.55;text-decoration:none;padding:6px 2px}#ui .vers a.cur{opacity:1;font-weight:bold;text-decoration:underline}
 .priv{font-size:12px;opacity:.65;margin-top:8px}
-#menu .vol{display:flex;flex-direction:column;gap:6px;font-size:14px}#menu .vol label{display:flex;align-items:center;justify-content:space-between;gap:10px}#menu .vol input{width:120px;accent-color:#ff8fb6}#signrow{display:none;gap:6px;flex-wrap:wrap;justify-content:center;max-width:94%;margin:2px 0}#signrow input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(160,110,90,.5);background:rgba(255,255,255,.9);color:#2b2320;width:9.5em}#signrow button{margin:0;padding:8px 16px;font-size:14px}</style>
+#menu .vol{display:flex;flex-direction:column;gap:6px;font-size:14px}#menu .vol label{display:flex;align-items:center;justify-content:space-between;gap:10px}#menu .vol input{width:120px;accent-color:#ff8fb6}#signrow{display:none;gap:6px;flex-wrap:nowrap;justify-content:center;width:94%;max-width:520px;margin:2px 0}#signrow input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(160,110,90,.5);background:rgba(255,255,255,.9);color:#2b2320;flex:1;min-width:0}#signrow input#signN{flex:.8}#signrow button{margin:0;padding:8px 16px;font-size:14px}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -846,7 +846,7 @@ function sealDraw(c,x,y,S,text,K){const h=sHash(text),r=seeded(h+7);c.save();c.t
 function drawSign(c,AW,AH,K,gf){const nm=SIGN.n.trim(),mt=SIGN.m.trim();c.save();c.textAlign='center';c.textBaseline='middle';
  if(mt){if(gf&&!isLat(mt)){const a=[...mt].slice(0,10),w=46*K,hh=a.length*40*K+24*K,x=96*K,y=80*K;c.strokeStyle='#b0302b';c.lineWidth=3*K;c.beginPath();if(c.roundRect)c.roundRect(x-w/2,y,w,hh,w/2);else c.rect(x-w/2,y,w,hh);c.stroke();c.fillStyle='#b0302b';c.font='bold '+(30*K)+'px '+ARTFONT;a.forEach((t,i)=>c.fillText(t,x,y+32*K+i*40*K))}
   else{c.fillStyle=gf?'#b0302b':'rgba(150,70,100,.85)';c.font='italic '+(30*K)+'px '+ARTFONT;c.fillText('「'+mt.slice(0,24)+'」',AW/2,78*K)}}
- if(nm){const S=70*K;if(gf&&!isLat(nm)){const a=[...nm].slice(0,8),x=104*K,y0=AH-260*K-a.length*42*K;c.fillStyle='rgba(30,22,18,.88)';c.font=(34*K)+'px '+ARTFONT;a.forEach((t,i)=>c.fillText(t,x,y0+i*42*K));c.fillText('题',x,y0+a.length*42*K+6*K);sealDraw(c,x,y0+a.length*42*K+70*K,S,nm,K)}
+ if(nm){const S=84*K;if(gf&&!isLat(nm)){const a=[...nm].slice(0,8),x=104*K,y0=AH-260*K-a.length*42*K;c.fillStyle='rgba(30,22,18,.88)';c.font=(34*K)+'px '+ARTFONT;a.forEach((t,i)=>c.fillText(t,x,y0+i*42*K));c.fillText('题',x,y0+a.length*42*K+6*K);sealDraw(c,x,y0+a.length*42*K+70*K,S,nm,K)}
   else{c.fillStyle=gf?'rgba(30,22,18,.88)':'rgba(70,40,50,.85)';c.font='italic '+(32*K)+'px '+ARTFONT;c.textAlign='left';const tx=(gf?84:84)*K,ty=AH-64*K;const sg='— '+nm.slice(0,14);c.fillText(sg,tx+S+16*K,ty);sealDraw(c,tx+S/2,ty,S,nm,K)}}
  c.restore()}
 function reSign(){SIGN.n=document.getElementById('signN').value.slice(0,20);SIGN.m=document.getElementById('signM').value.slice(0,24);try{localStorage.setItem('flower_sign',JSON.stringify(SIGN))}catch(e){}
