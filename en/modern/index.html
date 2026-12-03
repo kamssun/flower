@@ -46,7 +46,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
   <h1>Petalback</h1>
   <h2>Pop worries · grow flowers</h2>
   <p class="sub">Turn worries into flowers</p>
-  <div class="mus" id="gm"><button data-g="level" class="on">Life · 150 Levels</button><button data-g="relax">Free Play</button><button data-g="mine">My Worries</button><button data-g="daily">Daily Bloom</button></div>
+  <div class="mus" id="gm"><button data-g="level" class="on">Life · 150 Levels</button><button data-g="relax">Free Play</button><button data-g="mine">My Worries</button></div>
   <p id="gmtip" style="display:none"></p>
   <button id="start">Start</button>
 </div>
@@ -205,7 +205,7 @@ function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.c
  if(t.type==='grow')t.r=Math.max(t.r0,t.r-8);
  if(crit)floatTxt(t.x,t.y-t.r-6,'Perfect match!',CATS[t.cat].col);
  if(t.dmg<t.hp){sfxHit();t.flash=.12;shakeT=Math.max(shakeT,.06);shakeM=Math.max(shakeM,1.6);return}
- t.gone=1;breakFx(t,crit,kind);juice(t,crit);artAdd(t.x,t.y,kind,t.w);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'Rain +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));if(charge>=CHARGE_MAX&&!fullSaid&&rainT<=0){fullSaid=1;say('<b>Petal Storm</b> is full — tap the top-right button',1800)}
+ t.gone=1;breakFx(t,crit,kind);juice(t,crit);artAdd(t.x,t.y,kind,t.w);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'Rain +8','#ffd27a')}if(gmode!=='level'&&++dBreaks===20)grantDaily();score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));if(charge>=CHARGE_MAX&&!fullSaid&&rainT<=0){fullSaid=1;say('<b>Petal Storm</b> is full — tap the top-right button',1800)}
  lvOnBreak(t,kind,crit);const by=H-210-Math.random()*(H-280);if(crit&&gmode!=='mine')bloom(t.x,t.y,kind);
  if(t.type==='split'&&t.r0>24){for(const dx of[-26,26])troubles.push(mk(t.w,t.cat,'normal',t.x+dx,t.y,{r:t.r0*.6,hp:1,vy:t.vy*1.3}));floatTxt(t.x,t.y,'Split!',CATS[t.cat].col)}
  if(t.type==='boss'){const o=troubles.find(x=>x!==t&&!x.gone&&x.type==='boss');if(o){boss=o;return}}if(t===boss||t.type==='boss'){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);if(gmode!=='level'){sfxWin();chapterClear()}return}
@@ -311,7 +311,9 @@ const PICS=[
  {n:'Big Tree',g:['..ggg..','.ggggg.','ggxgxgg','gxgggxg','.ggggg.','...p...','...p...','..ppp..']},
  {n:'Flower Pot',g:['.x.x.x.','xxxxxxx','.xgxgx.','..ggg..','...g...','.ppppp.','..ppp..']},
  {n:'Wreath',g:['..xxx..','.x...x.','x.....x','g.....g','x.....x','.x...x.','..xgx..']},
- {n:'Round Fan',g:['..xxx..','.xxxxx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...p...','...p...']}
+ {n:'Round Fan',g:['..xxx..','.xxxxx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...p...','...p...']},
+ {n:'Flower Basket',sp:1,g:['..ppp..','.p...p.','xxxxxxx','.ppppp.','.ppppp.','..ppp..']},
+ {n:'Flower Spirit',sp:1,g:['..xxx..','.xxxxx.','xxxgxxx','xxgggxx','xxxgxxx','.xxxxx.','..xxx..']}
 ];
 const PIC_CELLS=PICS.map(p=>p.g.join('').replace(/\./g,'').length);
 const THEMES=[
@@ -334,7 +336,7 @@ let SAVE={max:1,stars:{},pics:{}};try{Object.assign(SAVE,JSON.parse(localStorage
 function saveLv(){try{localStorage.setItem('flower_lv',JSON.stringify(SAVE))}catch(e){}}
 function pickPic(n){if(!pickPic.m){pickPic.m={};const last={};for(let k=1;k<=150;k++){const r=k%5;if(k%10===0||!(r===1||r===4||k<=3))continue;
  const mode=k<=3?'seq':['near','twice','seq'][(Math.floor(k/5)+(r===4?1:0))%3],E=Math.min(66,24+k*.3),eff=i=>PIC_CELLS[i]*(mode==='twice'||k>60?2:1);
- let pool=PICS.map((p,i)=>i).filter(i=>Math.abs(eff(i)-E)<=10);if(pool.length<3)pool=PICS.map((p,i)=>i).sort((a,b)=>Math.abs(eff(a)-E)-Math.abs(eff(b)-E)).slice(0,4);
+ let pool=PICS.map((p,i)=>i).filter(i=>!PICS[i].sp&&Math.abs(eff(i)-E)<=10);if(pool.length<3)pool=PICS.map((p,i)=>i).filter(i=>!PICS[i].sp).sort((a,b)=>Math.abs(eff(a)-E)-Math.abs(eff(b)-E)).slice(0,4);
  pool.sort((a,b)=>((last[a]??-99)-(last[b]??-99))||(Math.abs(eff(a)-E)-Math.abs(eff(b)-E)));const pi=pool[0];last[pi]=k;pickPic.m[k]={pi,mode}}}return pickPic.m[n]||{pi:0,mode:'seq'}}
 function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.length];
  const types=['normal','normal'];TYPE_AT.forEach(([t,a])=>{if(n>=a)types.push(t)});
@@ -348,7 +350,7 @@ function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.len
   else{L.goal={k:'combo',total:Math.min(14,7+Math.floor(n/15))}}}
  return L}
 function goalText(L){const g=L.goal;return g.k==='pic'?(g.mode==='near'?'Paint a '+PICS[g.pi].n+' — it grows where you hit':g.mode==='twice'?'Paint a '+PICS[g.pi].n+' — buds first, then bloom':'Paint a '+PICS[g.pi].n+' with flowers'):g.k==='flower'?'Pop '+g.total+' worries with '+FL[g.fk].name:g.k==='cat'?'Clear '+g.total+' '+CATS[g.cat].name+' worries':g.k==='combo'?'Hit a '+g.total+'x combo':'Defeat the boss: '+g.w}
-function startLevel(n){dailyOn=false;lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;
+function startLevel(n){dailyOn=false;lvN=n;charge=Math.max(charge,dPerk());LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;
  unlocked=LV.flowers.slice();if(!unlocked.includes(cur))cur=unlocked[unlocked.length-1];const nf=FK.find(k=>LV_UNLOCK[k]===n);if(nf)cur=nf;if(LV.goal.k==='flower')cur=LV.goal.fk;lvHint=0;buildBar();
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;const need=LV.goal.mode==='twice'||n>60?2:1;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2!=='.')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0,got:0,need,t:ch2})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];treeReset();spawnT=.4;
@@ -383,7 +385,25 @@ function openCal(){const o=document.getElementById('garden'),cv3=document.getEle
   c.font=(got?'bold ':'')+'18px serif';c.fillStyle=got?ink:dim;c.fillText(d,x+30,yy+32)}
  cx=sv;c.setTransform(1,0,0,1,0,0);
  const yr=Object.keys(DAILY.d).filter(x=>x.startsWith(y+'-')).length,st=dStreak();
- document.getElementById('gtitle').innerHTML='Flower Calendar · #'.replace('#',y+'.'+(m+1))+'<br><span style="font-size:14px;opacity:.75">'+'# this year'.replace('#',yr)+(st>=2?' · '+'# days in a row'.replace('#',st):'')+' · '+'one a day, missing a day is fine'+'</span>';o.style.display='flex'}
+ document.getElementById('gtitle').innerHTML='Flower Calendar · #'.replace('#',y+'.'+(m+1))+'<br><span style="font-size:14px;opacity:.75">'+'# kinds, $ flowers'.replace('#',dStat().k).replace('$',dStat().n)+(st>=2?' · '+'# days in a row'.replace('#',st):'')+'<br>'+dNext()+'<br>'+'Your first game each day earns a flower, any mode counts, missing a day is fine'+'</span>';o.style.display='flex'}
+
+
+// ===== Daily Bloom融入所有玩法：每天第一局送一朵，攒够有奖励 =====
+let dBreaks=0;const RN='Rain';
+function dDay(d){d=d||new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}
+function dKind2(d){return FK[((dDay(d)%FK.length)+FK.length)%FK.length]}
+const RW=[{c:3,t:'Start each level with # 3 charged'},{c:7,t:'New picture “Flower Basket”',pic:'Flower Basket'},{k:1,t:'Collect every kind: new picture “Flower Spirit”, start each level with # 6 charged',pic:'Flower Spirit'},{c:30,t:'Start each level with # fully charged'}];
+function dStat(){const v=Object.values(DAILY.d);return{n:v.length,k:new Set(v).size}}
+function rwOk(r,st){return r.c?st.n>=r.c:st.k>=FK.length}
+function rwTxt(r){return r.t.replace('#',RN)}
+function dPerk(){const g=DAILY.r||[];return g.includes(3)?CHARGE_MAX:g.includes(2)?6:g.includes(0)?3:0}
+function dNext(){const st=dStat(),g=DAILY.r||[];const i=RW.findIndex((r,j)=>!g.includes(j));if(i<0)return 'All rewards collected';const r=RW[i];return 'Next reward: '+rwTxt(r)+' （'+(r.c?st.n+'/'+r.c+' flowers':st.k+'/'+FK.length+' kinds')+'）'}
+function grantDaily(){const k=dKey();if(DAILY.d[k])return;DAILY.d[k]=dKind2();DAILY.r=DAILY.r||[];
+ const st=dStat(),got=[];RW.forEach((r,j)=>{if(!DAILY.r.includes(j)&&rwOk(r,st)){DAILY.r.push(j);got.push(r);if(r.pic){SAVE.pics[r.pic]=1;saveLv()}}});
+ try{localStorage.setItem('flower_daily',JSON.stringify(DAILY))}catch(e){}
+ for(let i=0;i<16;i++)bloom(Math.random()*W,Math.random()*(H-200),DAILY.d[k]);sfxWin();
+ say('<b>'+'Daily Bloom · #'.replace('#',dName())+'</b><br><span style="font-size:14px">'+'Added to your calendar · # kinds, $ flowers'.replace('#',st.k).replace('$',st.n)+'</span>',2600);
+ if(got.length)setTimeout(()=>{bigTxt={s:'Reward!',life:1.8,L:1.8,col:'#ffd27a'};shakeT=.3;shakeM=6;sfxWin();say('<b>'+'Reward!'+'</b><br>'+got.map(rwTxt).join('<br>'),3600)},2800)}
 
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
 function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;if(lvEase)crit=true;const g=LV.goal;
@@ -394,7 +414,7 @@ function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;if(lvEase
  else if(g.k==='boss'&&t.type==='boss'&&!troubles.some(x=>x!==t&&!x.gone&&x.type==='boss'))lvProg=1;
  lvCheck()}
 function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(!lvDone&&lvProg>=lvTotal()){lvDone=true;finale('CLEAR!');const n=lvN;setTimeout(()=>{if(lvN===n){lvDone=false;levelWin()}},1100)}}
-function levelWin(){if(dailyOn){dailyWin();return}lvDone=true;document.getElementById('lvnext').textContent='Next';state='won';document.getElementById('lvretry').textContent='Replay';document.getElementById('lvback').textContent='Levels';const st=lvEsc<=2?3:lvEsc<=6?2:1;
+function levelWin(){if(dailyOn){dailyWin();return}setTimeout(grantDaily,900);lvDone=true;document.getElementById('lvnext').textContent='Next';state='won';document.getElementById('lvretry').textContent='Replay';document.getElementById('lvback').textContent='Levels';const st=lvEsc<=2?3:lvEsc<=6?2:1;
  SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(150,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
  troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<24;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);sfxWin();
  showCard('<div style="font-size:24px;margin-bottom:6px">Level '+lvN+' Clear</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'Painted a '+PICS[LV.goal.pi].n+' · added to the Garden':'Worries missed: '+lvEsc)+'</div>',lvN<150);document.getElementById('lvad').style.display=st<3?'inline-block':'none';if(lvN===150){showCard('<div style="font-size:24px;margin-bottom:6px">All 150 levels, done</div><div style="font-size:15px;opacity:.85">You turned a lifetime of worries into flowers</div>',false);for(let i=0;i<80;i++)bloom(Math.random()*W,Math.random()*(H-200),FK[i%FK.length]);finale('FULL BLOOM')}}
@@ -614,9 +634,9 @@ function drawGarden(cv3){const c=cv3.getContext('2d'),Wv=1000,Hv=720,sc=cv3.widt
  c.fillStyle='rgba(120,170,130,.55)';c.beginPath();c.moveTo(0,520);c.quadraticCurveTo(250,420,520,500);c.quadraticCurveTo(780,580,1000,470);c.lineTo(1000,720);c.lineTo(0,720);c.fill();
  c.fillStyle='rgba(140,200,230,.55)';c.beginPath();c.ellipse(390,650,200,48,0,0,6.28);c.fill();
  const sv=cx;cx=c;let have=0;
- PICS.forEach((p,pi)=>{const pos=[95+(pi%6)*162,95+Math.floor(pi/6)*172,['sakura','rose','lotus','dandelion','sunflower'][pi%5]];const got=SAVE.pics[p.n];if(got)have++;const cs=13,rows=p.g.length,cols=p.g[0].length,ox=pos[0]-cs*(cols-1)/2,oy=pos[1]-cs*(rows-1)/2;
+ PICS.forEach((p,pi)=>{const pos=[80+(pi%7)*140,95+Math.floor(pi/7)*172,['sakura','rose','lotus','dandelion','sunflower'][pi%5]];const got=SAVE.pics[p.n];if(got)have++;const cs=13,rows=p.g.length,cols=p.g[0].length,ox=pos[0]-cs*(cols-1)/2,oy=pos[1]-cs*(rows-1)/2;
   p.g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='.')return;const px=ox+x*cs,py=oy+y*cs;if(got&&ch2==='g')drawLeafSlot(px,py,cs*.6,x+y);else if(got&&ch2==='p')drawStemSlot(px,py,cs*.55);else if(got)drawFlower(pos[2],px,py,cs*.55,(x+y)*.7,1);else{c.globalAlpha=.25;c.beginPath();c.arc(px,py,3,0,6.28);c.fillStyle='#fff';c.fill();c.globalAlpha=1}}));
-  c.font='bold 24px "PingFang SC","Microsoft YaHei"';c.textAlign='center';c.fillStyle=got?'#fff':'rgba(255,255,255,.35)';c.fillText(p.n,pos[0],oy+rows*cs+6)});
+  c.font='bold 19px "PingFang SC","Microsoft YaHei"';c.textAlign='center';c.fillStyle=got?'#fff':'rgba(255,255,255,.35)';c.fillText(p.n,pos[0],oy+rows*cs+12)});
  cx=sv;c.setTransform(1,0,0,1,0,0);return have}
 function openGarden(){const o=document.getElementById('garden'),cv3=document.getElementById('gcv');const w=Math.min(innerWidth-20,700);cv3.width=w*DPR;cv3.height=w*.72*DPR;cv3.style.width=w+'px';cv3.style.height=w*.72+'px';
  const have=drawGarden(cv3);document.getElementById('gtitle').innerHTML='Life Garden · '+have+'/'+PICS.length+(have>=PICS.length?'<br><span style="font-size:14px;color:#ffd6ea">The whole scroll is complete — every flower you grew along the way</span>':'<br><span style="font-size:13px;color:#d8cdef">Each picture you finish adds a view to the garden</span>');o.style.display='flex'}
@@ -716,7 +736,7 @@ function drawEl(e){const s=Math.min(W,560)/400;cx.scale(s,s);const T=performance
 // ---- 流程 ----
 function mineSpawn(){const onScr=troubles.filter(t=>!t.gone).map(t=>t.w);const pool=MINE.left.filter(w=>!onScr.includes(w));if(!pool.length)return;const w=pool[Math.random()*pool.length|0];
  const t=mk(w,['work','mood','life','social'][Math.random()*4|0],'normal',undefined,undefined,{r:quoteR(w),hp:1});t.kind='quote';t.vy*=.8;placeX(t);troubles.push(t)}
-function mineBreak(w){if(MINE.done[w])return;MINE.done[w]=1;MINE.left=MINE.left.filter(x=>x!==w);if(MINE.dir==='fade')fadeWord(w);else addScene(w);if(!MINE.left.length&&!MINE.end){MINE.end=1;MINE.endT=0;finale('ALL POPPED!');setTimeout(mineFinish,1600)}}
+function mineBreak(w){if(MINE.done[w])return;MINE.done[w]=1;MINE.left=MINE.left.filter(x=>x!==w);if(MINE.dir==='fade')fadeWord(w);else addScene(w);if(!MINE.left.length&&!MINE.end){MINE.end=1;setTimeout(grantDaily,2400);MINE.endT=0;finale('ALL POPPED!');setTimeout(mineFinish,1600)}}
 function mineFinish(){state='won';troubles.forEach(t=>t.gone=1);sfxWin();
  const msg=MINE.dir==='fade'?'<div style="font-size:24px">All worries faded</div><div style="font-size:15px;color:#d8cdef;margin-top:6px">'+MINE.words.length+' worries, none left. Morning came.</div>':'<div style="font-size:24px">This is your landscape</div><div style="font-size:15px;color:#d8cdef;margin-top:6px">'+MINE.words.length+' worries became a whole landscape</div>';
  showCard(msg,false);document.getElementById('lvad').style.display='none';setTimeout(()=>createArt('My Worries, in Bloom'),700);document.getElementById('lvretry').textContent='Again';document.getElementById('lvback').textContent='New worries'}
@@ -832,7 +852,7 @@ const ORDER=['pure','piano','mute'];
 document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length]);document.getElementById('mbtn').textContent='Music: '+MODES[A.mode].name};
 document.getElementById('sbtn').onclick=e=>{e.stopPropagation();spdI=(spdI+1)%SPD.length;document.getElementById('sbtn').textContent='Speed: '+SPD[spdI].n;say('Speed: '+SPD[spdI].n)};
 document.getElementById('rain').onclick=e=>{e.stopPropagation();useRain()};
-document.getElementById('start').onclick=()=>{try{if(!localStorage.getItem('flower_tip')){localStorage.setItem('flower_tip','1');setTimeout(()=>say('Tap to fire flowers and pop worries into blooms<br><span style="font-size:14px">☰ at top-left opens the menu</span>',3200),2900)}}catch(e){}document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('menubtn').style.display='block';document.getElementById('hud').style.display='flex';spawnT=.2;document.getElementById('fbar').style.display='flex';if(gmode==='relax'){treeReset();blooms=[];SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();say('Free Play · no rush'+(unlocked.length<FK.length?'<br><span style="font-size:14px">Pop worries to grow new flowers</span>':''),2200)}else if(gmode==='mine'){SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();openMineUI()}else if(gmode==='daily'){startDaily()}else{unlocked=['sakura'];openSel()}};
+document.getElementById('start').onclick=()=>{try{if(!localStorage.getItem('flower_tip')){localStorage.setItem('flower_tip','1');setTimeout(()=>say('Tap to fire flowers and pop worries into blooms<br><span style="font-size:14px">☰ at top-left opens the menu</span>',3200),2900)}}catch(e){}document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('menubtn').style.display='block';document.getElementById('hud').style.display='flex';spawnT=.2;dBreaks=0;charge=Math.max(charge,dPerk());document.getElementById('fbar').style.display='flex';if(gmode==='relax'){treeReset();blooms=[];SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();say('Free Play · no rush'+(unlocked.length<FK.length?'<br><span style="font-size:14px">Pop worries to grow new flowers</span>':''),2200)}else if(gmode==='mine'){SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();openMineUI()}else if(gmode==='daily'){startDaily()}else{unlocked=['sakura'];openSel()}};
 document.getElementById('selbtn').onclick=e=>{e.stopPropagation();closeMenu();openSel()};
 let paused=false;function closeMenu(){paused=false;document.getElementById('menu').style.display='none'}
 document.getElementById('menubtn').onclick=e=>{e.stopPropagation();paused=true;aim=null;document.getElementById('selbtn').style.display=gmode==='level'?'block':'none';document.getElementById('mbtn').textContent='Music: '+MODES[A.mode].name;document.getElementById('menu').style.display='flex'};
