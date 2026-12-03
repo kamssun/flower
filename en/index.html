@@ -59,6 +59,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 #ui .vers{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;z-index:2}#ui .vers a{color:inherit;opacity:.55;text-decoration:none;padding:6px 2px}#ui .vers a.cur{opacity:1;font-weight:bold;text-decoration:underline}
 .priv{font-size:12px;opacity:.65;margin-top:8px}
 #menu .vol{display:flex;flex-direction:column;gap:6px;font-size:14px}#menu .vol label{display:flex;align-items:center;justify-content:space-between;gap:10px}#menu .vol input{width:120px;accent-color:#ff8fb6}#menu .vol input{accent-color:#a8322d!important}#signrow{display:none;gap:6px;flex-wrap:nowrap;justify-content:center;width:94%;max-width:520px;margin:2px 0}#signrow input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid rgba(160,110,90,.5);background:rgba(255,255,255,.9);color:#2b2320;flex:1;min-width:0}#signrow input#signN{flex:.8}#signrow button{margin:0;padding:8px 16px;font-size:14px}#ui .vt{left:0;right:0;top:12%!important;flex-direction:column!important;align-items:center!important;gap:8px!important}#ui .vtitle,#ui .vsub{writing-mode:horizontal-tb!important;margin-top:0!important;letter-spacing:3px!important}#ui .vtitle{font-size:44px!important;font-style:italic}#ui .seal{position:absolute;width:34px!important;font-size:15px!important;right:auto!important;left:calc(50% + 96px)!important;top:calc(12% + 10px)!important}#gm{flex-wrap:wrap;justify-content:center;max-width:94%}#ui h2{letter-spacing:2px!important;font-size:15px!important}#ui .sub{letter-spacing:1px!important}#ui .vt{top:30%!important}#ui .seal{top:calc(30% - 6px)!important;left:calc(50% + 128px)!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=Ma+Shan+Zheng&family=Long+Cang&family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" media="print" onload="this.media='all'">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -864,16 +865,16 @@ function makeArt(title,hd){if(treeOff()){const c=document.createElement('canvas'
   const sun=c.createRadialGradient(AW*.75,AH*.18,10,AW*.75,AH*.18,AW*.45);sun.addColorStop(0,'rgba(255,255,255,.75)');sun.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sun;c.fillRect(0,0,AW,AH);
   c.fillStyle='rgba(120,160,110,.3)';c.beginPath();c.ellipse(T(R0.x,0)[0],gy+6*K,AW*.36,34*K,0,0,6.28);c.fill()}
  drawTreeOn(c,T,sc,false,gy);
- const sv=cx;cx=c;const lab=ns.filter(n=>n.w);const step=Math.max(1,Math.ceil(lab.length/16));c.save();c.font='italic '+(19*K)+'px '+ARTFONT;c.fillStyle=gf?'rgba(40,30,24,.62)':'rgba(90,50,70,.6)';c.textBaseline='middle';
+ const sv=cx;cx=c;const lab=ns.filter(n=>n.w);const step=Math.max(1,Math.ceil(lab.length/16));c.save();c.font='italic '+(19*K)+'px '+artFont(title);c.fillStyle=gf?'rgba(40,30,24,.62)':'rgba(90,50,70,.6)';c.textBaseline='middle';
  lab.forEach((n,i)=>{if(i%step)return;const [x,y]=T(n.x,n.y),off=26*sc;if(x>AW*.62){c.textAlign='right';c.fillText(n.w,x-off,y+off*.6)}else{c.textAlign='left';c.fillText(n.w,x+off,y+off*.6)}});c.restore();c.textAlign='center';
  for(const b of blooms.slice().sort((a,b)=>a.y-b.y)){const [x,y]=T(b.x,b.y);c.save();c.shadowColor='rgba(80,40,60,.22)';c.shadowBlur=8*K;drawFlower(b.k,x,y,(b.R||18)*sc,b.rot,1);c.restore()}cx=sv;
  for(let i=0;i<40;i++){const n=ns[Math.floor(trnd(i*13)*ns.length)],[x,y]=T(n.x,n.y);c.save();c.translate(x+(trnd(i*17)-.5)*260*K,Math.min(gy,y+trnd(i*19)*300*K));c.rotate(trnd(i)*6.28);c.globalAlpha=.3+trnd(i*23)*.35;c.fillStyle=gf?'#e7a1a8':'#f39ab8';c.beginPath();c.ellipse(0,0,8*K,4*K,0,0,6.28);c.fill();c.restore()}
  const d=new Date(),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();c.textAlign='center';c.textBaseline='middle';
- if(gf){c.fillStyle='rgba(30,22,18,.9)';c.font='bold '+(48*K)+'px '+ARTFONT;const tx=AW-110*K;c.fillText(title||'A Branch of Ease',AW/2,AH-170*K);
-  c.font=(24*K)+'px '+ARTFONT;c.fillStyle='rgba(80,60,50,.8)';const sub=TREE.n+' worries, one branch of blossoms';c.fillText(sub,AW/2,AH-118*K);
-  c.font=(22*K)+'px '+ARTFONT;c.fillText(ds,AW/2,AH-70*K);c.fillStyle='#b0302b';c.fillRect(AW-150*K,AH-210*K,56*K,56*K);c.fillStyle='#f8ecd8';c.font='bold '+(26*K)+'px '+ARTFONT;c.fillText('✿',AW-122*K,AH-182*K)}
- else{c.fillStyle='rgba(70,40,50,.88)';c.font='bold '+(54*K)+'px '+ARTFONT;c.fillText(title||'My Tree',AW/2,AH-170*K);c.font=(28*K)+'px '+ARTFONT;c.fillStyle='rgba(90,60,70,.75)';c.fillText(TREE.n+' worries became this tree · '+ds,AW/2,AH-115*K);
-  c.fillStyle='#d8434e';c.fillRect(AW-150*K,AH-205*K,64*K,64*K);c.fillStyle='#fff';c.font='bold '+(30*K)+'px '+ARTFONT;c.fillText('✿',AW-118*K,AH-173*K)}
+ if(gf){c.fillStyle='rgba(30,22,18,.9)';c.font='bold '+(48*K)+'px '+artFont(title);const tx=AW-110*K;c.fillText(title||'A Branch of Ease',AW/2,AH-170*K);
+  c.font=(24*K)+'px '+artFont(title);c.fillStyle='rgba(80,60,50,.8)';const sub=TREE.n+' worries, one branch of blossoms';c.fillText(sub,AW/2,AH-118*K);
+  c.font=(22*K)+'px '+artFont(title);c.fillText(ds,AW/2,AH-70*K);c.fillStyle='#b0302b';c.fillRect(AW-150*K,AH-210*K,56*K,56*K);c.fillStyle='#f8ecd8';c.font='bold '+(26*K)+'px '+artFont(title);c.fillText('✿',AW-122*K,AH-182*K)}
+ else{c.fillStyle='rgba(70,40,50,.88)';c.font='bold '+(54*K)+'px '+artFont(title);c.fillText(title||'My Tree',AW/2,AH-170*K);c.font=(28*K)+'px '+artFont(title);c.fillStyle='rgba(90,60,70,.75)';c.fillText(TREE.n+' worries became this tree · '+ds,AW/2,AH-115*K);
+  c.fillStyle='#d8434e';c.fillRect(AW-150*K,AH-205*K,64*K,64*K);c.fillStyle='#fff';c.font='bold '+(30*K)+'px '+artFont(title);c.fillText('✿',AW-118*K,AH-173*K)}
  if(SIGN.n||SIGN.m)drawSign(c,AW,AH,K,gf);
  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=18*K;c.strokeRect(9*K,9*K,AW-18*K,AH-18*K);c.strokeStyle=gf?'rgba(120,80,50,.4)':'rgba(120,80,90,.35)';c.lineWidth=2*K;c.strokeRect(34*K,34*K,AW-68*K,AH-68*K);
  return c0}
@@ -887,7 +888,7 @@ function sealDraw(c,x,y,S,text,K){const h=sHash(text),r=seeded(h+7);c.save();c.t
  c.fillStyle='#b0302b';c.beginPath();const rr=S*(.04+(h%5)*.02);if(c.roundRect)c.roundRect(-S/2,-S/2,S,S,rr);else c.rect(-S/2,-S/2,S,S);c.fill();
  let ch=isLat(text)?text.split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()).join('').slice(0,3):[...text.replace(/\s/g,'')].slice(0,4).join('');if(!ch)ch='?';
  const a=[...ch];if(!isLat(text)&&a.length===3)a.push('印');const n=a.length,inner=S*.78;c.fillStyle='#f8ecd8';c.textAlign='center';c.textBaseline='middle';
- const put=(t,px,py,sz)=>{c.font='bold '+sz+'px '+ARTFONT;c.fillText(t,px,py)};
+ const put=(t,px,py,sz)=>{c.font=sz+'px '+artFont(text);c.fillText(t,px,py)};
  if(isLat(text)){put(ch,0,S*.03,Math.min(inner*.8,inner*1.15/n))}
  else if(n===1)put(a[0],0,S*.03,inner*.9);
  else if(n===2){put(a[0],0,-inner/4,inner*.48);put(a[1],0,inner/4,inner*.48)}
@@ -896,18 +897,26 @@ function sealDraw(c,x,y,S,text,K){const h=sHash(text),r=seeded(h+7);c.save();c.t
  for(let i=0;i<10;i++){const e=r()*4|0,t=(r()-.5)*S;c.globalAlpha=.9;c.beginPath();c.arc(e<2?(e?S/2:-S/2):t,e<2?t:(e===2?S/2:-S/2),r()*S*.04+1,0,6.283);c.fill()}
  c.restore()}
 function drawSign(c,AW,AH,K,gf){const nm=SIGN.n.trim(),mt=SIGN.m.trim();c.save();c.textAlign='center';c.textBaseline='middle';
- if(mt){if(gf&&!isLat(mt)){const a=[...mt].slice(0,10),w=46*K,hh=a.length*40*K+24*K,x=96*K,y=80*K;c.strokeStyle='#b0302b';c.lineWidth=3*K;c.beginPath();if(c.roundRect)c.roundRect(x-w/2,y,w,hh,w/2);else c.rect(x-w/2,y,w,hh);c.stroke();c.fillStyle='#b0302b';c.font='bold '+(30*K)+'px '+ARTFONT;a.forEach((t,i)=>c.fillText(t,x,y+32*K+i*40*K))}
-  else{c.fillStyle=gf?'#b0302b':'rgba(150,70,100,.85)';c.font='italic '+(30*K)+'px '+ARTFONT;c.fillText('「'+mt.slice(0,24)+'」',AW/2,78*K)}}
- if(nm){const S=84*K;if(gf&&!isLat(nm)){const a=[...nm].slice(0,8),x=104*K,y0=AH-260*K-a.length*42*K;c.fillStyle='rgba(30,22,18,.88)';c.font=(34*K)+'px '+ARTFONT;a.forEach((t,i)=>c.fillText(t,x,y0+i*42*K));c.fillText('',x,y0+a.length*42*K+6*K);sealDraw(c,x,y0+a.length*42*K+70*K,S,nm,K)}
-  else{c.fillStyle=gf?'rgba(30,22,18,.88)':'rgba(70,40,50,.85)';c.font='italic '+(32*K)+'px '+ARTFONT;c.textAlign='left';const tx=(gf?84:84)*K,ty=AH-64*K;const sg='— '+nm.slice(0,14);c.fillText(sg,tx+S+16*K,ty);sealDraw(c,tx+S/2,ty,S,nm,K)}}
+ if(mt){if(gf&&!isLat(mt)){const a=[...mt].slice(0,10),w=46*K,hh=a.length*40*K+24*K,x=96*K,y=80*K;c.strokeStyle='#b0302b';c.lineWidth=3*K;c.beginPath();if(c.roundRect)c.roundRect(x-w/2,y,w,hh,w/2);else c.rect(x-w/2,y,w,hh);c.stroke();c.fillStyle='#b0302b';c.font=(32*K)+'px '+artFont(mt);a.forEach((t,i)=>c.fillText(t,x,y+32*K+i*40*K))}
+  else{c.fillStyle=gf?'#b0302b':'rgba(150,70,100,.85)';c.font=(gf?34:40)*K+'px '+artFont(mt,!gf);c.fillText(mt.slice(0,24),AW/2,80*K)}}
+ if(nm){if(gf){const S=104*K;sealDraw(c,118*K,AH-150*K,S,nm,K)}else{c.fillStyle='rgba(70,40,50,.85)';c.font=(isLat(nm)?72:66)*K+'px '+artFont(nm,1);c.textAlign='left';c.fillText(nm.slice(0,14),84*K,AH-72*K)}}
  c.restore()}
-function reSign(){SIGN.n=document.getElementById('signN').value.slice(0,20);SIGN.m=document.getElementById('signM').value.slice(0,24);try{localStorage.setItem('flower_sign',JSON.stringify(SIGN))}catch(e){}
+function reSign(){artFonts().then(reSign0)}
+function reSign0(){SIGN.n=document.getElementById('signN').value.slice(0,20);SIGN.m=document.getElementById('signM').value.slice(0,24);try{localStorage.setItem('flower_sign',JSON.stringify(SIGN))}catch(e){}
  const cv6=makeArt(artTitle,false);if(!cv6)return;const src=cv6.toDataURL('image/jpeg',.9);document.getElementById('artimg').src=src;document.getElementById('artdl').href=src;
  try{const sm=document.createElement('canvas');sm.width=540;sm.height=Math.round(540*cv6.height/cv6.width);sm.getContext('2d').drawImage(cv6,0,0,sm.width,sm.height);const g=JSON.parse(localStorage.getItem('flower_gallery_'+STYLE)||'[]');g[0]=sm.toDataURL('image/jpeg',.82);localStorage.setItem('flower_gallery_'+STYLE,JSON.stringify(g))}catch(e){}
  say(SIGN.n?'Signed and sealed':'Updated',1200)}
 
+
+// ===== 画作字体：古风毛笔楷、现代手写、英文花体（在线加载，加载不到就用系统字体） =====
+const F_BRUSH='"Ma Shan Zheng",',F_HAND='"Long Cang",',F_SCRIPT='"Great Vibes",',F_SERIF='"Cormorant Garamond",';
+function artFont(t,hand){return (isLat(t||'a')?(hand?F_SCRIPT:F_SERIF):(hand?F_HAND:F_BRUSH))+ARTFONT}
+function artFonts(){if(!document.fonts||!document.fonts.load)return Promise.resolve();const t=(SIGN.n+SIGN.m+(artTitle||'')+'0123456789.关浮生第段闲愁化作一树花印人生个烦恼开成了这一株'+TREE.nodes.map(n=>n.w||'').join('')).slice(0,600);
+ return Promise.race([Promise.all([F_BRUSH,F_HAND,F_SCRIPT,F_SERIF].map(f=>document.fonts.load('40px '+f.slice(0,-1),t).catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])}
+
 function showArt(src,fresh){const o=document.getElementById('art');document.getElementById('artimg').src=src;document.getElementById('artdl').href=src;o.style.display='flex';document.getElementById('signrow').style.display=fresh?'flex':'none';document.getElementById('signN').value=SIGN.n;document.getElementById('signM').value=SIGN.m;document.getElementById('arttip').textContent=fresh?'You grew this tree, pop by pop · saved to gallery · sign it below · long-press to save':'Long-press the image to save it'}
-function createArt(title){artTitle=title;const cv6=makeArt(title,false);if(!cv6){say('Pop a few more worries so the tree can grow',1800);return}const src=cv6.toDataURL('image/jpeg',.9);
+function createArt(title){artTitle=title;artFonts().then(()=>createArt0(title))}
+function createArt0(title){const cv6=makeArt(title,false);if(!cv6){say('Pop a few more worries so the tree can grow',1800);return}const src=cv6.toDataURL('image/jpeg',.9);
  try{const sm=document.createElement('canvas');sm.width=540;sm.height=Math.round(540*cv6.height/cv6.width);sm.getContext('2d').drawImage(cv6,0,0,sm.width,sm.height);const g=JSON.parse(localStorage.getItem('flower_gallery_'+STYLE)||'[]');g.unshift(sm.toDataURL('image/jpeg',.82));localStorage.setItem('flower_gallery_'+STYLE,JSON.stringify(g.slice(0,16)))}catch(e){}
  showArt(src,true)}
 function openGallery(){const box=document.getElementById('galgrid');box.innerHTML='';let g=[];try{g=JSON.parse(localStorage.getItem('flower_gallery_'+STYLE)||'[]')}catch(e){}
