@@ -16,7 +16,7 @@ button{margin-top:26px;padding:12px 40px;font-size:18px;border:0;border-radius:3
 #hud{position:fixed;top:10px;left:0;right:0;display:none;justify-content:space-between;padding:0 16px;color:#ffe3ee;font-size:15px;pointer-events:none;text-shadow:0 0 6px #000}
 .mus{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}.mus button{margin:0;padding:8px 14px;font-size:15px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);letter-spacing:1px}.mus button.on{background:linear-gradient(90deg,#ff9cc0,#c89cff);border-color:transparent}#mbtn{position:fixed;left:12px;top:38px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5}
 #fbar{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:flex-start;overflow-x:auto;touch-action:pan-x;padding:6px 4px 10px;background:rgba(20,16,34,.55);z-index:5}#fbar::-webkit-scrollbar{display:none}#fbar{scrollbar-width:none}#fbar button{margin:0;padding:4px 2px;flex:0 0 19%;min-width:64px;border-radius:14px;background:transparent;border:2px solid transparent;color:#f3ecff;font-size:13px;letter-spacing:0;display:flex;flex-direction:column;align-items:center;line-height:1.3}#fbar button.on{border-color:#ffb3d0;background:rgba(255,255,255,.1)}#fbar small{font-size:10px;opacity:.8}#fbar button{position:relative;padding:6px 2px 4px!important}#fbar .nm{font-size:13px;white-space:nowrap;margin-top:2px}#fbar small.dot{display:block;width:6px;height:6px;border-radius:3px;margin:3px auto 0;padding:0;opacity:1}#fbar .bdg{position:absolute;top:3px;right:12%;min-width:15px;height:15px;line-height:15px;border-radius:8px;background:#ff8fb6;color:#fff;font-size:10px;font-style:normal;font-weight:bold}
-#rain{position:fixed;right:12px;top:38px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5;display:none}#rain.full{background:linear-gradient(90deg,#ff9cc0,#c89cff);border-color:transparent;animation:pulse 1s infinite}@keyframes pulse{50%{transform:scale(1.08)}}#fbar button.lock{opacity:.55}
+#rain{position:fixed;right:12px;top:38px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5;display:none}#rain.full{background:linear-gradient(90deg,#ff9cc0,#c89cff);border-color:transparent;animation:pulse 1s infinite;font-size:17px;padding:10px 18px;color:#fff;box-shadow:0 0 18px rgba(255,170,200,.9)}@keyframes pulse{50%{transform:scale(1.08)}}#fbar button.lock{opacity:.55}
 #sbtn{position:fixed;left:12px;top:80px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5}
 #selbtn{position:fixed;left:12px;top:122px;margin:0;padding:8px 14px;font-size:14px;letter-spacing:1px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.35);z-index:5;display:none}
 #lvcard{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:rgba(20,16,34,.4)}#lvcard .box{background:rgba(40,32,64,.94);border-radius:22px;padding:22px 24px;text-align:center;color:#fff;min-width:250px}#lvcard button{margin:12px 5px 0;padding:10px 18px;font-size:16px;letter-spacing:1px}#lvcard button.g{background:rgba(255,255,255,.14)}
@@ -128,7 +128,7 @@ const CH=[
   boss:{w:'Sunday Night',cat:'mood',hp:66},quote:'You turned a whole week of worries into flowers'}
 ];
 let chI=0,lap=0,state='play',chKills=0,boss=null,clearT=0,unlocked=['sakura'],cur='sakura',charge=0,rainT=0,recent=[];
-const CHARGE_MAX=24;
+const CHARGE_MAX=14;let fullT=0,fullSaid=0;
 let troubles=[],shots=[],petals=[],blooms=[],stars=[],ripples=[],floats=[],score=0,combo=0,comboT=0,running=false,spawnT=0,minionT=0,last=0;
 for(let i=0;i<70;i++)stars.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,t:Math.random()*6});
 const ch=()=>CH[chI];
@@ -230,7 +230,7 @@ function damage(t,kind,base){if(t.gone)return;const f=FL[kind],crit=f.beat===t.c
  if(t.type==='grow')t.r=Math.max(t.r0,t.r-8);
  if(crit)floatTxt(t.x,t.y-t.r-6,'Perfect match!',CATS[t.cat].col);
  if(t.dmg<t.hp){sfxHit();t.flash=.12;shakeT=Math.max(shakeT,.06);shakeM=Math.max(shakeM,1.6);return}
- t.gone=1;breakFx(t,crit,kind);juice(t,crit);artAdd(t.x,t.y,kind,t.w);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'Rain +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));
+ t.gone=1;breakFx(t,crit,kind);juice(t,crit);artAdd(t.x,t.y,kind,t.w);showReply(t);addXp(kind);if(gmode==='relax'||gmode==='mine')relaxGrow();if(gmode==='mine')mineBreak(t.w);if(t.kind==='gift'){charge=Math.min(CHARGE_MAX,charge+8);floatTxt(t.x,t.y-24,'Rain +8','#ffd27a')}score++;combo++;comboT=1.6;sfxBreak(combo);charge=Math.min(CHARGE_MAX,charge+(crit?2:1));if(charge>=CHARGE_MAX&&!fullSaid&&rainT<=0){fullSaid=1;say('<b>Petal Storm</b> is full — tap the top-right button',1800)}
  lvOnBreak(t,kind,crit);const by=H-210-Math.random()*(H-280);if(crit&&gmode!=='mine')bloom(t.x,t.y,kind);
  if(t.type==='split'&&t.r0>24){for(const dx of[-26,26])troubles.push(mk(t.w,t.cat,'normal',t.x+dx,t.y,{r:t.r0*.6,hp:1,vy:t.vy*1.3}));floatTxt(t.x,t.y,'Split!',CATS[t.cat].col)}
  if(t.type==='boss'){const o=troubles.find(x=>x!==t&&!x.gone&&x.type==='boss');if(o){boss=o;return}}if(t===boss||t.type==='boss'){boss=null;for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);burst(t.x,t.y,FL[kind].c,60);if(gmode!=='level'){sfxWin();chapterClear()}return}
@@ -240,7 +240,7 @@ function chapterClear(){state='clear';clearT=4.2;troubles.forEach(t=>{if(!t.gone
  const nx=CH[(chI+1)%CH.length],newF=chI+1<CH.length?nx.unlock:null;
  say('<b>'+ch().name+' · Done</b><br><span style="font-size:16px">'+ch().quote+'</span>'+(newF?'<br><span style="font-size:15px;color:#ffd6ea">New flower: '+FL[newF].name+' ('+FL[newF].skill+')</span>':'<br><span style="font-size:15px;color:#ffd6ea">Entering the endless garden — worries speed up</span>'),4000)}
 function nextChapter(){chI++;if(chI>=CH.length){chI=0;lap++}const u=ch().unlock;if(!unlocked.includes(u)){unlocked.push(u);cur=u}buildBar();chKills=0;state='play';spawnT=1;say(ch().name+(lap?' · Round '+(lap+1):''),1800)}
-function useRain(){if(charge<CHARGE_MAX||state!=='play')return;charge=0;rainT=2.6;say('PETAL RAIN',1400);sfxWin()}
+function useRain(){if(charge<CHARGE_MAX||state!=='play')return;charge=0;fullT=0;fullSaid=0;rainT=3.2;bigTxt={s:'Petal Storm',life:1.8,L:1.8,col:'#ffd27a'};shakeT=.45;shakeM=9;slowT=.5;fx.push({k:'flash',life:.6,L:.6});let i=0;for(const t of troubles){if(!t.gone)t.rk=.25+(i++)*.08}sfxWin();setTimeout(sfxWin,420)}
 function nearest(x,y){let b=null,bd=1e9;for(const t of troubles){if(t.gone)continue;const d=Math.hypot(t.x-x,t.y-y);if(d<bd){bd=d;b=t}}return b}
 function step(dt){
  if(state==='clear'){clearT-=dt;if(clearT<=0)nextChapter()}
@@ -251,6 +251,8 @@ function step(dt){
   spawnT-=dt;if(spawnT<=0&&!boss&&troubles.length<(gmode==='relax'?6:12)){spawn();spawnT=(gmode==='relax'?1.7:1)*Math.max(.45,(1.15-chKills/ch().goal*.4)/(1+lap*.3))*(.8+Math.random()*.5)/spm()}
   if(boss){minionT-=dt;if(minionT<=0&&boss.y>0){const p=pickWord();troubles.push(mk(p.w,p.cat,'normal',boss.x,boss.y+boss.r,{r:26,hp:1,vy:60}));minionT=2.4}}}
  if(rainT>0){rainT-=dt;for(let i=0;i<3;i++){const k=unlocked[Math.random()*unlocked.length|0];shots.push({k,x:Math.random()*W,y:-20,vx:(Math.random()-.5)*60,vy:520+Math.random()*200,rot:Math.random()*6,life:3,hits:{},rain:1})}}
+ for(const t of troubles){if(t.rk===undefined||t.gone)continue;t.rk-=dt;if(t.rk<=0){delete t.rk;t.shield=false;t.alpha=1;damage(t,cur,t.type==='boss'?Math.ceil(t.hp*.15):99)}}
+ if(charge>=CHARGE_MAX&&state==='play'&&rainT<=0){fullT+=dt;if(fullT>4)useRain()}else fullT=0;
  if(comboT>0){comboT-=dt;if(comboT<=0)combo=0}
  for(const t of troubles){t.ph+=dt;
   if(t.type==='boss'){if(t.y<H*.24)t.y+=t.vy*dt;t.x=W/2+Math.sin(t.ph*.6)*(W/2-t.r-10);bossMech(t,dt);if(gmode==='level'&&!t.tired&&(t.age=(t.age||0)+dt)>40){t.tired=1;t.hp=Math.min(t.hp,(t.dmg||0)+6);t.m=Object.assign({},t.m,{minion:0,rain:0,shield:0});t.shield=false;floatTxt(t.x,t.y+t.r,'It’s tired — a few more!','#ffd6ea')}}
@@ -264,7 +266,7 @@ function step(dt){
   if(f.home&&!s.rain){const t=nearest(s.x,s.y);if(t){const sp=Math.hypot(s.vx,s.vy),a0=Math.atan2(s.vy,s.vx),a1=Math.atan2(t.y-s.y,t.x-s.x);let da=a1-a0;while(da>Math.PI)da-=6.283;while(da<-Math.PI)da+=6.283;const a=a0+Math.max(-4*dt,Math.min(4*dt,da));s.vx=Math.cos(a)*sp;s.vy=Math.sin(a)*sp}}
   s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.bounce&&(s.x<12||s.x>W-12)){s.vx*=-1;s.bounce=0}s.rot+=dt*(s.k==='sunflower'?3:8);s.life-=dt;
   for(const t of troubles){if(t.gone||s.hits[t.id]||Math.hypot(s.x-t.x,s.y-t.y)>t.r+(s.r||f.r))continue;
-   s.hits[t.id]=1;if(arcBlocks(t,s)){floatTxt(t.x,t.y-t.r,'Blocked','#ffe27a');s.life=0;break}const sh=t.shield;damage(t,s.k,s.dmg||f.dmg);afterHit(s,t,sh);
+   s.hits[t.id]=1;if(s.rain&&t.type==='boss')continue;if(arcBlocks(t,s)){floatTxt(t.x,t.y-t.r,'Blocked','#ffe27a');s.life=0;break}const sh=t.shield;damage(t,s.k,s.dmg||f.dmg);afterHit(s,t,sh);
    const AO=s.aoe||f.aoe;if(AO&&!sh){ripples.push({x:s.x,y:s.y,r:10,R:AO,life:.6});for(const o of troubles)if(o!==t&&!o.gone&&Math.hypot(o.x-s.x,o.y-s.y)<AO+o.r)damage(o,s.k,1)}
    if(!f.pierce&&!s.rain){if(s.pierceN>0){s.pierceN--;continue}s.life=0;break}}}
  shots=shots.filter(s=>s.life>0&&s.y>-60&&s.x>-60&&s.x<W+60&&s.y<H);troubles=troubles.filter(t=>!t.gone);
@@ -303,7 +305,7 @@ let shakeT=0,shakeM=0,hitStop=0,slowT=0,recoil=0,bigTxt=null;
 function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(running&&!paused){if(hitStop>0)hitStop-=dt;else step(dt*(slowT>0?.3:1));if(slowT>0)slowT-=dt;if(shakeT>0)shakeT-=dt}draw();requestAnimationFrame(loop)}
 function juice(t,crit){const B=t.type==='boss';shakeT=Math.max(shakeT,B?.5:.13);shakeM=B?10:Math.min(7,2.5+combo*.18);hitStop=B?.16:.04;
  const n=Math.min(14,2+combo);for(let i=0;i<n;i++){const a=Math.random()*6.28,v=90+Math.random()*(120+combo*12);fx.push({k:'spark',x:t.x,y:t.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,rot:0,life:.6+Math.random()*.4})}
- if([5,10,20,30,50,80].includes(combo)){bigTxt={s:combo+' COMBO',life:1.1,L:1.1,col:combo>=20?'#ffd27a':'#ffb3d0'};shakeT=.3;shakeM+=3;
+ if([5,10,15,20,30,40,50,80].includes(combo)){bigTxt={s:combo+' COMBO',life:1.1,L:1.1,col:combo>=20?'#ffd27a':'#ffb3d0'};shakeT=.3;shakeM+=3;
   for(let i=0;i<20+combo;i++){const a=Math.random()*6.28,v=200+Math.random()*300;fx.push({k:'spark',x:LX(),y:LY()-60,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,rot:0,life:1.2,col:i%2?'#ffd27a':'#ffb3d0'})}
   for(let i=0;i<Math.min(12,combo);i++)bloom(Math.random()*W,H*.1+Math.random()*(H*.5),unlocked[i%unlocked.length]);sfxWin()}}
 function finale(txt){slowT=1;shakeT=.35;shakeM=7;bigTxt={s:txt,life:1.6,L:1.6,col:'#ffd27a'}}
@@ -361,7 +363,7 @@ function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.len
  const types=['normal','normal'];TYPE_AT.forEach(([t,a])=>{if(n>=a)types.push(t)});
  const flowers=FK.filter(k=>n>=LV_UNLOCK[k]);
  const L={n,th,bounce:n%3===2&&n%10!==0,types,flowers,speed:.75+d*.95,spawn:1.5-d*.8,hpAdd:d>.5?1:0,goal:null};
- if(n%10===0){L.goal={k:'boss',w:lifeTopic(n).boss,hp:Math.round(40+n*.45)}}
+ if(n%10===0){L.goal={k:'boss',w:lifeTopic(n).boss,hp:Math.round(55+n*.5)}}
  else{const r=n%5;
   if(r===1||r===4||n<=3){const pp=pickPic(n);L.goal={k:'pic',pi:pp.pi,mode:pp.mode,total:PIC_CELLS[pp.pi]}}
   else if(r===2){const nf2=FK.find(k=>LV_UNLOCK[k]===n),fpool=n>40?flowers.filter(k=>k!=="sakura"):flowers,fk=nf2||fpool[(n>>1)%fpool.length];L.goal={k:'flower',fk,total:Math.min(30,18+Math.floor(n*.12))}}
@@ -369,7 +371,7 @@ function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.len
   else{L.goal={k:'combo',total:Math.min(14,7+Math.floor(n/15))}}}
  return L}
 function goalText(L){const g=L.goal;return g.k==='pic'?(g.mode==='near'?'Paint a '+PICS[g.pi].n+' — it grows where you hit':g.mode==='twice'?'Paint a '+PICS[g.pi].n+' — buds first, then bloom':'Paint a '+PICS[g.pi].n+' with flowers'):g.k==='flower'?'Pop '+g.total+' worries with '+FL[g.fk].name:g.k==='cat'?'Clear '+g.total+' '+CATS[g.cat].name+' worries':g.k==='combo'?'Hit a '+g.total+'x combo':'Defeat the boss: '+g.w}
-function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;charge=0;
+function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;
  unlocked=LV.flowers.slice();if(!unlocked.includes(cur))cur=unlocked[unlocked.length-1];const nf=FK.find(k=>LV_UNLOCK[k]===n);if(nf)cur=nf;if(LV.goal.k==='flower')cur=LV.goal.fk;lvHint=0;buildBar();
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;const need=LV.goal.mode==='twice'||n>60?2:1;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2!=='.')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0,got:0,need,t:ch2})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];treeReset();spawnT=.4;
@@ -486,7 +488,7 @@ const BOSSES=[
  {n:'Holiday Rush',k:'yarn',tint:'#9fd0ff',m:{split:1,dash:1,minion:'bug'}},{n:'Sleepless Night',k:'cloud',tint:'#241c45',hpx:1.5,m:{rain:'bolt',minion:'cloud',arc:1,split:1}}
 ];
 function makeBoss(n){const bi=(n/10-1)%BOSSES.length,B=BOSSES[bi],cat=B.cat||(KINDS[B.k]?KINDS[B.k].cat:'mood');
- const t=mk(B.w||B.n,cat,'boss',W/2,-90,{r:Math.min(74,W*.17),hp:Math.round((40+n*.45)*(B.hpx||1)),vy:22});
+ const t=mk(B.w||B.n,cat,'boss',W/2,-90,{r:Math.min(74,W*.17),hp:Math.round((55+n*.5)*(B.hpx||1)),vy:22});
  Object.assign(t,{kind:'quote',bossName:B.n,tint:B.tint,glow:CATS[cat].col,m:Object.assign({},B.m,{minion:'quote'}),mT:2.5,rT:2});
  if(gmode==='level'){t.bossName=lifeTopic(n).boss;t.w=t.bossName;t.reply=t.bossName+' was healed by flowers';if(!t.m.minion||t.m.minion==='word')t.m=Object.assign({},t.m,{minion:'quote'})}
  if(B.m.shield&&unlocked.includes(beatFlower(cat)))t.shield=true;if(B.m.arc)t.arc=0;return t}
