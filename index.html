@@ -48,7 +48,8 @@ button{background:#a8322d!important;color:#fbf1e4!important;border:none!importan
 #ui .vt{position:absolute;right:13%;top:12vh;display:flex;flex-direction:row-reverse;gap:18px;align-items:flex-start}
 #ui .vtitle{writing-mode:vertical-rl;font-size:clamp(22px,3.9vh,34px);letter-spacing:clamp(5px,1vh,10px);color:#1d1712;font-weight:bold;text-shadow:0 0 1px rgba(29,23,18,.6),1px 1px 0 rgba(29,23,18,.15)}
 #ui .vsub{writing-mode:vertical-rl;font-size:clamp(12px,1.7vh,14px);letter-spacing:clamp(4px,.8vh,8px);color:#6a5446;margin-top:5vh}
-#ui .seal{position:absolute;right:calc(13% + 1px);width:28px!important;font-size:13px!important;top:calc(12vh + 7 * (clamp(22px,3.9vh,34px) + clamp(5px,1vh,10px)) + 8px);width:34px;padding:5px 0;background:#b0302b;color:#f8ecd8;font-size:15px;line-height:1.25;text-align:center;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(248,236,216,.55);transform:rotate(-3deg)}
+#ui .vcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+#ui .seal{width:28px;padding:5px 0;background:#b0302b;color:#f8ecd8;font-size:13px;line-height:1.25;text-align:center;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(248,236,216,.55);transform:rotate(-3deg)}
 #ui .cbot{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
 #gm button{letter-spacing:3px}
 #start{width:66px;height:66px;padding:0!important;margin:0!important;border-radius:8px!important;font-size:28px!important;letter-spacing:0!important;box-shadow:inset 0 0 0 3px rgba(251,241,228,.6),0 4px 14px rgba(120,40,30,.3)}
@@ -66,8 +67,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 <div id="ui">
   <div class="vers"><a href="https://kamssun.github.io/flower/">中文·古风</a><a href="https://kamssun.github.io/flower/modern/">中文·现代</a><a href="https://kamssun.github.io/flower/en/">English·Ink</a><a href="https://kamssun.github.io/flower/en/modern/">English·Modern</a></div>
   <canvas id="covercv"></canvas>
-  <div class="vt"><div class="vtitle">花飞花谢花满天</div><div class="vsub">且将闲愁　化作落花</div></div>
-  <div class="seal">落<br>英</div>
+  <div class="vt"><div class="vcol"><div class="vtitle">花飞花谢花满天</div><div class="seal">落<br>英</div></div><div class="vsub">且将闲愁　化作落花</div></div>
   <div class="cbot">
   <div class="mus" id="gm"><button data-g="level" class="on">浮生百五十关</button><button data-g="relax">闲庭信步</button><button data-g="mine">心中块垒</button></div>
   <p id="gmtip" style="display:none"></p>

@@ -48,7 +48,8 @@ button{background:#a8322d!important;color:#fbf1e4!important;border:none!importan
 #ui .vt{position:absolute;right:13%;top:12vh;display:flex;flex-direction:row-reverse;gap:18px;align-items:flex-start}
 #ui .vtitle{writing-mode:vertical-rl;font-size:clamp(22px,3.9vh,34px);letter-spacing:clamp(5px,1vh,10px);color:#1d1712;font-weight:bold;text-shadow:0 0 1px rgba(29,23,18,.6),1px 1px 0 rgba(29,23,18,.15)}
 #ui .vsub{writing-mode:vertical-rl;font-size:clamp(12px,1.7vh,14px);letter-spacing:clamp(4px,.8vh,8px);color:#6a5446;margin-top:5vh}
-#ui .seal{position:absolute;right:calc(13% + 1px);width:28px!important;font-size:13px!important;top:calc(12vh + 7 * (clamp(22px,3.9vh,34px) + clamp(5px,1vh,10px)) + 8px);width:34px;padding:5px 0;background:#b0302b;color:#f8ecd8;font-size:15px;line-height:1.25;text-align:center;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(248,236,216,.55);transform:rotate(-3deg)}
+#ui .vcol{display:flex;flex-direction:column;align-items:center;gap:12px}
+#ui .seal{width:28px;padding:5px 0;background:#b0302b;color:#f8ecd8;font-size:13px;line-height:1.25;text-align:center;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(248,236,216,.55);transform:rotate(-3deg)}
 #ui .cbot{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px}
 #gm button{letter-spacing:3px}
 #start{width:66px;height:66px;padding:0!important;margin:0!important;border-radius:8px!important;font-size:28px!important;letter-spacing:0!important;box-shadow:inset 0 0 0 3px rgba(251,241,228,.6),0 4px 14px rgba(120,40,30,.3)}
@@ -57,7 +58,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 #gm button,#mdir button,#start,#lvcard button,#menu button{min-height:44px}#menubtn{width:44px!important;height:44px!important}#fbar button{min-height:50px}
 #ui .vers{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;z-index:2}#ui .vers a{color:inherit;opacity:.55;text-decoration:none;padding:6px 2px}#ui .vers a.cur{opacity:1;font-weight:bold;text-decoration:underline}
 .priv{font-size:12px;opacity:.65;margin-top:8px}
-#menu .vol{display:flex;flex-direction:column;gap:6px;font-size:14px}#menu .vol label{display:flex;align-items:center;justify-content:space-between;gap:10px}#menu .vol input{width:120px;accent-color:#ff8fb6}#menu .vol input{accent-color:#a8322d!important}#ui .vt{left:0;right:0;top:12%!important;flex-direction:column!important;align-items:center!important;gap:8px!important}#ui .vtitle,#ui .vsub{writing-mode:horizontal-tb!important;margin-top:0!important;letter-spacing:3px!important}#ui .vtitle{font-size:44px!important;font-style:italic}#ui .seal{right:auto!important;left:calc(50% + 96px)!important;top:calc(12% + 10px)!important}#gm{flex-wrap:wrap;justify-content:center;max-width:94%}#ui h2{letter-spacing:2px!important;font-size:15px!important}#ui .sub{letter-spacing:1px!important}#ui .vt{top:30%!important}#ui .seal{top:calc(30% - 6px)!important;left:calc(50% + 128px)!important}</style>
+#menu .vol{display:flex;flex-direction:column;gap:6px;font-size:14px}#menu .vol label{display:flex;align-items:center;justify-content:space-between;gap:10px}#menu .vol input{width:120px;accent-color:#ff8fb6}#menu .vol input{accent-color:#a8322d!important}#ui .vt{left:0;right:0;top:12%!important;flex-direction:column!important;align-items:center!important;gap:8px!important}#ui .vtitle,#ui .vsub{writing-mode:horizontal-tb!important;margin-top:0!important;letter-spacing:3px!important}#ui .vtitle{font-size:44px!important;font-style:italic}#ui .seal{position:absolute;width:34px!important;font-size:15px!important;right:auto!important;left:calc(50% + 96px)!important;top:calc(12% + 10px)!important}#gm{flex-wrap:wrap;justify-content:center;max-width:94%}#ui h2{letter-spacing:2px!important;font-size:15px!important}#ui .sub{letter-spacing:1px!important}#ui .vt{top:30%!important}#ui .seal{top:calc(30% - 6px)!important;left:calc(50% + 128px)!important}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -66,8 +67,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 <div id="ui">
   <div class="vers"><a href="https://kamssun.github.io/flower/">中文·古风</a><a href="https://kamssun.github.io/flower/modern/">中文·现代</a><a href="https://kamssun.github.io/flower/en/">English·Ink</a><a href="https://kamssun.github.io/flower/en/modern/">English·Modern</a></div>
   <canvas id="covercv"></canvas>
-  <div class="vt"><div class="vtitle">Petalback</div><div class="vsub">let worries fall like petals</div></div>
-  <div class="seal">花</div>
+  <div class="vt"><div class="vcol"><div class="vtitle">Petalback</div></div><div class="vsub">let worries fall like petals</div></div><div class="seal">花</div>
   <div class="cbot">
   <div class="mus" id="gm"><button data-g="level" class="on">Life · 150 Levels</button><button data-g="relax">Free Play</button><button data-g="mine">My Worries</button></div>
   <p id="gmtip" style="display:none"></p>
