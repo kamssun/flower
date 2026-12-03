@@ -46,13 +46,13 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
   <h1>花飞花谢花满天</h1>
   <h2>F L O W E R</h2>
   <p class="sub">把烦恼，变成花</p>
-  <div class="mus" id="gm"><button data-g="level" class="on">人生 150 关</button><button data-g="relax">随心解压</button><button data-g="mine">我的烦恼</button></div>
+  <div class="mus" id="gm"><button data-g="level" class="on">人生 150 关</button><button data-g="relax">随心解压</button><button data-g="mine">我的烦恼</button><button data-g="daily">今日一朵</button></div>
   <p id="gmtip" style="display:none"></p>
   <button id="start">开始</button>
 </div>
 <div id="fbar"></div>
 <button id="menubtn">☰</button>
-<div id="menu"><div class="box"><button id="mClose">▶ 继续</button><button id="selbtn">选关</button><button id="mbtn">音乐：✨ 纯净</button><button id="sbtn">速度：🙂 正常</button><button id="mArt">收笔成画</button><button id="mGal">我的画廊</button><button id="mAdRain">看视频 · 立刻花雨</button><button id="mGarden">人生花园</button><div class="vol"><label>音乐<input id="vMus" type="range" min="0" max="100"></label><label>音效<input id="vSfx" type="range" min="0" max="100"></label></div><button id="mQ">画质：高</button><button id="mHome">返回首页</button><div style="font-size:11px;opacity:.55;text-align:center">花朵素材：Google Noto Emoji（Apache-2.0）</div></div></div>
+<div id="menu"><div class="box"><button id="mClose">▶ 继续</button><button id="selbtn">选关</button><button id="mbtn">音乐：✨ 纯净</button><button id="sbtn">速度：🙂 正常</button><button id="mArt">收笔成画</button><button id="mGal">我的画廊</button><button id="mAdRain">看视频 · 立刻花雨</button><button id="mCal">花历</button><button id="mGarden">人生花园</button><div class="vol"><label>音乐<input id="vMus" type="range" min="0" max="100"></label><label>音效<input id="vSfx" type="range" min="0" max="100"></label></div><button id="mQ">画质：高</button><button id="mHome">返回首页</button><div style="font-size:11px;opacity:.55;text-align:center">花朵素材：Google Noto Emoji（Apache-2.0）</div></div></div>
 <div id="lvcard"><div class="box"><div id="lvtxt"></div><button id="lvart">生成画作</button><button id="lvad" style="display:none">看视频 · 补满三星</button><button id="lvnext">下一关</button><button id="lvretry" class="g">再玩一次</button><button id="lvback" class="g">选关</button></div></div>
 <div id="garden"><div id="gtitle"></div><canvas id="gcv"></canvas><button id="gclose">关闭</button></div>
 <div id="mineui"><div class="box"><div style="font-size:20px;margin-bottom:4px">写下你想打碎的烦恼</div><div style="font-size:13px;color:#d8cdef;margin-bottom:10px">每行一个，或用空格、逗号隔开，最多 30 个</div>
@@ -348,12 +348,43 @@ function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.len
   else{L.goal={k:'combo',total:Math.min(14,7+Math.floor(n/15))}}}
  return L}
 function goalText(L){const g=L.goal;return g.k==='pic'?(g.mode==='near'?'打到哪边，画就从哪边长 ·「'+PICS[g.pi].n+'」':g.mode==='twice'?'先结花苞，再开满 ·「'+PICS[g.pi].n+'」':'用花拼出一幅「'+PICS[g.pi].n+'」'):g.k==='flower'?'用'+FL[g.fk].name+'打碎 '+g.total+' 个烦恼':g.k==='cat'?'清除 '+g.total+' 个'+CATS[g.cat].name+'类烦恼':g.k==='combo'?'打出 '+g.total+' 连击':'打败 Boss「'+g.w+'」'}
-function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;
+function startLevel(n){dailyOn=false;lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;
  unlocked=LV.flowers.slice();if(!unlocked.includes(cur))cur=unlocked[unlocked.length-1];const nf=FK.find(k=>LV_UNLOCK[k]===n);if(nf)cur=nf;if(LV.goal.k==='flower')cur=LV.goal.fk;lvHint=0;buildBar();
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;const need=LV.goal.mode==='twice'||n>60?2:1;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2!=='.')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0,got:0,need,t:ch2})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];treeReset();spawnT=.4;
  if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=makeBoss(n);troubles.push(boss);minionT=99}},2500);
  hideCard();say('<b>人生第 '+n+' 关 · '+lifeTopic(n).t+' · '+lifeTopic2(n).t+'</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">这一关不用回嘴，把这些话统统弹走</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
+
+// ===== 每日一朵：每天一小关，收下当天的花，攒成花历 =====
+let dailyOn=false,DAILY={d:{}};try{Object.assign(DAILY,JSON.parse(localStorage.getItem('flower_daily')||'{}'))}catch(e){}
+const MFLOW='梅花,杏花,桃花,牡丹,石榴,荷花,凤仙,桂花,菊花,芙蓉,山茶,水仙'.split(',');
+function dKey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function dHash(k){let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))%100003;return h}
+function dKind(k){return FK[dHash(k)%FK.length]}
+function dName(d){d=d||new Date();return MFLOW[d.getMonth()]+' · '+(d.getMonth()+1)+'.'+d.getDate()}
+function dStreak(){let n=0;const d=new Date();if(!DAILY.d[dKey(d)])d.setDate(d.getDate()-1);while(DAILY.d[dKey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function dLabel(){const b=document.querySelector('#gm button[data-g="daily"]');if(b)b.textContent=DAILY.d[dKey()]?'今日一朵 ✓':'今日一朵'}
+function startDaily(){const k=dKey();let n=11+dHash(k)%110;if(n%10===0)n++;startLevel(n);dailyOn=true;
+ say('<b>'+'今日一朵 · #'.replace('#',dName())+'</b><br><span style="font-size:16px">'+goalText(LV)+'</span>'+(DAILY.d[k]?'<br><span style="font-size:14px">'+'今天的花已经开过了，这次只是陪你玩'+'</span>':''),2600)}
+function dailyWin(){lvDone=true;state='won';const k=dKey(),fresh=!DAILY.d[k];if(fresh){DAILY.d[k]=dKind(k);try{localStorage.setItem('flower_daily',JSON.stringify(DAILY))}catch(e){}}
+ troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<30;i++)bloom(Math.random()*W,Math.random()*(H-160),DAILY.d[k]);sfxWin();
+ const now=new Date(),mon=Object.keys(DAILY.d).filter(x=>x.startsWith(now.getFullYear()+'-'+(now.getMonth()+1)+'-')).length,st=dStreak();
+ document.getElementById('lvnext').textContent='看花历';document.getElementById('lvretry').textContent='再玩一次';document.getElementById('lvback').textContent='回首页';document.getElementById('lvad').style.display='none';
+ showCard('<div style="font-size:24px;margin-bottom:6px">'+(fresh?'今天的花开了':'今日一朵')+'</div><div style="font-size:20px;color:'+(STYLE==='gufeng'?'#a8322d':'#ffd27a')+';letter-spacing:2px">'+dName()+'</div><div style="font-size:14px;color:'+(STYLE==='gufeng'?'#6a5446':'#d8cdef')+';margin:6px 0 4px">'+(fresh?'已收入花历 · ':'')+'本月已开 # 朵'.replace('#',mon)+(st>=2?' · '+'连续 # 天'.replace('#',st):'')+'<br>'+'明天再来，又是一朵新花'+'</div>',true);dLabel()}
+function openCal(){const o=document.getElementById('garden'),cv3=document.getElementById('gcv');const w=Math.min(innerWidth-20,520),h=w*1.02;cv3.width=w*DPR;cv3.height=h*DPR;cv3.style.width=w+'px';cv3.style.height=h+'px';
+ const c=cv3.getContext('2d'),sc=cv3.width/700;c.setTransform(sc,0,0,sc,0,0);c.clearRect(0,0,700,714);
+ const G=STYLE==='gufeng',ink=G?'rgba(60,44,36,.85)':'rgba(255,255,255,.85)',dim=G?'rgba(60,44,36,.25)':'rgba(255,255,255,.22)';
+ const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),cw=100,ch=104,top=60;
+ c.textAlign='center';c.textBaseline='middle';c.font='bold 26px serif';c.fillStyle=ink;[...'日一二三四五六'].forEach((d,i)=>c.fillText(d,50+i*cw,26));
+ const sv=cx;cx=c;
+ for(let d=1;d<=days;d++){const i=first+d-1,x=50+(i%7)*cw,yy=top+Math.floor(i/7)*ch+ch/2,k=y+'-'+(m+1)+'-'+d,got=DAILY.d[k];
+  if(d===now.getDate()){c.strokeStyle=G?'#a8322d':'#ffd27a';c.lineWidth=3;c.beginPath();c.arc(x,yy,44,0,6.283);c.stroke()}
+  if(got)drawFlower(got,x,yy-4,32,d*.7,1);else{c.fillStyle=dim;c.beginPath();c.arc(x,yy-4,5,0,6.283);c.fill()}
+  c.font=(got?'bold ':'')+'18px serif';c.fillStyle=got?ink:dim;c.fillText(d,x+30,yy+32)}
+ cx=sv;c.setTransform(1,0,0,1,0,0);
+ const yr=Object.keys(DAILY.d).filter(x=>x.startsWith(y+'-')).length,st=dStreak();
+ document.getElementById('gtitle').innerHTML='花历 · #'.replace('#',y+'.'+(m+1))+'<br><span style="font-size:14px;opacity:.75">'+'今年已开 # 朵'.replace('#',yr)+(st>=2?' · '+'连续 # 天'.replace('#',st):'')+' · '+'每天一朵，断了也没关系'+'</span>';o.style.display='flex'}
+
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
 function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;if(lvEase)crit=true;const g=LV.goal;
  if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const free=lvSlots.filter(s=>s.res<s.need);if(!free.length)break;let s=free[0];if(g.mode==='near'){let bd=1e9;for(const q of free){const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;s=q}}}else if(g.mode==='twice'){const b=free.find(q=>q.res===0);if(b)s=b}s.res++;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
@@ -363,7 +394,7 @@ function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;if(lvEase
  else if(g.k==='boss'&&t.type==='boss'&&!troubles.some(x=>x!==t&&!x.gone&&x.type==='boss'))lvProg=1;
  lvCheck()}
 function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(!lvDone&&lvProg>=lvTotal()){lvDone=true;finale('过关！');const n=lvN;setTimeout(()=>{if(lvN===n){lvDone=false;levelWin()}},1100)}}
-function levelWin(){lvDone=true;state='won';document.getElementById('lvretry').textContent='再玩一次';document.getElementById('lvback').textContent='选关';const st=lvEsc<=2?3:lvEsc<=6?2:1;
+function levelWin(){if(dailyOn){dailyWin();return}lvDone=true;document.getElementById('lvnext').textContent='下一关';state='won';document.getElementById('lvretry').textContent='再玩一次';document.getElementById('lvback').textContent='选关';const st=lvEsc<=2?3:lvEsc<=6?2:1;
  SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(150,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
  troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<24;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);sfxWin();
  showCard('<div style="font-size:24px;margin-bottom:6px">第 '+lvN+' 关 完成</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'拼好了「'+PICS[LV.goal.pi].n+'」，已放进人生花园':'漏掉的烦恼：'+lvEsc+' 个')+'</div>',lvN<150);document.getElementById('lvad').style.display=st<3?'inline-block':'none';if(lvN===150){showCard('<div style="font-size:24px;margin-bottom:6px">一百五十关，走完了</div><div style="font-size:15px;opacity:.85">你把一生的烦恼，都开成了花</div>',false);for(let i=0;i<80;i++)bloom(Math.random()*W,Math.random()*(H-200),FK[i%FK.length]);finale('满园春色')}}
@@ -804,18 +835,19 @@ function updBar(){document.querySelectorAll('#fbar button').forEach(b=>b.classLi
 let pick='pure';
 document.querySelectorAll('#mm button').forEach(b=>b.onclick=()=>{pick=b.dataset.m;document.querySelectorAll('#mm button').forEach(x=>x.classList.toggle('on',x===b))});
 let gmode='level',themeT=0;
-const GTIP={relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',level:'人生 150 关：从上学考试、加班买房到催婚带娃、老了怎么办，打碎别人的话，弹出你的回怼'};
+const GTIP={daily:'每天一小关，一分钟就好；打完收下当天的花，攒成一整年的花历',relax:'五朵花全部可用，没有关卡和Boss，想打多久打多久',level:'人生 150 关：从上学考试、加班买房到催婚带娃、老了怎么办，打碎别人的话，弹出你的回怼'};
 document.querySelectorAll('#gm button').forEach(b=>b.onclick=()=>{gmode=b.dataset.g;document.querySelectorAll('#gm button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('gmtip').textContent=GTIP[gmode]});
 const ORDER=['pure','piano','mute'];
 document.getElementById('mbtn').onclick=e=>{e.stopPropagation();setMode(ORDER[(ORDER.indexOf(A.mode)+1)%ORDER.length]);document.getElementById('mbtn').textContent='音乐：'+MODES[A.mode].name};
 document.getElementById('sbtn').onclick=e=>{e.stopPropagation();spdI=(spdI+1)%SPD.length;document.getElementById('sbtn').textContent='速度：'+SPD[spdI].n;say('下落速度：'+SPD[spdI].n)};
 document.getElementById('rain').onclick=e=>{e.stopPropagation();useRain()};
-document.getElementById('start').onclick=()=>{try{if(!localStorage.getItem('flower_tip')){localStorage.setItem('flower_tip','1');setTimeout(()=>say('点屏幕发射花朵，把烦恼打成花<br><span style="font-size:14px">左上角 ☰ 是菜单</span>',3200),2900)}}catch(e){}document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('menubtn').style.display='block';document.getElementById('hud').style.display='flex';spawnT=.2;document.getElementById('fbar').style.display='flex';if(gmode==='relax'){treeReset();blooms=[];SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();say('随心解压 · 想打多久打多久'+(unlocked.length<FK.length?'<br><span style="font-size:14px">打碎烦恼，会慢慢开出新的花</span>':''),2200)}else if(gmode==='mine'){SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();openMineUI()}else{unlocked=['sakura'];openSel()}};
+document.getElementById('start').onclick=()=>{try{if(!localStorage.getItem('flower_tip')){localStorage.setItem('flower_tip','1');setTimeout(()=>say('点屏幕发射花朵，把烦恼打成花<br><span style="font-size:14px">左上角 ☰ 是菜单</span>',3200),2900)}}catch(e){}document.getElementById('ui').classList.add('hide');running=true;audioInit();setMode(pick);document.getElementById('menubtn').style.display='block';document.getElementById('hud').style.display='flex';spawnT=.2;document.getElementById('fbar').style.display='flex';if(gmode==='relax'){treeReset();blooms=[];SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();say('随心解压 · 想打多久打多久'+(unlocked.length<FK.length?'<br><span style="font-size:14px">打碎烦恼，会慢慢开出新的花</span>':''),2200)}else if(gmode==='mine'){SAVE.rk=SAVE.rk||0;unlocked=FK.filter((k,i)=>i===0||SAVE.rk>=RELAX_AT[i]);cur=unlocked[unlocked.length-1];buildBar();openMineUI()}else if(gmode==='daily'){startDaily()}else{unlocked=['sakura'];openSel()}};
 document.getElementById('selbtn').onclick=e=>{e.stopPropagation();closeMenu();openSel()};
 let paused=false;function closeMenu(){paused=false;document.getElementById('menu').style.display='none'}
 document.getElementById('menubtn').onclick=e=>{e.stopPropagation();paused=true;aim=null;document.getElementById('selbtn').style.display=gmode==='level'?'block':'none';document.getElementById('mbtn').textContent='音乐：'+MODES[A.mode].name;document.getElementById('menu').style.display='flex'};
 document.getElementById('mClose').onclick=e=>{e.stopPropagation();closeMenu()};
 document.getElementById('mGarden').onclick=e=>{e.stopPropagation();openGarden()};
+document.getElementById('mCal').onclick=e=>{e.stopPropagation();openCal()};dLabel();
 document.getElementById('gclose').onclick=e=>{e.stopPropagation();document.getElementById('garden').style.display='none'};
 function openMineUI(){state='menu';troubles=[];shots=[];const ta=document.getElementById('minetxt');try{ta.value=localStorage.getItem('flower_mine')||''}catch(e){}document.getElementById('mineui').style.display='flex'}
 let mdir='fade';document.querySelectorAll('#mdir button').forEach(b=>b.onclick=e=>{e.stopPropagation();mdir=b.dataset.d;document.querySelectorAll('#mdir button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('mdtip').textContent=mdir==='fade'?'你的烦恼先拼成一颗心，每打碎一个就消散一块':'每打碎一个烦恼，场上就长出一处风景'});
@@ -828,10 +860,10 @@ document.getElementById('artclose').onclick=e=>{e.stopPropagation();document.get
 document.getElementById('galclose').onclick=e=>{e.stopPropagation();document.getElementById('gal').style.display='none'};
 document.getElementById('art').addEventListener('pointerdown',e=>e.stopPropagation());
 document.getElementById('mHome').onclick=e=>{e.stopPropagation();location.reload()};
-document.getElementById('lvnext').onclick=e=>{e.stopPropagation();startLevel(lvN+1)};
-document.getElementById('lvretry').onclick=e=>{e.stopPropagation();if(gmode==='mine'){hideCard();startMine(MINE.words,MINE.dir)}else startLevel(lvN)};
+document.getElementById('lvnext').onclick=e=>{e.stopPropagation();if(dailyOn)openCal();else startLevel(lvN+1)};
+document.getElementById('lvretry').onclick=e=>{e.stopPropagation();if(gmode==='mine'){hideCard();startMine(MINE.words,MINE.dir)}else if(dailyOn)startDaily();else startLevel(lvN)};
 document.getElementById('lvhome').onclick=e=>{e.stopPropagation();location.reload()};
-document.getElementById('lvback').onclick=e=>{e.stopPropagation();if(gmode==='mine'){hideCard();openMineUI()}else openSel()};
+document.getElementById('lvback').onclick=e=>{e.stopPropagation();if(gmode==='mine'){hideCard();openMineUI()}else if(dailyOn)location.reload();else openSel()};
 buildBar();wireMoney();
 (function(){for(const [id,key] of [['vMus','m'],['vSfx','s']]){const el=document.getElementById(id);el.value=Math.round(VOL[key]*100);el.addEventListener('pointerdown',e=>e.stopPropagation());el.oninput=()=>{VOL[key]=el.value/100;applyVol();try{localStorage.setItem('flower_vol',JSON.stringify(VOL))}catch(_){}}}})();
 (function(){const q=document.getElementById('mQ');const lab=()=>q.textContent=LOWQ?'画质：省电':'画质：高';lab();q.onclick=e=>{e.stopPropagation();LOWQ=!LOWQ;try{localStorage.setItem('flower_lowq',LOWQ?'1':'0')}catch(_){}lab()};
