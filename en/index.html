@@ -57,7 +57,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 #gm button,#mdir button,#start,#lvcard button,#menu button{min-height:44px}#menubtn{width:44px!important;height:44px!important}#fbar button{min-height:50px}
 #ui .vers{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;z-index:2}#ui .vers a{color:inherit;opacity:.55;text-decoration:none;padding:6px 2px}#ui .vers a.cur{opacity:1;font-weight:bold;text-decoration:underline}
 .priv{font-size:12px;opacity:.65;margin-top:8px}
-#ui .vt{left:0;right:0;top:12%!important;flex-direction:column!important;align-items:center!important;gap:8px!important}#ui .vtitle,#ui .vsub{writing-mode:horizontal-tb!important;margin-top:0!important;letter-spacing:3px!important}#ui .vtitle{font-size:44px!important;font-style:italic}#ui .seal{right:auto!important;left:calc(50% + 96px)!important;top:calc(12% + 10px)!important}#gm{flex-wrap:wrap;justify-content:center;max-width:94%}#ui h2{letter-spacing:2px!important;font-size:15px!important}#ui .sub{letter-spacing:1px!important}#ui .vt{top:30%!important}#ui .seal{top:calc(30% - 6px)!important;left:calc(50% + 128px)!important}</style>
+#menu .vol{display:flex;flex-direction:column;gap:6px;font-size:14px}#menu .vol label{display:flex;align-items:center;justify-content:space-between;gap:10px}#menu .vol input{width:120px;accent-color:#ff8fb6}#menu .vol input{accent-color:#a8322d!important}#ui .vt{left:0;right:0;top:12%!important;flex-direction:column!important;align-items:center!important;gap:8px!important}#ui .vtitle,#ui .vsub{writing-mode:horizontal-tb!important;margin-top:0!important;letter-spacing:3px!important}#ui .vtitle{font-size:44px!important;font-style:italic}#ui .seal{right:auto!important;left:calc(50% + 96px)!important;top:calc(12% + 10px)!important}#gm{flex-wrap:wrap;justify-content:center;max-width:94%}#ui h2{letter-spacing:2px!important;font-size:15px!important}#ui .sub{letter-spacing:1px!important}#ui .vt{top:30%!important}#ui .seal{top:calc(30% - 6px)!important;left:calc(50% + 128px)!important}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -76,7 +76,7 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 </div>
 <div id="fbar"></div>
 <button id="menubtn">☰</button>
-<div id="menu"><div class="box"><button id="mClose">▶ Resume</button><button id="selbtn">Levels</button><button id="mbtn">Music: Pure</button><button id="sbtn">Speed: Normal</button><button id="mArt">Make My Painting</button><button id="mGal">My Scrolls</button><button id="mAdRain">Watch ad · Petal rain</button><button id="mGarden">Flower Scroll</button><button id="mQ">Quality: High</button><button id="mHome">Home</button></div></div>
+<div id="menu"><div class="box"><button id="mClose">▶ Resume</button><button id="selbtn">Levels</button><button id="mbtn">Music: Pure</button><button id="sbtn">Speed: Normal</button><button id="mArt">Make My Painting</button><button id="mGal">My Scrolls</button><button id="mAdRain">Watch ad · Petal rain</button><button id="mGarden">Flower Scroll</button><div class="vol"><label>Music<input id="vMus" type="range" min="0" max="100"></label><label>SFX<input id="vSfx" type="range" min="0" max="100"></label></div><button id="mQ">Quality: High</button><button id="mHome">Home</button></div></div>
 <div id="lvcard"><div class="box"><div id="lvtxt"></div><button id="lvart">Make Painting</button><button id="lvad" style="display:none">Watch ad · 3 stars</button><button id="lvnext">Next</button><button id="lvretry" class="g">Replay</button><button id="lvback" class="g">Levels</button></div></div>
 <div id="garden"><div id="gtitle"></div><canvas id="gcv"></canvas><button id="gclose">Close</button></div>
 <div id="mineui"><div class="box"><div style="font-size:20px;margin-bottom:4px">Write down the worries you want to pop</div><div style="font-size:13px;color:#d8cdef;margin-bottom:10px">One per line, or separated by commas · up to 30</div>
@@ -90,6 +90,11 @@ button{transition:transform .08s,filter .08s}button:active{transform:scale(.93);
 <div id="lvsel"><div id="lvhead"></div><div id="lvgrid"></div><button id="lvhome" style="margin:10px auto 0;padding:9px 26px;font-size:15px;background:rgba(255,255,255,.14)">Home</button></div>
 <button id="rain">Rain 0%</button>
 <script>
+let VOL={m:1,s:1};try{Object.assign(VOL,JSON.parse(localStorage.getItem('flower_vol')||'{}'))}catch(e){}
+function applyVol(){if(typeof A==='undefined')return;if(A.bgm)A.bgm.gain.value=.6*VOL.m;if(A.sfx)A.sfx.gain.value=.85*VOL.s}
+let tintC=null;const TINTS=[[255,160,185],[140,200,175],[235,185,110],[130,145,215],[200,140,210]];
+function moodTint(){const idx=(gmode==='level'&&typeof LV!=='undefined'&&LV)?(LV.n-1)%5:(typeof chI!=='undefined'?chI%5:0),t=TINTS[idx];tintC=tintC?tintC.map((v,i)=>v+(t[i]-v)*.03):t.slice();
+ cx.fillStyle='rgba('+tintC.map(Math.round).join(',')+','+(STYLE==='gufeng'?.07:.08)+')';cx.fillRect(0,0,W,H)}
 let LOWQ=false;try{LOWQ=localStorage.getItem('flower_lowq')==='1'}catch(e){}
 const cv=document.getElementById('c');let cx=cv.getContext('2d');
 let W,H,DPR=Math.min(2,window.devicePixelRatio||1);
@@ -277,7 +282,7 @@ function mix(a,b,k){return a.map((v,i)=>Math.round(v+(b[i]-v)*k))}
 let skyA=CH[0].sky;
 function draw(){const sh=shakeT>0?shakeM*Math.min(1,shakeT*6):0;cx.save();cx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
  drawPaper();
- drawLiveTree();for(const b of blooms)drawFlower(b.k,b.x+Math.sin(b.sw)*2,b.y,b.r,b.rot+Math.sin(b.sw*.7)*.1,.88);
+ moodTint();drawLiveTree();for(const b of blooms)drawFlower(b.k,b.x+Math.sin(b.sw)*2,b.y,b.r,b.rot+Math.sin(b.sw*.7)*.1,.88);
  drawLevel();drawMine();
  cx.textAlign='center';cx.textBaseline='middle';
  const groups={};for(const t of troubles)if(t.gid){(groups[t.gid]=groups[t.gid]||[]).push(t)}
@@ -669,7 +674,8 @@ function buildPaper(){const c0=document.createElement('canvas');c0.width=W*DPR;c
   for(let x=0;x<=W;x+=5){const y=H*(base-amp*(.5*Math.sin(x/W*3+sd)+.3*Math.sin(x/W*7+sd*2)+.2*Math.sin(x/W*13+sd*3)));c.lineTo(x,y)}c.lineTo(W,H);c.closePath();
   const mg=c.createLinearGradient(0,H*(base-amp),0,H*(base+.16));mg.addColorStop(0,'rgba('+col+','+al+')');mg.addColorStop(1,'rgba('+col+',0)');c.fillStyle=mg;c.fill()}}
 function drawPaper(){if(!PAPER||PW!==W||PH!==H)buildPaper();cx.drawImage(PAPER,0,0,W,H);
- for(const p of (LOWQ?[]:PETALS)){p.y+=p.v*.016;p.x+=Math.sin(p.w+=.01)*.0008;if(p.y>1.05){p.y=-.05;p.x=Math.random()}cx.save();cx.translate(p.x*W,p.y*H);cx.rotate(p.r+=.01);cx.fillStyle='rgba(225,130,140,.5)';cx.beginPath();cx.ellipse(0,0,p.s,p.s*.6,0,0,6.28);cx.fill();cx.restore()}}
+ for(const p of (LOWQ?[]:PETALS)){p.y+=p.v*.016;p.x+=Math.sin(p.w+=.01)*.0008;if(p.y>1.05){p.y=-.05;p.x=Math.random()}cx.save();cx.translate(p.x*W,p.y*H);cx.rotate(p.r+=.01);cx.fillStyle='rgba(225,130,140,.5)';cx.beginPath();cx.ellipse(0,0,p.s,p.s*.6,0,0,6.28);cx.fill();cx.restore()}
+ if(!LOWQ){const tt=performance.now()/1000;for(const [sp,y0,w0,a0,o] of [[9,.44,.9,.32,0],[6,.56,1.1,.26,.4],[12,.66,.8,.22,.75]]){const x=((tt*sp+o*(W+600))%(W+600))-300,y=H*y0,w=W*w0*.5;const g=cx.createRadialGradient(x,y,0,x,y,w);g.addColorStop(0,'rgba(250,246,236,'+a0+')');g.addColorStop(1,'rgba(250,246,236,0)');cx.save();cx.translate(x,y);cx.scale(1,.22);cx.translate(-x,-y);cx.fillStyle=g;cx.beginPath();cx.arc(x,y,w,0,6.28);cx.fill();cx.restore()}}}
 function placeX(t){for(let i=0;i<8;i++){const x=t.r+Math.random()*(W-2*t.r);if(!troubles.some(o=>o!==t&&!o.gone&&o.y<H*.35&&Math.abs(o.x-x)<o.r+t.r+12)){t.x=x;return}}}
 
 // ===== My Worries：自己输入要打碎的话 =====
@@ -852,6 +858,7 @@ document.getElementById('lvretry').onclick=e=>{e.stopPropagation();if(gmode==='m
 document.getElementById('lvhome').onclick=e=>{e.stopPropagation();location.reload()};
 document.getElementById('lvback').onclick=e=>{e.stopPropagation();if(gmode==='mine'){hideCard();openMineUI()}else openSel()};
 buildBar();wireMoney();
+(function(){for(const [id,key] of [['vMus','m'],['vSfx','s']]){const el=document.getElementById(id);el.value=Math.round(VOL[key]*100);el.addEventListener('pointerdown',e=>e.stopPropagation());el.oninput=()=>{VOL[key]=el.value/100;applyVol();try{localStorage.setItem('flower_vol',JSON.stringify(VOL))}catch(_){}}}})();
 (function(){const q=document.getElementById('mQ');const lab=()=>q.textContent=LOWQ?'Quality: Battery saver':'Quality: High';lab();q.onclick=e=>{e.stopPropagation();LOWQ=!LOWQ;try{localStorage.setItem('flower_lowq',LOWQ?'1':'0')}catch(_){}lab()};
  document.querySelectorAll('.vers a').forEach(a=>{const h=location.href.split('#')[0].split('?')[0].replace(/index\.html$/,'');if(h===a.href)a.classList.add('cur')})})();
 function drawCover(){const cc=document.getElementById('covercv');if(!cc||!cc.getContext)return;const w=innerWidth,h=innerHeight;cc.width=w*DPR;cc.height=h*DPR;const c=cc.getContext('2d');if(!c||!c.scale)return;c.scale(DPR,DPR);
@@ -885,7 +892,7 @@ function audioInit(){
  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)}
  const conv=c.createConvolver();conv.buffer=ir;A.rev=c.createGain();A.rev.gain.value=.2;A.rev.connect(conv);conv.connect(A.master);
  A.bgm=c.createGain();A.bgm.gain.value=.6;A.bgm.connect(A.master);A.bgm.connect(A.rev);
- A.sfx=c.createGain();A.sfx.gain.value=.85;A.sfx.connect(A.master);A.sfx.connect(A.rev);
+ A.sfx=c.createGain();A.sfx.gain.value=.85;applyVol();A.sfx.connect(A.master);A.sfx.connect(A.rev);
  const nb=c.createBuffer(1,c.sampleRate*2,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;A.noise=nb;
  A.nextT=c.currentTime+.1;setInterval(sched,25);
 }
@@ -934,7 +941,7 @@ function startNature(){const c=A.ctx;
 function stopLoops(){A.loops.forEach(n=>{try{n.stop()}catch(e){}});A.loops=[];clearTimeout(A.birdT)}
 function setMode(m){A.mode=m;if(!A.ctx)return;stopLoops();A.step=0;A.nextT=A.ctx.currentTime+.08;if(m==='nature')startNature();
  const b=document.getElementById('mbtn');if(b)b.textContent='Music: '+MODES[m].name}
-// ---- 游戏音效：对齐节拍、取当前和弦音，所以单发也不会突兀 ----
+// ---- 游戏SFX：对齐节拍、取当前和弦音，所以单发也不会突兀 ----
 function gridSlot(){let st=A.step,t=A.nextT;if(st<=A.lastHitStep){const k=A.lastHitStep+1-st;st+=k;t+=k*sd()}A.lastHitStep=st;return{st,t}}
 const CHIME=[74,76,78,81,83,86,88,90,93,95,98];
 function pluck(t,m,v,dest,dur){const c=A.ctx,f=mtof(m),g=c.createGain(),lp=c.createBiquadFilter();dur=dur||1.8;lp.type='lowpass';lp.frequency.setValueAtTime(f*9,t);lp.frequency.exponentialRampToValueAtTime(f*1.6,t+.45);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(v*.3,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(lp);lp.connect(dest);
