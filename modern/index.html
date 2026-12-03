@@ -299,9 +299,19 @@ const PICS=[
  {n:'蘑菇',g:['.xxxxx.','xxxxxxx','xxxxxxx','..xxx..','..xxx..']},
  {n:'大爱心',g:['.xx.xx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...x...']},
  {n:'小猫',g:['x.....x','xx...xx','xxxxxxx','x.x.x.x','xxxxxxx','.xxxxx.']},
- {n:'太阳',g:['x..x..x','.xxxxx.','.xxxxx.','xxxxxxx','.xxxxx.','.xxxxx.','x..x..x']}
+ {n:'太阳',g:['x..x..x','.xxxxx.','.xxxxx.','xxxxxxx','.xxxxx.','.xxxxx.','x..x..x']},
+ {n:'荷塘',g:['...x...','..xxx..','.xxxxx.','..xxx..','...g...','gg.g.gg','.ggggg.']},
+ {n:'樱桃',g:['....gg.','...g...','..g.g..','.g...g.','xx...xx','xx...xx']},
+ {n:'灯笼',g:['...p...','.xxxxx.','xxxxxxx','xxxxxxx','xxxxxxx','.xxxxx.','...p...','..p.p..']},
+ {n:'风筝',g:['...x...','..xxx..','.xxxxx.','xxxxxxx','.xxxxx.','..xxx..','...x...','....g..','...g...','....g..']},
+ {n:'葫芦',g:['...g...','..xxx..','..xxx..','...x...','.xxxxx.','xxxxxxx','xxxxxxx','.xxxxx.']},
+ {n:'小船',g:['...p...','...px..','...pxx.','...pxxx','ppppppp','.ppppp.']},
+ {n:'大树',g:['..ggg..','.ggggg.','ggxgxgg','gxgggxg','.ggggg.','...p...','...p...','..ppp..']},
+ {n:'盆花',g:['.x.x.x.','xxxxxxx','.xgxgx.','..ggg..','...g...','.ppppp.','..ppp..']},
+ {n:'花环',g:['..xxx..','.x...x.','x.....x','g.....g','x.....x','.x...x.','..xgx..']},
+ {n:'团扇',g:['..xxx..','.xxxxx.','xxxxxxx','xxxxxxx','.xxxxx.','..xxx..','...p...','...p...']}
 ];
-const PIC_CELLS=PICS.map(p=>p.g.join('').split('x').length-1);
+const PIC_CELLS=PICS.map(p=>p.g.join('').replace(/\./g,'').length);
 const THEMES=[
  {name:'清晨',sky:[[40,52,92],[150,110,140]],pool:{life:['早起','通勤','堵车','挤地铁','闹钟','没吃早饭'],social:['电梯偶遇','尬聊']}},
  {name:'上午',sky:[[34,48,80],[90,110,150]],pool:{work:['开会','KPI','DDL','改稿','写周报','打卡','汇报'],social:['被点名','催促']}},
@@ -320,27 +330,31 @@ const TYPE_AT=[['zig',5],['split',10],['cluster',15],['grow',22],['stealth',35],
 let LV=null,lvN=1,lvEsc=0,lvProg=0,lvSlots=[],lvFly=[],lvDone=false;
 let SAVE={max:1,stars:{},pics:{}};try{Object.assign(SAVE,JSON.parse(localStorage.getItem('flower_lv')||'{}'))}catch(e){}
 function saveLv(){try{localStorage.setItem('flower_lv',JSON.stringify(SAVE))}catch(e){}}
+function pickPic(n){if(!pickPic.m){pickPic.m={};const last={};for(let k=1;k<=150;k++){const r=k%5;if(k%10===0||!(r===1||r===4||k<=3))continue;
+ const mode=k<=3?'seq':['near','twice','seq'][(Math.floor(k/5)+(r===4?1:0))%3],E=Math.min(66,24+k*.3),eff=i=>PIC_CELLS[i]*(mode==='twice'||k>60?2:1);
+ let pool=PICS.map((p,i)=>i).filter(i=>Math.abs(eff(i)-E)<=10);if(pool.length<3)pool=PICS.map((p,i)=>i).sort((a,b)=>Math.abs(eff(a)-E)-Math.abs(eff(b)-E)).slice(0,4);
+ pool.sort((a,b)=>((last[a]??-99)-(last[b]??-99))||(Math.abs(eff(a)-E)-Math.abs(eff(b)-E)));const pi=pool[0];last[pi]=k;pickPic.m[k]={pi,mode}}}return pickPic.m[n]||{pi:0,mode:'seq'}}
 function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.length];
  const types=['normal','normal'];TYPE_AT.forEach(([t,a])=>{if(n>=a)types.push(t)});
  const flowers=FK.filter(k=>n>=LV_UNLOCK[k]);
  const L={n,th,bounce:n%3===2&&n%10!==0,types,flowers,speed:.75+d*.95,spawn:1.5-d*.8,hpAdd:d>.5?1:0,goal:null};
- if(n%10===0){L.goal={k:'boss',w:lifeTopic(n).boss,hp:Math.round(28+n*.45)}}
+ if(n%10===0){L.goal={k:'boss',w:lifeTopic(n).boss,hp:Math.round(40+n*.45)}}
  else{const r=n%5;
-  if(r===1||r===4||n<=3){let pool=PICS.map((p,i)=>i).filter(i=>PIC_CELLS[i]<=12+n*.3);if(n>60)pool=pool.filter(i=>PIC_CELLS[i]>=19);if(!pool.length)pool=[1];const pi=pool[(n*7)%pool.length];L.goal={k:'pic',pi,total:PIC_CELLS[pi]}}
-  else if(r===2){const nf2=FK.find(k=>LV_UNLOCK[k]===n),fpool=n>40?flowers.filter(k=>k!=="sakura"):flowers,fk=nf2||fpool[(n>>1)%fpool.length];L.goal={k:'flower',fk,total:8+Math.floor(n*.06)}}
-  else if(r===3){const c=lifeTopic(n).cat;L.goal={k:'cat',cat:c,total:7+Math.floor(n*.1)}}
-  else{L.goal={k:'combo',total:Math.min(16,4+Math.floor(n/12))}}}
+  if(r===1||r===4||n<=3){const pp=pickPic(n);L.goal={k:'pic',pi:pp.pi,mode:pp.mode,total:PIC_CELLS[pp.pi]}}
+  else if(r===2){const nf2=FK.find(k=>LV_UNLOCK[k]===n),fpool=n>40?flowers.filter(k=>k!=="sakura"):flowers,fk=nf2||fpool[(n>>1)%fpool.length];L.goal={k:'flower',fk,total:Math.min(30,18+Math.floor(n*.12))}}
+  else if(r===3){const c=lifeTopic(n).cat;L.goal={k:'cat',cat:c,total:16+Math.floor(n*.06)}}
+  else{L.goal={k:'combo',total:Math.min(14,7+Math.floor(n/15))}}}
  return L}
-function goalText(L){const g=L.goal;return g.k==='pic'?'用花拼出一幅「'+PICS[g.pi].n+'」':g.k==='flower'?'用'+FL[g.fk].name+'打碎 '+g.total+' 个烦恼':g.k==='cat'?'清除 '+g.total+' 个'+CATS[g.cat].name+'类烦恼':g.k==='combo'?'打出 '+g.total+' 连击':'打败 Boss「'+g.w+'」'}
+function goalText(L){const g=L.goal;return g.k==='pic'?(g.mode==='near'?'打到哪边，画就从哪边长 ·「'+PICS[g.pi].n+'」':g.mode==='twice'?'先结花苞，再开满 ·「'+PICS[g.pi].n+'」':'用花拼出一幅「'+PICS[g.pi].n+'」'):g.k==='flower'?'用'+FL[g.fk].name+'打碎 '+g.total+' 个烦恼':g.k==='cat'?'清除 '+g.total+' 个'+CATS[g.cat].name+'类烦恼':g.k==='combo'?'打出 '+g.total+' 连击':'打败 Boss「'+g.w+'」'}
 function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;charge=0;
  unlocked=LV.flowers.slice();if(!unlocked.includes(cur))cur=unlocked[unlocked.length-1];const nf=FK.find(k=>LV_UNLOCK[k]===n);if(nf)cur=nf;if(LV.goal.k==='flower')cur=LV.goal.fk;lvHint=0;buildBar();
- lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='x')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0})}))}
+ lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;const need=LV.goal.mode==='twice'||n>60?2:1;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2!=='.')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0,got:0,need,t:ch2})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];treeReset();spawnT=.4;
  if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=makeBoss(n);troubles.push(boss);minionT=99}},2500);
  hideCard();say('<b>人生第 '+n+' 关 · '+lifeTopic(n).t+' · '+lifeTopic2(n).t+'</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">这一关不用回嘴，把这些话统统弹走</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">新花：'+FL[nf].name+'（'+FL[nf].skill+'）</span>':''),2600)}
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
 function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;if(lvEase)crit=true;const g=LV.goal;
- if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const s=lvSlots.find(s=>!s.res);if(!s)break;s.res=1;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
+ if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const free=lvSlots.filter(s=>s.res<s.need);if(!free.length)break;let s=free[0];if(g.mode==='near'){let bd=1e9;for(const q of free){const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;s=q}}}else if(g.mode==='twice'){const b=free.find(q=>q.res===0);if(b)s=b}s.res++;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
  else if(g.k==='flower'){if(kind===g.fk)lvProg+=lvEase?2:1;else if(lvHint<2&&state==='play'){lvHint++;say('要用'+FL[g.fk].name+'才算哦',1500)}}
  else if(g.k==='cat'){if(t.cat===g.cat)lvProg+=lvEase?2:1}
  else if(g.k==='combo'){lvProg=Math.max(lvProg,lvEase?combo*2:combo)}
@@ -353,13 +367,16 @@ function levelWin(){lvDone=true;state='won';document.getElementById('lvretry').t
  showCard('<div style="font-size:24px;margin-bottom:6px">第 '+lvN+' 关 完成</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'拼好了「'+PICS[LV.goal.pi].n+'」，已放进人生花园':'漏掉的烦恼：'+lvEsc+' 个')+'</div>',lvN<150);document.getElementById('lvad').style.display=st<3?'inline-block':'none';if(lvN===150){showCard('<div style="font-size:24px;margin-bottom:6px">一百五十关，走完了</div><div style="font-size:15px;opacity:.85">你把一生的烦恼，都开成了花</div>',false);for(let i=0;i<80;i++)bloom(Math.random()*W,Math.random()*(H-200),FK[i%FK.length]);finale('满园春色')}}
 let lvClock=0,lvEase=0,lvHint=0;
 function lvStep(dt){
- for(const f of lvFly){f.tt+=dt*1.8;if(f.tt>=1&&!f.s.f){f.s.f=f.k;lvCheck()}}lvFly=lvFly.filter(f=>f.tt<1);
+ for(const f of lvFly){f.tt+=dt*1.8;if(f.tt>=1&&!f.done){f.done=1;f.s.got++;if(f.s.got>=f.s.need){f.s.f=f.k;lvCheck()}else f.s.bud=f.k}}lvFly=lvFly.filter(f=>f.tt<1);
  if(state!=='play')return;
- if(!lvDone){lvClock+=dt;if(lvClock>55&&!lvEase){lvEase=1;say('花快开满了，每一下都算双倍',1800)}if(lvClock>85){if(LV.goal.k==='pic')lvSlots.forEach(s=>{if(!s.f)s.f=unlocked[0]});else lvProg=lvTotal();lvCheck()}}
+ if(!lvDone){lvClock+=dt;if(lvClock>55&&!lvEase){lvEase=1;say('花快开满了，每一下都算双倍',1800)}if(lvClock>85){if(LV.goal.k==='pic')lvSlots.forEach(s=>{if(!s.f){s.f=unlocked[0];s.got=s.need}});else lvProg=lvTotal();lvCheck()}}
  spawnT-=dt;if(spawnT<=0&&!(boss&&troubles.length>4)){spawn();spawnT=Math.max(.4,LV.spawn)*(.8+Math.random()*.5)/spm()}
  }
+const STYLE_LEAF=['#7cc576','#3f8a46','#a0704f'];
+function drawLeafSlot(x,y,r,sd){cx.save();cx.translate(x,y);cx.rotate((sd%7)*.5);cx.fillStyle=STYLE_LEAF[0];cx.beginPath();cx.ellipse(0,0,r*.95,r*.48,0,0,6.283);cx.fill();cx.strokeStyle=STYLE_LEAF[1];cx.lineWidth=1.2;cx.beginPath();cx.moveTo(-r*.8,0);cx.lineTo(r*.8,0);cx.stroke();cx.restore()}
+function drawStemSlot(x,y,r){cx.save();cx.fillStyle=STYLE_LEAF[2];cx.beginPath();if(cx.roundRect)cx.roundRect(x-r*.9,y-r*.9,r*1.8,r*1.8,r*.35);else cx.rect(x-r*.9,y-r*.9,r*1.8,r*1.8);cx.fill();cx.restore()}
 function drawLevel(){if(gmode!=='level'||!LV)return;
- for(const s of lvSlots){if(s.f)drawFlower(s.f,s.x,s.y,s.r,0,.95);else{cx.globalAlpha=.35;cx.setLineDash([3,4]);cx.beginPath();cx.arc(s.x,s.y,s.r*.8,0,6.28);cx.strokeStyle='#ffffff';cx.lineWidth=1.5;cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}}
+ for(const s of lvSlots){if(s.f&&s.t==='g')drawLeafSlot(s.x,s.y,s.r,s.x+s.y);else if(s.f&&s.t==='p')drawStemSlot(s.x,s.y,s.r);else if(s.f)drawFlower(s.f,s.x,s.y,s.r,0,.95);else if(s.bud)drawFlower(s.bud,s.x,s.y,s.r*.45,0,.8);else{cx.globalAlpha=.35;cx.setLineDash([3,4]);cx.beginPath();cx.arc(s.x,s.y,s.r*.8,0,6.28);cx.strokeStyle='#ffffff';cx.lineWidth=1.5;cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}}
  for(const f of lvFly){const e=f.tt*f.tt*(3-2*f.tt),x=f.x+(f.s.x-f.x)*e,y=f.y+(f.s.y-f.y)*e-Math.sin(e*3.14)*60;drawFlower(f.k,x,y,f.s.r*(.6+.4*e),e*6,1)}}
 // 关卡卡片 & 选关
 function showCard(html,hasNext){const c=document.getElementById('lvcard');document.getElementById('lvtxt').innerHTML=html;document.getElementById('lvnext').style.display=hasNext?'inline-block':'none';c.style.display='flex'}
@@ -446,7 +463,7 @@ const BOSSES=[
  {n:'春运',k:'yarn',tint:'#9fd0ff',m:{split:1,dash:1,minion:'bug'}},{n:'失眠夜',k:'cloud',tint:'#241c45',hpx:1.5,m:{rain:'bolt',minion:'cloud',arc:1,split:1}}
 ];
 function makeBoss(n){const bi=(n/10-1)%BOSSES.length,B=BOSSES[bi],cat=B.cat||(KINDS[B.k]?KINDS[B.k].cat:'mood');
- const t=mk(B.w||B.n,cat,'boss',W/2,-90,{r:Math.min(74,W*.17),hp:Math.round((28+n*.45)*(B.hpx||1)),vy:22});
+ const t=mk(B.w||B.n,cat,'boss',W/2,-90,{r:Math.min(74,W*.17),hp:Math.round((40+n*.45)*(B.hpx||1)),vy:22});
  Object.assign(t,{kind:B.k,bossName:B.n,tint:B.tint,glow:CATS[cat].col,m:B.m,mT:2.5,rT:2});
  if(gmode==='level'){t.bossName=lifeTopic(n).boss;t.w=t.bossName;t.reply='「'+t.bossName+'」被花治愈了';if(!t.m.minion||t.m.minion==='word')t.m=Object.assign({},t.m,{minion:'quote'})}
  if(B.m.shield&&unlocked.includes(beatFlower(cat)))t.shield=true;if(B.m.arc)t.arc=0;return t}
@@ -571,9 +588,9 @@ function drawGarden(cv3){const c=cv3.getContext('2d'),Wv=1000,Hv=720,sc=cv3.widt
  c.fillStyle='rgba(120,170,130,.55)';c.beginPath();c.moveTo(0,520);c.quadraticCurveTo(250,420,520,500);c.quadraticCurveTo(780,580,1000,470);c.lineTo(1000,720);c.lineTo(0,720);c.fill();
  c.fillStyle='rgba(140,200,230,.55)';c.beginPath();c.ellipse(390,650,200,48,0,0,6.28);c.fill();
  const sv=cx;cx=c;let have=0;
- PICS.forEach(p=>{const pos=GPOS[p.n];if(!pos)return;const got=SAVE.pics[p.n];if(got)have++;const cs=18,rows=p.g.length,cols=p.g[0].length,ox=pos[0]-cs*(cols-1)/2,oy=pos[1]-cs*(rows-1)/2;
-  p.g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2!=='x')return;const px=ox+x*cs,py=oy+y*cs;if(got)drawFlower(pos[2],px,py,cs*.55,(x+y)*.7,1);else{c.globalAlpha=.25;c.beginPath();c.arc(px,py,3,0,6.28);c.fillStyle='#fff';c.fill();c.globalAlpha=1}}));
-  c.font='bold 15px "PingFang SC","Microsoft YaHei"';c.textAlign='center';c.fillStyle=got?'#fff':'rgba(255,255,255,.35)';c.fillText(p.n,pos[0],oy+rows*cs+6)});
+ PICS.forEach((p,pi)=>{const pos=[95+(pi%6)*162,95+Math.floor(pi/6)*172,['sakura','rose','lotus','dandelion','sunflower'][pi%5]];const got=SAVE.pics[p.n];if(got)have++;const cs=13,rows=p.g.length,cols=p.g[0].length,ox=pos[0]-cs*(cols-1)/2,oy=pos[1]-cs*(rows-1)/2;
+  p.g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='.')return;const px=ox+x*cs,py=oy+y*cs;if(got&&ch2==='g')drawLeafSlot(px,py,cs*.6,x+y);else if(got&&ch2==='p')drawStemSlot(px,py,cs*.55);else if(got)drawFlower(pos[2],px,py,cs*.55,(x+y)*.7,1);else{c.globalAlpha=.25;c.beginPath();c.arc(px,py,3,0,6.28);c.fillStyle='#fff';c.fill();c.globalAlpha=1}}));
+  c.font='bold 24px "PingFang SC","Microsoft YaHei"';c.textAlign='center';c.fillStyle=got?'#fff':'rgba(255,255,255,.35)';c.fillText(p.n,pos[0],oy+rows*cs+6)});
  cx=sv;c.setTransform(1,0,0,1,0,0);return have}
 function openGarden(){const o=document.getElementById('garden'),cv3=document.getElementById('gcv');const w=Math.min(innerWidth-20,700);cv3.width=w*DPR;cv3.height=w*.72*DPR;cv3.style.width=w+'px';cv3.style.height=w*.72+'px';
  const have=drawGarden(cv3);document.getElementById('gtitle').innerHTML='人生花园 · '+have+'/'+PICS.length+(have>=PICS.length?'<br><span style="font-size:14px;color:#ffd6ea">整幅画卷完成了，这是你一路走来开出的花</span>':'<br><span style="font-size:13px;color:#d8cdef">每拼好一幅画，花园里就多一处风景</span>');o.style.display='flex'}
