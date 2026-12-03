@@ -355,18 +355,18 @@ function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.len
   else{L.goal={k:'combo',total:Math.min(16,4+Math.floor(n/12))}}}
  return L}
 function goalText(L){const g=L.goal;return g.k==='pic'?'Paint a '+PICS[g.pi].n+' with flowers':g.k==='flower'?'Pop '+g.total+' worries with '+FL[g.fk].name:g.k==='cat'?'Clear '+g.total+' '+CATS[g.cat].name+' worries':g.k==='combo'?'Hit a '+g.total+'x combo':'Defeat the boss: '+g.w}
-function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];troubles=[];shots=[];boss=null;combo=0;charge=0;
+function startLevel(n){lvN=n;LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;charge=0;
  unlocked=LV.flowers.slice();if(!unlocked.includes(cur))cur=unlocked[unlocked.length-1];const nf=FK.find(k=>LV_UNLOCK[k]===n);if(nf)cur=nf;buildBar();
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2==='x')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];treeReset();spawnT=.4;
  if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=makeBoss(n);troubles.push(boss);minionT=99}},2500);
  hideCard();say('<b>Level '+n+' · '+lifeTopic(n).t+' · '+lifeTopic2(n).t+'</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">No comebacks this time — just bounce them away</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">New flower: '+FL[nf].name+' ('+FL[nf].skill+')</span>':''),2600)}
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
-function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;const g=LV.goal;
+function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;if(lvEase)crit=true;const g=LV.goal;
  if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const s=lvSlots.find(s=>!s.res);if(!s)break;s.res=1;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
- else if(g.k==='flower'){if(kind===g.fk)lvProg++}
- else if(g.k==='cat'){if(t.cat===g.cat)lvProg++}
- else if(g.k==='combo'){lvProg=Math.max(lvProg,combo)}
+ else if(g.k==='flower'){if(kind===g.fk)lvProg+=lvEase?2:1}
+ else if(g.k==='cat'){if(t.cat===g.cat)lvProg+=lvEase?2:1}
+ else if(g.k==='combo'){lvProg=Math.max(lvProg,lvEase?combo*2:combo)}
  else if(g.k==='boss'&&t.type==='boss'&&!troubles.some(x=>x!==t&&!x.gone&&x.type==='boss'))lvProg=1;
  lvCheck()}
 function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(!lvDone&&lvProg>=lvTotal()){lvDone=true;finale('CLEAR');const n=lvN;setTimeout(()=>{if(lvN===n){lvDone=false;levelWin()}},1100)}}
@@ -374,9 +374,11 @@ function levelWin(){lvDone=true;state='won';document.getElementById('lvretry').t
  SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(150,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
  troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<24;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);sfxWin();
  showCard('<div style="font-size:24px;margin-bottom:6px">Level '+lvN+' Clear</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'Painted a '+PICS[LV.goal.pi].n+' · added to the Scroll':'Worries missed: '+lvEsc)+'</div>',lvN<150);document.getElementById('lvad').style.display=st<3?'inline-block':'none';if(lvN===150){showCard('<div style="font-size:24px;margin-bottom:6px">All 150 levels, done</div><div style="font-size:15px;opacity:.85">You turned a lifetime of worries into flowers</div>',false);for(let i=0;i<80;i++)bloom(Math.random()*W,Math.random()*(H-200),FK[i%FK.length]);finale('FULL BLOOM')}}
+let lvClock=0,lvEase=0;
 function lvStep(dt){
  for(const f of lvFly){f.tt+=dt*1.8;if(f.tt>=1&&!f.s.f){f.s.f=f.k;lvCheck()}}lvFly=lvFly.filter(f=>f.tt<1);
  if(state!=='play')return;
+ if(!lvDone){lvClock+=dt;if(lvClock>55&&!lvEase){lvEase=1;say('Almost in bloom — every hit counts double',1800)}if(lvClock>85){if(LV.goal.k==='pic')lvSlots.forEach(s=>{if(!s.f)s.f=unlocked[0]});else lvProg=lvTotal();lvCheck()}}
  spawnT-=dt;if(spawnT<=0&&!(boss&&troubles.length>4)){spawn();spawnT=Math.max(.4,LV.spawn)*(.8+Math.random()*.5)/spm()}
  }
 function drawLevel(){if(gmode!=='level'||!LV)return;
