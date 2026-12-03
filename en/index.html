@@ -277,7 +277,7 @@ function step(dt){
  stepFx(dt);stepReplies(dt);
  for(const f of floats){f.y-=30*dt;f.life-=dt}floats=floats.filter(f=>f.life>0);
  for(const b of blooms){b.r+=(b.R-b.r)*dt*3;b.sw+=dt}if(blooms.length>420)blooms.splice(0,blooms.length-420);
- document.getElementById('score').textContent=gmode==='mine'?('My Worries · '+MINE.left.length+' left'):(gmode==='level'&&LV)?('Lv '+lvN+'/150 · '+lifeTopic(lvN).t+' · '+({pic:'Picture',flower:LV.goal.fk?FL[LV.goal.fk].name:'',cat:LV.goal.cat?CATS[LV.goal.cat].name:'',combo:'Combo',boss:'Boss'}[LV.goal.k])+(LV.goal.k==='boss'?'':' '+Math.min(lvProg,lvTotal())+'/'+lvTotal())):gmode==='relax'?('Free Play'):ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
+ document.getElementById('score').textContent=gmode==='mine'?('My Worries · '+MINE.left.length+' left'):(gmode==='level'&&LV)?('Lv '+lvN+'/150 · '+lifeTopic(lvN).t+' · '+({pic:'Picture',flower:LV.goal.fk?FL[LV.goal.fk].name:'',cat:LV.goal.cat?CATS[LV.goal.cat].name:'',combo:'Combo',boss:'Boss'}[LV.goal.k])+(LV.goal.k==='boss'?'':' '+Math.min(lvProg,lvTotal())+'/'+lvTotal())+lvHeartsTxt()+' '+Math.floor(lvClock)+'s'):gmode==='relax'?('Free Play'):ch().name+(boss?' · Boss':(' '+Math.min(chKills,ch().goal)+'/'+ch().goal));
  document.getElementById('combo').textContent=combo>1?('Combo ×'+combo):'';
  document.getElementById('sky').textContent='Blooms '+score;
  const rb=document.getElementById('rain');rb.style.display=running?'block':'none';rb.classList.toggle('full',charge>=CHARGE_MAX);rb.textContent=charge>=CHARGE_MAX?'🌸 Rain':('Rain '+Math.round(charge/CHARGE_MAX*100)+'%');
@@ -375,12 +375,12 @@ function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.len
   else{L.goal={k:'combo',total:Math.min(14,7+Math.floor(n/15))}}}
  return L}
 function goalText(L){const g=L.goal;return g.k==='pic'?(g.mode==='near'?'Paint a '+PICS[g.pi].n+' — it grows where you hit':g.mode==='twice'?'Paint a '+PICS[g.pi].n+' — buds first, then bloom':'Paint a '+PICS[g.pi].n+' with flowers'):g.k==='flower'?'Pop '+g.total+' worries with '+FL[g.fk].name:g.k==='cat'?'Clear '+g.total+' '+CATS[g.cat].name+' worries':g.k==='combo'?'Hit a '+g.total+'x combo':'Defeat the boss: '+g.w}
-function startLevel(n){dailyOn=false;lvN=n;charge=Math.max(charge,dPerk());LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;
+function startLevel(n){dailyOn=false;lvN=n;lvHP=heartsFor(n);lvFailed=false;lvAdMode='';document.getElementById('lvart').style.display='';charge=Math.max(charge,dPerk());LV=levelDef(n);gmode='level';state='play';lvEsc=0;lvProg=0;lvDone=false;lvFly=[];lvClock=0;lvEase=0;troubles=[];shots=[];boss=null;combo=0;
  unlocked=LV.flowers.slice();if(!unlocked.includes(cur))cur=unlocked[unlocked.length-1];const nf=FK.find(k=>LV_UNLOCK[k]===n);if(nf)cur=nf;if(LV.goal.k==='flower')cur=LV.goal.fk;lvHint=0;buildBar();
  lvSlots=[];if(LV.goal.k==='pic'){const g=PICS[LV.goal.pi].g,rows=g.length,cols=g[0].length,cs=Math.min(W*.78/cols,H*.36/rows,56),ox=W/2-cs*(cols-1)/2,oy=H*.34-cs*(rows-1)/2;const need=LV.goal.mode==='twice'||n>60?2:1;g.forEach((row,y)=>[...row].forEach((ch2,x)=>{if(ch2!=='.')lvSlots.push({x:ox+x*cs,y:oy+y*cs,r:cs*.42,f:null,res:0,got:0,need,t:ch2})}))}
  chI=Math.floor((n-1)/20)%CH.length;blooms=[];treeReset();spawnT=.4;
  if(LV.goal.k==='boss')setTimeout(()=>{if(LV&&lvN===n&&!lvDone){boss=makeBoss(n);troubles.push(boss);minionT=99}},2500);
- hideCard();say('<b>Level '+n+' · '+lifeTopic(n).t+' · '+lifeTopic2(n).t+'</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">No comebacks this time — just bounce them away</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">New flower: '+FL[nf].name+' ('+FL[nf].skill+')</span>':''),2600)}
+ hideCard();say('<b>Level '+n+' · '+lifeTopic(n).t+' · '+lifeTopic2(n).t+'</b>'+(LV.bounce?'<br><span style="font-size:14px;color:#d8cdef">No comebacks this time — just bounce them away</span>':'')+'<br><span style="font-size:16px">'+goalText(LV)+'</span><br><span style="font-size:14px">'+'Hearts # · each missed worry costs one'.replace('#','♥'.repeat(lvHP))+'<br>'+'3 stars: clear within # s, miss at most 1'.replace('#',lvPar(n))+'</span>'+(nf?'<br><span style="font-size:15px;color:#ffd6ea">New flower: '+FL[nf].name+' ('+FL[nf].skill+')</span>':''),2600)}
 
 // ===== 每日一朵：每天一小关，收下当天的花，攒成花历 =====
 let dailyOn=false,DAILY={d:{}};try{Object.assign(DAILY,JSON.parse(localStorage.getItem('flower_daily')||'{}'))}catch(e){}
@@ -453,6 +453,26 @@ function drawCoach(){if(!running||state!=='play'||TUT.s>=5||paused)return;TUT.t+
  cx.fillStyle=G?'rgba(245,236,217,.95)':'rgba(40,32,64,.9)';cx.beginPath();if(cx.roundRect)cx.roundRect(bx,by,w,44,22);else cx.rect(bx,by,w,44);cx.fill();cx.strokeStyle=G?'rgba(168,50,45,.5)':'rgba(255,179,208,.6)';cx.lineWidth=1.5;cx.stroke();
  cx.fillStyle=G?'#2b2320':'#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(txt,W/2,by+22,w-20);cx.restore()}
 
+
+// ===== 闯关要求：心力（漏掉会扣）、星级门槛、章节称号 =====
+let lvHP=6,lvAdMode='',lvFailed=false;
+function heartsFor(n){return n<=30?6:n<=90?5:4}
+const CHAP=(()=>{const G=typeof makeGF==='function',st=G?['Study','Career','Love','Later Years']:['School','Work','Love & Home','Second Half'],se=['Spring','Summer','Autumn','Winter'];return Array.from({length:15},(x,i)=>se[i>>2]+'·'+st[i%4])})();
+const CTITLE=(typeof makeGF==='function')?['Young Scholar','Fresh Start','Hand in Hand','Free as Clouds','Top of the List','Clean Hands','Mutual Respect','Joy of Grandkids','Well-Read','Rising Star','Together till Gray','Unshaken','Full of Poetry','Retire in Glory','Flowers Everywhere']:['It’s OK to Not Grind','Leaves On Time','Loves and Lets Go','Clear-Headed','Study Mode On','Raise Incoming','A Little Home','Midlife, Not Crisis','Made It','Office Veteran','Everyday Warmth','The Family Rock','Lifelong Learner','Almost Financially Free','A Life in Bloom'];
+const CHAP_NEED=[15,16,17,18,18,19,19,20,20,20,21,21,22,22,22];
+function chapStars(c){let s=0;for(let n=c*10+1;n<=c*10+10;n++)s+=SAVE.stars[n]||0;return s}
+function chapDone(c){return !!SAVE.stars[c*10+10]&&chapStars(c)>=CHAP_NEED[c]}
+function recompMax(){let m=1;for(let n=1;n<=150;n++){if(!SAVE.stars[n])break;m=n+1;if(n%10===0&&!chapDone(n/10-1)){m=n;break}}SAVE.max=Math.max(SAVE.max,Math.min(150,m))}
+function lvPar(n){return Math.round(34+n*.12)}
+function lvStars(){const e=lvEsc<=1?3:lvEsc<=Math.floor(lvHP/2)?2:1,p=lvPar(lvN),t=lvClock<=p?3:lvClock<=p*1.5?2:1;return Math.min(e,t)}
+function lvHeartsTxt(){const h=Math.max(0,lvHP-lvEsc);return ' '+'♥'.repeat(h)+'♡'.repeat(Math.max(0,Math.min(lvHP,6)-h))}
+function lvFail(){if(lvDone)return;lvDone=true;lvFailed=true;state='won';troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#bbb','#ddd'],6)}});
+ document.getElementById('lvnext').style.display='none';document.getElementById('lvart').style.display='none';document.getElementById('lvretry').textContent='Again';document.getElementById('lvback').textContent=dailyOn?'Home':'Levels';
+ showCard('<div style="font-size:24px;margin-bottom:6px">'+'Out of hearts'+'</div><div style="font-size:14px;opacity:.85;margin:6px 0 4px">'+'Missed # worries. No rush — try again'.replace('#',lvEsc)+'</div>',false);
+ lvAdMode='revive';const ad=document.getElementById('lvad');ad.textContent='Watch ad · +3 hearts';ad.style.display='inline-block'}
+function chapClear(c){const card=document.getElementById('lvtxt');setTimeout(()=>{finale('Chapter # Clear'.replace('#',c+1));sfxWin()},300);
+ card.innerHTML+='<div style="margin-top:10px;padding:10px 12px;border-radius:14px;border:1px solid rgba(200,140,90,.5)"><div style="font-size:14px;opacity:.8">'+'Chapter # “$” clear — new title'.replace('#',c+1).replace('$',CHAP[c])+'</div><div style="font-size:22px;margin-top:4px;color:'+(STYLE==='gufeng'?'#a8322d':'#ffd27a')+'">「'+CTITLE[c]+'」</div></div>'}
+
 function lvTotal(){return LV.goal.k==='boss'?1:LV.goal.total}
 function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;if(lvEase)crit=true;const g=LV.goal;
  if(g.k==='pic'){for(let i=0;i<(crit?2:1);i++){const free=lvSlots.filter(s=>s.res<s.need);if(!free.length)break;let s=free[0];if(g.mode==='near'){let bd=1e9;for(const q of free){const d=Math.hypot(q.x-t.x,q.y-t.y);if(d<bd){bd=d;s=q}}}else if(g.mode==='twice'){const b=free.find(q=>q.res===0);if(b)s=b}s.res++;lvFly.push({k:kind,x:t.x,y:t.y,s,tt:0})}}
@@ -462,14 +482,15 @@ function lvOnBreak(t,kind,crit){if(gmode!=='level'||lvDone||!LV)return;if(lvEase
  else if(g.k==='boss'&&t.type==='boss'&&!troubles.some(x=>x!==t&&!x.gone&&x.type==='boss'))lvProg=1;
  lvCheck()}
 function lvCheck(){if(LV.goal.k==='pic')lvProg=lvSlots.filter(s=>s.f).length;if(!lvDone&&lvProg>=lvTotal()){lvDone=true;finale('CLEAR');const n=lvN;setTimeout(()=>{if(lvN===n){lvDone=false;levelWin()}},1100)}}
-function levelWin(){if(dailyOn){dailyWin();setTimeout(tutWin,50);return}setTimeout(tutWin,50);setTimeout(grantDaily,900);lvDone=true;document.getElementById('lvnext').textContent='Next';state='won';document.getElementById('lvretry').textContent='Replay';document.getElementById('lvback').textContent='Levels';const st=lvEsc<=2?3:lvEsc<=6?2:1;
- SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);SAVE.max=Math.max(SAVE.max,Math.min(150,lvN+1));if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
+function levelWin(){if(dailyOn){dailyWin();setTimeout(tutWin,50);return}setTimeout(tutWin,50);setTimeout(grantDaily,900);lvDone=true;document.getElementById('lvnext').textContent='Next';state='won';document.getElementById('lvretry').textContent='Replay';document.getElementById('lvback').textContent='Levels';lvAdMode='';document.getElementById('lvnext').style.display='';const st=lvStars(),cIdx=Math.floor((lvN-1)/10),wasDone=chapDone(cIdx);
+ SAVE.stars[lvN]=Math.max(SAVE.stars[lvN]||0,st);recompMax();const gate=lvN%10===0&&!chapDone(cIdx);if(LV.goal.k==='pic')SAVE.pics[PICS[LV.goal.pi].n]=1;saveLv();
  troubles.forEach(t=>{if(!t.gone){t.gone=1;burst(t.x,t.y,['#ffffff','#ffd6ea'],8)}});for(let i=0;i<24;i++)bloom(Math.random()*W,Math.random()*(H-160),unlocked[i%unlocked.length]);sfxWin();
- showCard('<div style="font-size:24px;margin-bottom:6px">Level '+lvN+' Clear</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:#d8cdef;margin:6px 0 4px">'+(LV.goal.k==='pic'?'Painted a '+PICS[LV.goal.pi].n+' · added to the Scroll':'Worries missed: '+lvEsc)+'</div>',lvN<150);document.getElementById('lvad').style.display=st<3?'inline-block':'none';if(lvN===150){showCard('<div style="font-size:24px;margin-bottom:6px">All 150 levels, done</div><div style="font-size:15px;opacity:.85">You turned a lifetime of worries into flowers</div>',false);for(let i=0;i<80;i++)bloom(Math.random()*W,Math.random()*(H-200),FK[i%FK.length]);finale('FULL BLOOM')}}
+ showCard('<div style="font-size:24px;margin-bottom:6px">Level '+lvN+' Clear</div><div style="font-size:30px;color:#ffd27a;letter-spacing:6px">'+'★'.repeat(st)+'<span style="color:#6d6488">'+'★'.repeat(3-st)+'</span></div><div style="font-size:14px;color:'+(STYLE==='gufeng'?'#6a5446':'#d8cdef')+';margin:6px 0 4px">'+(LV.goal.k==='pic'?'Painted a '+PICS[LV.goal.pi].n+' · added to the Scroll':'Worries missed: '+lvEsc)+'<br>'+'Time # s · 3 stars: within $ s, miss at most 1'.replace('#',Math.round(lvClock)).replace('$',lvPar(lvN))+'</div>'+(gate?'<div style="font-size:14px;margin-top:6px;color:'+(STYLE==='gufeng'?'#a8322d':'#ffd27a')+'">'+'This chapter: # stars. Need $ to unlock the next — replay earlier levels for more stars'.replace('#',chapStars(cIdx)).replace('$',CHAP_NEED[cIdx])+'</div>':''),lvN<150&&lvN<SAVE.max);if(!wasDone&&chapDone(cIdx))chapClear(cIdx);document.getElementById('lvad').style.display=st<3?'inline-block':'none';if(lvN===150){showCard('<div style="font-size:24px;margin-bottom:6px">All 150 levels, done</div><div style="font-size:15px;opacity:.85">You turned a lifetime of worries into flowers</div>',false);for(let i=0;i<80;i++)bloom(Math.random()*W,Math.random()*(H-200),FK[i%FK.length]);finale('FULL BLOOM')}}
 let lvClock=0,lvEase=0,lvHint=0;
 function lvStep(dt){
  for(const f of lvFly){f.tt+=dt*1.8;if(f.tt>=1&&!f.done){f.done=1;f.s.got++;if(f.s.got>=f.s.need){f.s.f=f.k;lvCheck()}else f.s.bud=f.k}}lvFly=lvFly.filter(f=>f.tt<1);
  if(state!=='play')return;
+ if(!lvDone&&lvEsc>=lvHP){lvFail();return}
  if(!lvDone){lvClock+=dt;if(lvClock>55&&!lvEase){lvEase=1;say('Almost in bloom — every hit counts double',1800)}if(lvClock>85){if(LV.goal.k==='pic')lvSlots.forEach(s=>{if(!s.f){s.f=unlocked[0];s.got=s.need}});else lvProg=lvTotal();lvCheck()}}
  spawnT-=dt;if(spawnT<=0&&!(boss&&troubles.length>4)&&!(TUT.s===0&&troubles.filter(t=>!t.gone).length>=2)){spawn();spawnT=Math.max(.4,LV.spawn)*(.8+Math.random()*.5)/spm()}
  }
@@ -484,8 +505,9 @@ function showCard(html,hasNext){const c=document.getElementById('lvcard');docume
 function hideCard(){document.getElementById('lvcard').style.display='none';document.getElementById('lvsel').style.display='none'}
 function openSel(){state='menu';troubles=[];shots=[];boss=null;const box=document.getElementById('lvgrid');box.innerHTML='';
  const pc=Object.keys(SAVE.pics).length,ts=Object.values(SAVE.stars).reduce((a,b)=>a+b,0);
- document.getElementById('lvhead').innerHTML='<button id="gbtn" style="margin:0 0 6px;padding:6px 16px;font-size:14px;background:rgba(255,255,255,.14)">🖼 Flower Scroll</button><br>Unlocked to Level '+SAVE.max+' · ★ '+ts+'/450<br><span style="font-size:13px;color:#d8cdef">Gallery '+pc+'/'+PICS.length+'：'+(PICS.filter(p=>SAVE.pics[p.n]).map(p=>p.n).join('、')||'none yet')+'</span>';
- for(let n=1;n<=150;n++){const b=document.createElement('button'),lk=n>SAVE.max,s=SAVE.stars[n]||0;b.className='lv'+(lk?' lk':'')+(n%10===0?' bs':'');
+ document.getElementById('lvhead').innerHTML='<button id="gbtn" style="margin:0 0 6px;padding:6px 16px;font-size:14px;background:rgba(255,255,255,.14)">🖼 Flower Scroll</button><br>Unlocked to Level '+SAVE.max+' · ★ '+ts+'/450 · '+'# titles'.replace('#',CHAP.filter((x,i)=>chapDone(i)).length)+'<br><span style="font-size:13px;color:#d8cdef">Gallery '+pc+'/'+PICS.length+'：'+(PICS.filter(p=>SAVE.pics[p.n]).map(p=>p.n).join('、')||'none yet')+'</span>';
+ for(let n=1;n<=150;n++){if(n%10===1){const c=(n-1)/10,h=document.createElement('div'),cs=chapStars(c),dn=chapDone(c);h.style.cssText='grid-column:1/-1;text-align:left;padding:10px 4px 2px;font-size:15px';h.innerHTML='<b>'+'Chapter #'.replace('#',c+1)+' · '+CHAP[c]+'</b> <span style="font-size:13px;opacity:.8">★ '+cs+'/30'+(dn?' · “'+CTITLE[c]+'”':' · '+'$ stars to unlock next'.replace('$',CHAP_NEED[c]))+'</span>';box.appendChild(h)}
+  const b=document.createElement('button'),lk=n>SAVE.max,s=SAVE.stars[n]||0;b.className='lv'+(lk?' lk':'')+(n%10===0?' bs':'');
   b.innerHTML=(lk?'🔒':n)+'<small>'+lifeTopic(n).t+(lk?'':(n%10===0?'Boss':'')+(s?'<br>'+'★'.repeat(s):''))+'</small>';b.onclick=e=>{e.stopPropagation();if(!lk)startLevel(n)};box.appendChild(b)}
  document.getElementById('lvcard').style.display='none';document.getElementById('lvsel').style.display='flex';document.getElementById('gbtn').onclick=e=>{e.stopPropagation();openGarden()};
  setTimeout(()=>{const t=box.children[Math.max(0,SAVE.max-6)];if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'})},50)}
@@ -936,7 +958,7 @@ function reSign0(){SIGN.n=document.getElementById('signN').value.slice(0,20);SIG
 // ===== 画作字体：古风毛笔楷、现代手写、英文花体（在线加载，加载不到就用系统字体） =====
 const F_BRUSH='"Ma Shan Zheng",',F_HAND='"Long Cang",',F_SCRIPT='"Great Vibes",',F_SERIF='"Cormorant Garamond",';
 function artFont(t,hand){return (isLat(t||'a')?(hand?F_SCRIPT:F_SERIF):(hand?F_HAND:F_BRUSH))+ARTFONT}
-function artFonts(){if(!document.fonts||!document.fonts.load)return Promise.resolve();const t=(SIGN.n+SIGN.m+(artTitle||'')+'0123456789.关浮生第段闲愁化作一树花印人生个烦恼开成了这一株'+TREE.nodes.map(n=>n.w||'').join('')).slice(0,600);
+function artFonts(){if(!document.fonts||!document.fonts.load)return Promise.resolve();const t=(SIGN.n+SIGN.m+(artTitle||'')+'0123456789.Level'+TREE.nodes.map(n=>n.w||'').join('')).slice(0,600);
  return Promise.race([Promise.all([F_BRUSH,F_HAND,F_SCRIPT,F_SERIF].map(f=>document.fonts.load('40px '+f.slice(0,-1),t).catch(()=>{}))),new Promise(r=>setTimeout(r,3000))])}
 
 function showArt(src,fresh){const o=document.getElementById('art');document.getElementById('artimg').src=src;document.getElementById('artdl').href=src;o.style.display='flex';document.getElementById('signrow').style.display=fresh?'flex':'none';document.getElementById('signN').value=SIGN.n;document.getElementById('signM').value=SIGN.m;document.getElementById('arttip').textContent=fresh?'You grew this tree, pop by pop · saved to gallery · sign it below · long-press to save':'Long-press the image to save it'}
@@ -956,7 +978,7 @@ function wireMoney(){const $=id=>document.getElementById(id);
  $('mGal').onclick=e=>{e.stopPropagation();closeMenu();openGallery()};
  $('mAdRain').onclick=e=>{e.stopPropagation();rewardAd('Instant petal rain',()=>{closeMenu();charge=CHARGE_MAX;useRain()})};
  $('lvart').onclick=e=>{e.stopPropagation();createArt('Level '+lvN)};
- $('lvad').onclick=e=>{e.stopPropagation();rewardAd('3 stars',()=>{SAVE.stars[lvN]=3;saveLv();$('lvad').style.display='none';const t=$('lvtxt');t.innerHTML=t.innerHTML.replace(/<span style="color:#6d6488">★*<\/span>/,'')+'<div style="color:#ffd27a">3 stars unlocked</div>'})}}
+ $('lvad').onclick=e=>{e.stopPropagation();if(lvAdMode==='revive'){rewardAd('+3 hearts',()=>{lvHP+=3;lvDone=false;lvFailed=false;lvAdMode='';state='play';hideCard();document.getElementById('lvnext').style.display='';document.getElementById('lvart').style.display='';say('Hearts +3',1200)});return}rewardAd('3 stars',()=>{SAVE.stars[lvN]=3;saveLv();$('lvad').style.display='none';const t=$('lvtxt');t.innerHTML=t.innerHTML.replace(/<span style="color:#6d6488">★*<\/span>/,'')+'<div style="color:#ffd27a">3 stars unlocked</div>'})}}
 
 // ===== 选花栏 =====
 function buildBar(){const bar=document.getElementById('fbar');bar.innerHTML='';
