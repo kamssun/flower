@@ -350,7 +350,7 @@ function levelDef(n){const d=(n-1)/149,th=THEMES[Math.floor((n-1)/20)%THEMES.len
  if(n%10===0){L.goal={k:'boss',w:lifeTopic(n).boss,hp:Math.round(28+n*.45)}}
  else{const r=n%5;
   if(r===1||r===4||n<=3){let pool=PICS.map((p,i)=>i).filter(i=>PIC_CELLS[i]<=12+n*.3);if(n>60)pool=pool.filter(i=>PIC_CELLS[i]>=19);if(!pool.length)pool=[1];const pi=pool[(n*7)%pool.length];L.goal={k:'pic',pi,total:PIC_CELLS[pi]}}
-  else if(r===2){const nf2=FK.find(k=>LV_UNLOCK[k]===n),fk=nf2||flowers[(n>>1)%flowers.length];L.goal={k:'flower',fk,total:8+Math.floor(n*.12)}}
+  else if(r===2){const nf2=FK.find(k=>LV_UNLOCK[k]===n),fpool=n>40?flowers.filter(k=>k!=="sakura"):flowers,fk=nf2||fpool[(n>>1)%fpool.length];L.goal={k:'flower',fk,total:8+Math.floor(n*.06)}}
   else if(r===3){const c=lifeTopic(n).cat;L.goal={k:'cat',cat:c,total:7+Math.floor(n*.1)}}
   else{L.goal={k:'combo',total:Math.min(16,4+Math.floor(n/12))}}}
  return L}
@@ -535,7 +535,7 @@ let recentQ=[],replies=[];
 function quoteR(s){return Math.max(34,Math.min(72,Math.ceil(s.length/2)*5.4+20))}
 function spawnQuote(type){const tp=gmode==='level'&&LV?(Math.random()<.6?lifeTopic(LV.n):lifeTopic2(LV.n)):LIFE[Math.random()*LIFE.length|0];let q;
  for(let i=0;i<12;i++){q=tp.q[Math.random()*tp.q.length|0];if(!recentQ.includes(q[0]))break}recentQ.push(q[0]);if(recentQ.length>4)recentQ.shift();
- if(type==='split'||type==='cluster')type='normal';if(type==='shield'&&!unlocked.includes(beatFlower(tp.cat)))type='normal';
+ if(type==='split'||type==='cluster')type='normal';if(type==='shield'&&LV&&LV.goal.k==='flower')type='normal';if(type==='shield'&&!unlocked.includes(beatFlower(tp.cat)))type='normal';
  const t=mk(q[0],tp.cat,type,undefined,undefined,{r:quoteR(q[0])});t.kind='quote';t.reply=q[1];t.r0=t.r;t.vy*=.8;placeX(t);troubles.push(t);return t}
 function showReply(t){if(!t.reply)return;if(gmode==='level'&&LV&&LV.bounce&&t.type!=='boss'){const o=Object.assign({},t,{shield:false});fx.push({k:'fly',o,vx:(t.x<W/2?-1:1)*(160+Math.random()*120),vy:-260-Math.random()*120,life:1.1});floatTxt(t.x,t.y,'Bounced!','#ffd6ea');return}replies.push({x:Math.max(90,Math.min(W-90,t.x)),y:Math.max(90,t.y),s:t.reply,life:3.4,big:t.type==='boss'});if(replies.length>4)replies.shift()}
 function stepReplies(dt){for(const r of replies){if(r.life<2.4)r.y-=22*dt;r.life-=dt}replies=replies.filter(r=>r.life>0)}
