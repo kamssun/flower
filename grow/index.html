@@ -257,7 +257,7 @@ function fmtD(x){return x<1?'不到 1 '+UNIT:'约 '+(Math.round(x*2)/2)+' '+UNIT
 function openGuide(){const p=S.plant,ST=[['种子',0,.1],['发芽',.1,.35],['长叶',.35,.6],['含苞',.6,.86],['初绽',.86,1],['盛开',1,1]];let h='';
  if(FAST)h+='<p style="color:#d9826b">你现在在试看版：1 分钟当 1 天，只是用来看效果。<br><a href="./" style="color:#d9826b">去正式版养花 →</a></p>';
  if(p){h+='<p><b>'+pname(p)+'</b> 现在是「'+stage(p.g)+'」，长了 '+Math.round(p.g*100)+'%。<br>'+(p.g>=1?'已经开好了，可以收进花册。':'不管它：'+fmtD(eta(p))+'后开花。<br>每天来浇水：'+fmtD(eta(p,1))+'后开花。')+'</p>';
-  h+='<div style="text-align:left;font-size:14px;line-height:1.9;width:min(300px,84vw)">'+ST.map(([n,a,b])=>{const cur=stage(p.g)===n,done=p.g>=b&&!cur;return'<div style="'+(cur?'color:#d9826b;font-weight:bold':done?'opacity:.5':'')+'">'+(done?'✓ ':cur?'● ':'○ ')+n+'　'+(a>=1?'第 7 '+UNIT:'第 '+Math.floor(a*7+1)+'～'+Math.ceil(b*7)+' '+UNIT)+'</div>'}).join('')+'</div>'}
+  h+='<div style="text-align:left;font-size:14px;line-height:1.9;width:min(300px,84vw)">'+ST.map(([n,a,b])=>{const cur=stage(p.g)===n,done=p.g>=b&&!cur;return'<div style="'+(cur?'color:#d9826b;font-weight:bold':done?'opacity:.5':'')+'">'+(done?'✓ ':cur?'● ':'○ ')+n+'　'+(a>=1?'第 7 '+UNIT+'起':(Math.floor(a*7+1)===Math.ceil(b*7)?'第 '+Math.ceil(b*7)+' ':'第 '+Math.floor(a*7+1)+'～'+Math.ceil(b*7)+' ')+UNIT)+'</div>'}).join('')+'</div>'}
  h+='<div style="text-align:left;font-size:14px;line-height:1.7;color:#6a4f3e;width:min(320px,88vw)"><b>怎么养</b><br>1. 不进游戏它也会自己长，不用守着。<br>2. 浇一次水管大半天。水足的时候长得快，一直不缺水大约 7 '+UNIT+'开花。<br>3. 忘了浇水，它会蔫，长得慢一半，但不会死，最慢两周左右也会开。浇了水就恢复。<br>4. 施肥每天 3 次，点一下就行，每次大约快 5 小时。<br>5. 开花后收进花册，再种下一盆。</div>';
  $('guT').innerHTML=h;$('guide').style.display='flex'}
 $('bHelp').onclick=openGuide;$('guClose').onclick=()=>$('guide').style.display='none';
