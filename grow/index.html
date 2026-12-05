@@ -390,7 +390,7 @@ $('bHelp').onclick=openGuide;$('guClose').onclick=()=>$('guide').style.display='
 // ===== 小院：有远近的院子，花盆和摆件随便拖着摆 =====
 const DECOS=[['bench','长椅'],['lamp','路灯'],['tree','小树'],['bush','花丛'],['pond','小池塘'],['stone','石头'],['mush','蘑菇'],['cat','小猫'],['pin','风车'],['bird','鸟屋']];
 let courtOn=false,cDrag=null,cBg=null,cBgK='',cHist=[];const DMAX={tree:3,bush:3,stone:3,mush:2,pond:1,bench:2,lamp:2,cat:2,pin:2,bird:1},DTOT=12;
-let cSel=null;function cBox(o){const k=W/390,{y0,y1}=cGeo(),sx=o.x*W,sy=y0+o.y*(y1-y0),z=cZ(o.y),hw=(o.t==='pot'?64:o.t==='bench'||o.t==='pond'?100:60)*z*k,hh=(o.t==='pot'?285:o.t==='pond'||o.t==='stone'||o.t==='cat'||o.t==='mush'||o.t==='bush'?80:o.t==='tree'?600:380)*z*k;return{sx,sy,hw,hh,xx:clamp(sx+hw*.8,24,W-24),xy:Math.max(H*.1,sy-hh*.8)}}
+let cSel=null;function cBox(o){const k=W/390,{y0,y1}=cGeo(),sx=o.x*W,sy=y0+o.y*(y1-y0),z=cZ(o.y),hw=(o.t==='pot'?64:o.t==='bench'||o.t==='pond'?100:60)*z*k,hh=(o.t==='pot'?285:o.t==='pond'||o.t==='stone'||o.t==='cat'||o.t==='mush'||o.t==='bush'?80:o.t==='bench'?150:o.t==='tree'?600:380)*z*k;return{sx,sy,hw,hh,xx:clamp(sx+hw*.8,24,W-24),xy:Math.max(H*.1,sy-hh*.8)}}
 function cSnap(){cHist.push(JSON.stringify(S.court));if(cHist.length>40)cHist.shift()}
 function deco(c,ty,k,N,t){const rr=(x,y,w,h,rd,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(x+rd,y);c.arcTo(x+w,y,x+w,y+h,rd);c.arcTo(x+w,y+h,x,y+h,rd);c.arcTo(x,y+h,x,y,rd);c.arcTo(x,y,x+w,y,rd);c.fill()};
  if(ty!=='pond'){c.fillStyle='rgba(30,40,20,.18)';c.beginPath();c.ellipse(0,2*k,(ty==='bench'?62:ty==='tree'?46:ty==='bush'?40:24)*k,6*k,0,0,6.2832);c.fill()}
