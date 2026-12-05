@@ -15,7 +15,7 @@ button:active{transform:scale(.95)}button.g{background:rgba(255,251,243,.86);col
 #btns{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:9px;justify-content:center;flex-wrap:wrap;padding:0 8px}
 #btns button{padding:10px 16px}
 #bHarvest{display:none}
-#msg{position:fixed;left:50%;top:24%;transform:translateX(-50%);background:rgba(255,250,240,.95);box-shadow:0 4px 16px rgba(120,80,50,.2);padding:10px 20px;border-radius:999px;font-size:16px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap;max-width:92vw;z-index:30}
+#msg{z-index:30;white-space:normal!important;text-align:center;position:fixed;left:50%;top:24%;transform:translateX(-50%);background:rgba(255,250,240,.95);box-shadow:0 4px 16px rgba(120,80,50,.2);padding:10px 20px;border-radius:999px;font-size:16px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap;max-width:92vw;z-index:30}
 .ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;background:rgba(250,241,228,.97);z-index:10;padding:20px;text-align:center;overflow-y:auto;touch-action:pan-y}
 .ov h2{margin:0;font-size:24px;letter-spacing:4px}.ov p{margin:0;font-size:14px;color:#8a6f5c;line-height:1.6}
 #grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(360px,92vw)}
@@ -117,7 +117,7 @@ const KINDS={
 // 首发 20 种 + 4 种隐藏款；其余已经画好，放着以后分批更新：改这两个数就行
 for(const k of['plum','sakura','lamei'])Object.assign(KINDS[k],{habit:'tree',leafless:1});KINDS.peach.habit='tree';for(const k of['daisy','cosmos','forget','sunny','jasmine','anemone','poppy','zinnia'])KINDS[k].habit='multi';
 const LIVE_N=21,LIVE_H=4,ALLR=Object.keys(KINDS).filter(k=>!KINDS[k].hid),ALLH=Object.keys(KINDS).filter(k=>KINDS[k].hid),REG=ALLR.slice(0,LIVE_N),HID=ALLH.slice(0,LIVE_H);
-ALLR.forEach((k,i)=>{KINDS[k].need=Math.floor(i*.6);KINDS[k].days=Math.min(7,1+Math.floor(i/4))});ALLH.forEach(k=>{KINDS[k].need=0;KINDS[k].days=3});
+ALLR.forEach((k,i)=>{KINDS[k].need=i<2?0:i<4?1:1+Math.ceil((i-3)/2);KINDS[k].days=Math.min(7,1+Math.floor(i/4))});ALLH.forEach(k=>{KINDS[k].need=0;KINDS[k].days=3});
 const RB=['#ff7b7b','#ffb35c','#ffe066','#8fd98a','#7fc4f0','#8f9de8','#c79bf0'];
 const OLDMAP={mei:'sakura',tao:'sakura',ju:'daisy',mudan:'rose',he:'cosmos',shuixian:'daisy'};
 const HEADR={spike:.2,free:.2,radial:.18,tulip:.115,ball:.185,rose:.17,bell:.2};
@@ -445,7 +445,7 @@ $('bWall').onclick=()=>{const w=1170,h=Math.min(2532,Math.round(1170*H/W)),c0=do
  if(p){const k=w/390,N=phase(hourNow())==='night',d=Math.floor((Date.now()-p.start)/DAY)+1;c.textAlign='center';c.fillStyle=N?'rgba(246,234,216,.85)':'rgba(90,65,50,.8)';c.font=15*k+'px "Kaiti SC","STKaiti","KaiTi",serif';c.fillText(pname(p)+' · 第 '+d+' '+UNIT+' · '+dkey()+' · 半日闲',w/2,h*.94)}
  $('wallimg').src=c0.toDataURL('image/jpeg',.92);WT.innerHTML=WT0;$('wall').style.display='flex'};$('wClose').onclick=()=>$('wall').style.display='none';
 $('wShop').onclick=()=>{if(MONEY.shopUrl)location.href=MONEY.shopUrl;else say('明信片小店还没开张，开了告诉你',2400)};
-$('bHarvest').onclick=()=>{const p=S.plant;if(!p||p.g<1)return;S.garden.unshift({spec:p.spec,kind:p.kind,pot:p.pot||0,name:pname(p),date:dkey()});S.plant=null;save();hud();let m=p.starter?'第一朵收好了。现在挑一盆认真养吧':'收进花册了，再种一盆吧';S.hid=S.hid||[];const rest=HID.filter(k=>!S.hid.includes(k));if(!p.starter&&rest.length){S.pity=(S.pity||0)+1;if(Math.random()<.1+.1*S.pity){const k=rest[Math.random()*rest.length|0];S.hid.push(k);S.pity=0;m='✨ 捡到一颗隐藏款种子：'+KINDS[k].name;chime([0,4,7,12,16])}}save();say(m,3600);openPick()};
+$('bHarvest').onclick=()=>{const p=S.plant;if(!p||p.g<1)return;S.garden.unshift({spec:p.spec,kind:p.kind,pot:p.pot||0,name:pname(p),date:dkey()});S.plant=null;save();hud();let m=p.starter?'第一朵收好了。现在挑一盆认真养吧':'收进花册了，再种一盆吧';S.hid=S.hid||[];const rest=HID.filter(k=>!S.hid.includes(k));if(!p.starter&&rest.length){S.pity=(S.pity||0)+1;if(Math.random()<.1+.1*S.pity){const k=rest[Math.random()*rest.length|0];S.hid.push(k);S.pity=0;m='✨ 捡到一颗隐藏款种子：'+KINDS[k].name;chime([0,4,7,12,16])}}{const hv=S.garden.length,nw=REG.filter(k=>KINDS[k].need===hv).map(k=>KINDS[k].name);if(nw.length)m+='　🌱 新解锁：'+nw.join('、')}save();openPick();say(m,5000)};
 $('bGarden').onclick=()=>{const b=$('ggrid');b.innerHTML='';$('gsum').textContent=S.garden.length?'已经开过 '+S.garden.length+' 朵 · 点一下，看它整盆的样子':'还没有开过的花。等这一盆开了，就会收到这里。';
  S.garden.forEach(f=>{const d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=192;thumb(c0,f.spec);d.appendChild(c0);d.appendChild(document.createTextNode(f.name+' '+f.date));d.onclick=()=>viewOld(f);b.appendChild(d)});$('gard').style.display='flex'};
 const WT=$('wall').querySelector('p'),WT0=WT.innerHTML;
