@@ -72,6 +72,7 @@ const KINDS={
  tulip:T('郁金香','tulip',['#ff6b81','#ffb3c6','#ffd447','#b388eb','#fff3ea']),
  lav:T('薰衣草','spike',['#a58be0','#c9b6f0','#8f9de8'],{fl:'dot',n:18}),
  plum:rad('梅花',5,.55,'round',1,.1,'#f0b429',['#e85d75','#ffffff','#ffc2d1'],{stamen:1}),
+ lamei:rad('腊梅',6,.44,'round',1,.16,'#8a3b2a',['#ffd447','#ffe58a','#fff3c4']),
  gerbera:rad('非洲菊',24,.14,'round',2,.22,'#5a3a22',['#ff8a3d','#ff6f91','#ffd447','#e8475f']),
  foxtail:T('狗尾巴草','spike',['#a8c66c','#d8c27a','#c7b0e0'],{fl:'fuzz',n:20,droop:.45}),
  bluebell:T('蓝风铃','bell',['#7fa8f0','#a99bf0','#ffffff']),
@@ -114,7 +115,8 @@ const KINDS={
  hMoon:T('月光铃兰','bell',['#cfe0ff'],{hid:1}),
  hEdel:rad('雪绒花',9,.3,'point',2,.3,'#f3ecc0',['#f4f4ee'],null,{hid:1})};
 // 首发 20 种 + 4 种隐藏款；其余已经画好，放着以后分批更新：改这两个数就行
-const LIVE_N=20,LIVE_H=4,ALLR=Object.keys(KINDS).filter(k=>!KINDS[k].hid),ALLH=Object.keys(KINDS).filter(k=>KINDS[k].hid),REG=ALLR.slice(0,LIVE_N),HID=ALLH.slice(0,LIVE_H);
+for(const k of['plum','sakura','lamei'])Object.assign(KINDS[k],{habit:'tree',leafless:1});KINDS.peach.habit='tree';for(const k of['daisy','cosmos','forget','sunny','jasmine','anemone','poppy','zinnia'])KINDS[k].habit='multi';
+const LIVE_N=21,LIVE_H=4,ALLR=Object.keys(KINDS).filter(k=>!KINDS[k].hid),ALLH=Object.keys(KINDS).filter(k=>KINDS[k].hid),REG=ALLR.slice(0,LIVE_N),HID=ALLH.slice(0,LIVE_H);
 ALLR.forEach((k,i)=>{KINDS[k].need=Math.floor(i*.6);KINDS[k].days=Math.min(7,1+Math.floor(i/4))});ALLH.forEach(k=>{KINDS[k].need=0;KINDS[k].days=3});
 const RB=['#ff7b7b','#ffb35c','#ffe066','#8fd98a','#7fc4f0','#8f9de8','#c79bf0'];
 const OLDMAP={mei:'sakura',tao:'sakura',ju:'daisy',mudan:'rose',he:'cosmos',shuixian:'daisy'};
@@ -192,7 +194,16 @@ function leaf(c,x,y,ang,L,k,wd){if(L<1)return;const v=(wd||.3)/.3;c.save();c.tra
  c.shadowColor='rgba(30,50,30,.2)';c.shadowBlur=4*k;c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*.25,-L*.38*v,L*.75,-L*.3*v,L,0);c.bezierCurveTo(L*.7,L*.26*v,L*.25,L*.3*v,0,0);c.fill();c.shadowBlur=0;
  c.strokeStyle='rgba(232,246,218,.45)';c.lineWidth=.9*k;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L*.5,-L*.04,L*.95,0);c.stroke();
  if(v>.6){c.strokeStyle='rgba(232,246,218,.2)';c.beginPath();for(let i=1;i<5;i++){const u=i/5*L;c.moveTo(u,0);c.lineTo(u+L*.12,-L*.16*(1-i/6));c.moveTo(u,0);c.lineTo(u+L*.12,L*.14*(1-i/6))}c.stroke()}c.restore()}
-function drawPlant(c,x,y,Hm,p,t,bend,k){const g=p.g,droop=clamp((p.dry||0)/(DAY*.5),0,1),sp=p.spec,blade=sp.type==='tulip'||sp.type==='bell';
+function drawTree(c,x,y,Hm,p,t,bend,k,sp,K){const g=p.g,gr=ease(clamp(g/.8,0,1)),hh=Hm*(.12+.88*gr),r=seeded(77),sway=Math.sin(t*.9)*.03+bend*.18,droop=clamp((p.dry||0)/(DAY*.5),0,1)*.22,pts=[];c.lineCap='round';
+ const seg=(x0,y0,a,L,w,d)=>{const x1=x0+Math.sin(a)*L,y1=y0-Math.cos(a)*L,mx=x0+Math.sin(a)*L*.5+Math.cos(a)*L*.12,my=y0-Math.cos(a)*L*.5;c.strokeStyle=d===2?'#6b4a36':'#7a5741';c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.quadraticCurveTo(mx,my,x1,y1);c.stroke();
+  if(d<2){pts.push([x1,y1,a]);pts.push([(x0+2*mx+x1)/4,(y0+2*my+y1)/4,a+1])}if(d>0){const n=d===2?4:2;for(let i=0;i<n;i++){const u=d===2?.4+.6*i/(n-1):.5+.4*i,sd=(i%2?1:-1);seg(x0+(x1-x0)*u,y0+(y1-y0)*u,a+sd*(.55+r()*.35)+sway+droop*sd,L*(d===2?.5+r()*.14:.6+r()*.15),Math.max(1.2*k,w*.55),d-1)}}};
+ seg(x,y,-.06+sway*.5,hh*.62,(2.5+7*gr)*k,2);
+ if(!K.leafless&&g>.2)pts.forEach(([px,py,a],i)=>{if(i%2)leaf(c,px,py,a+(i%4?-.9:2.2)+Math.sin(t*1.3+i)*.08,Hm*.06*gr,k)});
+ if(g>.5){const n=Math.ceil(pts.length*clamp((g-.5)/.3,0,1)),R=Hm*.052,op=clamp((g-.86)/.14,0,1);for(let i=0;i<n;i++){const[px,py]=pts[(i*7)%pts.length];if(g<.86){c.fillStyle=shade(sp.col,-.15);c.beginPath();c.arc(px,py,(2+2.5*(g-.5)/.36)*k,0,6.2832);c.fill()}else drawFlower(c,sp,px,py,R,.12+op*.88,i*1.3)}}
+ return[x+Math.sin(sway)*hh*.6,y-hh*.9]}
+function drawPlant(c,x,y,Hm,p,t,bend,k){const K=KINDS[p.kind]||{},hab=K.habit||p.spec.habit;if(hab==='tree')return drawTree(c,x,y,Hm,p,t,bend,k,p.spec,K);
+ if(hab==='multi'&&p.g>.15){drawOne(c,x-18*k,y,Hm*.74,p,t+1.3,bend-.24,k);drawOne(c,x+20*k,y,Hm*.84,p,t+2.6,bend+.22,k)}return drawOne(c,x,y,Hm,p,t,bend,k)}
+function drawOne(c,x,y,Hm,p,t,bend,k){const g=p.g,droop=clamp((p.dry||0)/(DAY*.5),0,1),sp=p.spec,blade=sp.type==='tulip'||sp.type==='bell';
  const hh=Hm*(.05+.95*ease(clamp(g/.8,0,1)))*(sp.type==='bell'?.8:1),sway=(Math.sin(t*.9)*5+Math.sin(t*2.3)*1.5)*k*(hh/Hm);
  const tx=x+sway+bend*hh*.4+droop*hh*.32,ty=y-hh*(1-droop*.22),cxp=x+bend*hh*.1-hh*.07,cyp=y-hh*.62;
  const B=u=>[(1-u)*(1-u)*x+2*u*(1-u)*cxp+u*u*tx,(1-u)*(1-u)*y+2*u*(1-u)*cyp+u*u*ty],sw=(2+4*clamp(g/.8,0,1))*k;
@@ -426,7 +437,7 @@ function askName(kind,spec,starter){pend={kind,starter,spec:spec||norm(null,kind
 function plantNew(kind,spec){S.started=1;S.plant={kind,spec,starter:pend.starter?1:0,tut:0,days:pend.starter?10/1440:kdays(kind),name:$('pname').value.trim(),pot:pend.pot,start:Date.now(),last:Date.now(),g:.02,water:.35,dry:0};save();$('pick').style.display='none';$('pad').style.display='none';$('nm').style.display='none';hud();say(pname(S.plant)+' 种下了。先浇点水吧',2800);if(!S.guided&&!S.plant.starter){S.guided=1;save();setTimeout(openGuide,3000)}}
 $('nmOk').onclick=()=>{if(!$('pname').value.trim()){say('给它起个名字吧，点下面的也行');return}plantNew(pend.kind,pend.spec)};$('nmBack').onclick=()=>{if(pend.starter){starterFlow();return}$('nm').style.display='none';openPick()};
 function openPick(){const b=$('grid'),have=S.garden.length;b.innerHTML='';S.hid=S.hid||[];
- const cell=(k,lock)=>{const K=KINDS[k],d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=168;d.appendChild(c0);thumb(c0,norm(null,k));d.appendChild(document.createTextNode((K.hid?'✨':'')+K.name));const t=document.createElement('small');t.style.cssText='display:block;font-size:12px;color:#a08a78;margin-top:2px';t.textContent=lock?'🔒 再开 '+(K.need-have)+' 朵':'约 '+K.days+' '+UNIT;d.appendChild(t);
+ const cell=(k,lock)=>{const K=KINDS[k],d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=168;d.appendChild(c0);thumb(c0,norm(null,k));d.appendChild(document.createTextNode((K.hid?'✨':'')+K.name));const t=document.createElement('small');t.style.cssText='display:block;font-size:12px;color:#a08a78;margin-top:2px';t.textContent=lock?'🔒 再开 '+(K.need-have)+' 朵':'约 '+K.days+' '+UNIT+(K.habit==='tree'?' · 小树':K.habit==='multi'?' · 一丛':K.type==='spike'||K.type==='bell'?' · 一串':'');d.appendChild(t);
   if(lock){d.style.opacity=.5;d.onclick=()=>say('再开 '+(K.need-have)+' 朵花，就能种'+K.name+'了',2400)}else d.onclick=()=>askName(k);b.appendChild(d)};
  const open=REG.filter(k=>KINDS[k].need<=have),locked=REG.filter(k=>KINDS[k].need>have);
  S.hid.forEach(k=>KINDS[k]&&cell(k,0));open.slice().reverse().forEach(k=>cell(k,0));
