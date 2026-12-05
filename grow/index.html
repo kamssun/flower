@@ -34,7 +34,7 @@ a.old{font-size:13px;color:#a08a78}
 <canvas id="c"></canvas>
 <div id="hud"><div id="title"></div><div id="sub"></div><div id="wbar"><i></i></div></div>
 <div id="btns"><button id="bWater">浇水</button><button id="bFert" class="g">施肥</button><button id="bWall" class="g">壁纸</button><button id="bGarden" class="g">花册</button><button id="bYard" class="g">布置</button><button id="bVisit" class="g">串门</button><button id="bHarvest">收进花册 · 再种一盆</button></div>
-<div id="msg"></div><button id="wpill" class="g" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 118px);font-size:14px;padding:8px 16px;z-index:5">顺便丢个烦恼？（可不写）</button>
+<button id="bHelp" class="g" style="position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);padding:7px 12px;font-size:14px;z-index:5">指南</button><div id="msg"></div><button id="wpill" class="g" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 118px);font-size:14px;padding:8px 16px;z-index:5">顺便丢个烦恼？（可不写）</button>
 <div id="pick" class="ov"><h2>养一盆花</h2><p>挑一种喜欢的，或者自己画一朵。<br>每天浇浇水，大约七天开花。</p><div id="grid"></div><a class="old" href="../">去玩旧版 · 打碎烦恼 →</a></div>
 <div id="nm" class="ov"><h2>挑个颜色，起个名字</h2><canvas id="nmcv" width="280" height="280" style="width:140px;height:140px"></canvas><div class="row" id="nmcols"></div><input id="pname" maxlength="8" placeholder="比如：糯糯"><div class="row" id="nmsug"></div><div class="row"><button id="nmOk">种下</button><button id="nmBack" class="g">重选</button></div></div>
 <div id="pad" class="ov"><h2>画一片花瓣</h2><p>从下面的圆点起笔，画一圈回到圆点。<br>画一片就够，我帮你拼成一朵。</p>
@@ -46,6 +46,7 @@ a.old{font-size:13px;color:#a08a78}
 <div id="gard" class="ov"><h2>我的花册</h2><p id="gsum"></p><div id="ggrid"></div><button id="gClose">关闭</button></div>
 <div id="vis" class="ov" style="justify-content:flex-start;padding-top:40px"><h2 id="vT">串门</h2><p id="vP"></p><img id="vImg" style="display:none"><input id="vLink" readonly style="font-size:12px"><div class="row"><button id="vCopy">复制我的花的链接</button><button id="vClose" class="g">关闭</button></div><p id="vHas">来过的花（点一下合影）</p><div id="vGrid"></div></div>
 <div id="yard" style="display:none;position:fixed;left:0;right:0;bottom:0;z-index:12;background:rgba(255,250,240,.95);border-radius:22px 22px 0 0;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px);box-shadow:0 -6px 24px rgba(120,80,50,.2);text-align:center;max-height:52vh;overflow-y:auto;touch-action:pan-y"><div style="font-size:19px;letter-spacing:3px;margin-bottom:8px">布置我的小院</div><div class="row" id="ySc" style="margin-bottom:8px"></div><div class="row" id="yFe" style="margin-bottom:8px"></div><div class="row" id="yIt" style="margin-bottom:10px"></div><button id="yOk">布置好了</button></div>
+<div id="guide" class="ov"><h2>养花指南</h2><div id="guT" style="display:flex;flex-direction:column;align-items:center;gap:12px"></div><button id="guClose">知道了</button></div>
 <div id="ad" class="ov"><p id="adT"></p><div class="row" id="adB"><button id="adOk">看一段视频</button><button id="adNo" class="g">不了</button></div></div>
 <script>
 const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);
@@ -231,12 +232,12 @@ let bend=0,bendT=0,parts=[],waterT=0,worry=null,lastSave=0,G={};
 function hourNow(){return Q.has('hr')?+Q.get('hr'):new Date().getHours()}
 function pname(p){return p.name||p.spec.name}
 function tick(){const p=S.plant;if(!p)return;const now=Date.now(),dt=Math.max(0,now-p.last);p.last=now;const wetT=Math.min(dt,p.water*DRY_T);
- if(p.g<1){p.g=Math.min(1,p.g+wetT/GROW_T);if(p.g>=1&&!p.done){p.done=1;say(pname(p)+' 开花了！',3000);chime([0,4,7,12])}}
+ if(p.g<1){p.g=Math.min(1,p.g+(wetT+(dt-wetT)*DRYRATE)/GROW_T);if(p.g>=1&&!p.done){p.done=1;say(pname(p)+' 开花了！',3000);chime([0,4,7,12])}}
  p.water=Math.max(0,p.water-dt/DRY_T);p.dry=p.water<=0?(p.dry||0)+(dt-wetT):0}
 function stage(g){return g<.1?'种子':g<.35?'发芽':g<.6?'长叶':g<.86?'含苞':g<1?'初绽':'盛开'}
 function hud(){const p=S.plant;document.body.classList.toggle('night',phase(hourNow())==='night');if(!p){$('title').textContent='';$('sub').textContent='';return}
  $('title').textContent=(p.name?p.name+'（'+p.spec.name+'）':p.spec.name)+' · '+stage(p.g);const d=Math.floor((Date.now()-p.start)/DAY)+1,left=Math.ceil((1-p.g)*7);
- $('sub').textContent='第 '+d+' '+UNIT+' · '+(p.g>=1?'开好了，可以收进花册':p.water<=0?'渴了，浇点水吧':'再过约 '+left+' '+UNIT+'开花');
+ $('sub').textContent='第 '+d+' '+UNIT+' · '+(p.g>=1?'开好了，可以收进花册':p.water<=0?'渴了，长得慢，浇点水吧':'再过约 '+left+' '+UNIT+'开花')+(FAST?' · 试看版':'');
  $('wbar').firstChild.style.width=Math.round(p.water*100)+'%';$('bHarvest').style.display=p.g>=1?'inline-block':'none';$('bFert').style.display=p.g>=1?'none':'inline-block'}
 function loop(ts){const t=ts/1000;tick();bend+=(bendT-bend)*.08;
  G=scene(cx,W,H,t,S.plant,{hr:hourNow(),bend,px1:DPR});const p=S.plant;
@@ -249,6 +250,17 @@ function loop(ts){const t=ts/1000;tick();bend+=(bendT-bend)*.08;
  if(ts-lastSave>4000){lastSave=ts;save();hud()}
  requestAnimationFrame(loop)}
 let AC=null;function chime(ns){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();ns.forEach((n,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+i*.13;o.frequency.value=523.25*Math.pow(2,n/12);o.type='sine';g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+1.1);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+1.2)})}catch(e){}}
+// ===== 养花指南 =====
+const DRYRATE=.5;
+function eta(p,daily){let rem=(1-p.g)*GROW_T;if(rem<=0)return 0;if(daily)return rem/DAY;const wet=p.water*DRY_T;return(rem<=wet?rem:wet+(rem-wet)/DRYRATE)/DAY}
+function fmtD(x){return x<1?'不到 1 '+UNIT:'约 '+(Math.round(x*2)/2)+' '+UNIT}
+function openGuide(){const p=S.plant,ST=[['种子',0,.1],['发芽',.1,.35],['长叶',.35,.6],['含苞',.6,.86],['初绽',.86,1],['盛开',1,1]];let h='';
+ if(FAST)h+='<p style="color:#d9826b">你现在在试看版：1 分钟当 1 天，只是用来看效果。<br><a href="./" style="color:#d9826b">去正式版养花 →</a></p>';
+ if(p){h+='<p><b>'+pname(p)+'</b> 现在是「'+stage(p.g)+'」，长了 '+Math.round(p.g*100)+'%。<br>'+(p.g>=1?'已经开好了，可以收进花册。':'不管它：'+fmtD(eta(p))+'后开花。<br>每天来浇水：'+fmtD(eta(p,1))+'后开花。')+'</p>';
+  h+='<div style="text-align:left;font-size:14px;line-height:1.9;width:min(300px,84vw)">'+ST.map(([n,a,b])=>{const cur=stage(p.g)===n,done=p.g>=b&&!cur;return'<div style="'+(cur?'color:#d9826b;font-weight:bold':done?'opacity:.5':'')+'">'+(done?'✓ ':cur?'● ':'○ ')+n+'　'+(a>=1?'第 7 '+UNIT:'第 '+Math.floor(a*7+1)+'～'+Math.ceil(b*7)+' '+UNIT)+'</div>'}).join('')+'</div>'}
+ h+='<div style="text-align:left;font-size:14px;line-height:1.7;color:#6a4f3e;width:min(320px,88vw)"><b>怎么养</b><br>1. 不进游戏它也会自己长，不用守着。<br>2. 浇一次水管大半天。水足的时候长得快，一直不缺水大约 7 '+UNIT+'开花。<br>3. 忘了浇水，它会蔫，长得慢一半，但不会死，最慢两周左右也会开。浇了水就恢复。<br>4. 施肥每天 3 次，点一下就行，每次大约快 5 小时。<br>5. 开花后收进花册，再种下一盆。</div>';
+ $('guT').innerHTML=h;$('guide').style.display='flex'}
+$('bHelp').onclick=openGuide;$('guClose').onclick=()=>$('guide').style.display='none';
 // ===== 交互 =====
 cv.addEventListener('pointerdown',e=>{if(worry&&Math.hypot(e.clientX-worry.x,e.clientY-worry.y)<56){const p=S.plant;for(let i=0;i<26;i++)parts.push({x:worry.x,y:worry.y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*80,life:3,col:['#f3a4b6','#ffdbe4','#f2c230'][i%3],r:4,g:260,pet:1,rot:Math.random()*6});
   worry=null;if(p){p.g=Math.min(1,p.g+.01);save();hud()}say('烦恼碎了，化作春泥');chime([7,12]);return}touch(e)});
@@ -282,7 +294,7 @@ function askName(kind,spec){pend={kind,spec:spec||norm(null,kind)};const draw=()
  const cb=$('nmcols');cb.innerHTML='';if(!spec)KINDS[kind].cols.forEach((col,i)=>{const s=document.createElement('span');s.className='sw'+(i?'':' on');s.style.background=col;s.onclick=()=>{pend.spec=norm({col},kind);[...cb.children].forEach(x=>x.classList.toggle('on',x===s));draw()};cb.appendChild(s)});
  const b=$('nmsug');b.innerHTML='';SUG.slice().sort(()=>Math.random()-.5).slice(0,4).forEach(n=>{const x=document.createElement('button');x.className='g n';x.textContent=n;x.onclick=()=>{$('pname').value=n};b.appendChild(x)});
  $('pick').style.display='none';$('pad').style.display='none';$('nm').style.display='flex'}
-function plantNew(kind,spec){S.plant={kind,spec,name:$('pname').value.trim(),pot:Math.floor(Math.random()*POTS.length),start:Date.now(),last:Date.now(),g:.02,water:.35,dry:0};save();$('pick').style.display='none';$('pad').style.display='none';$('nm').style.display='none';hud();say(pname(S.plant)+' 种下了。先浇点水吧',2800)}
+function plantNew(kind,spec){S.plant={kind,spec,name:$('pname').value.trim(),pot:Math.floor(Math.random()*POTS.length),start:Date.now(),last:Date.now(),g:.02,water:.35,dry:0};save();$('pick').style.display='none';$('pad').style.display='none';$('nm').style.display='none';hud();say(pname(S.plant)+' 种下了。先浇点水吧',2800);if(!S.guided){S.guided=1;save();setTimeout(openGuide,3000)}}
 $('nmOk').onclick=()=>{if(!$('pname').value.trim()){say('给它起个名字吧，点下面的也行');return}plantNew(pend.kind,pend.spec)};$('nmBack').onclick=()=>{$('nm').style.display='none';openPick()};
 function openPick(){const b=$('grid');b.innerHTML='';for(const k in KINDS){const d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=168;thumb(c0,norm(null,k));d.appendChild(c0);d.appendChild(document.createTextNode(KINDS[k].name));d.onclick=()=>askName(k);b.appendChild(d)}
  const d=document.createElement('div');d.style.cssText='display:flex;align-items:center;justify-content:center;min-height:110px';d.textContent='✎ 自己画';d.onclick=openPad;b.appendChild(d);$('pick').style.display='flex'}
@@ -325,7 +337,7 @@ $('vCopy').onclick=()=>{const t=$('vLink').value,ok=()=>say('链接复制好了�
 // 预览用：?g=0.5&kind=rose&col=1&pot=2&dry=1&hr=21&ui=pad|nm|pick
 if(Q.has('g')){const k=Q.get('kind')||'daisy';S.plant={kind:k,spec:norm({col:KINDS[k].cols[+Q.get('col')||0]},k),name:'',pot:+Q.get('pot')||0,start:Date.now()-3*DAY,last:Date.now(),g:+Q.get('g'),water:Q.has('dry')?0:.7,dry:Q.has('dry')?DAY:0};save=()=>{}}
 if(S.plant){tick();hud();if(S.plant.water<=0)setTimeout(()=>say('它有点蔫了，浇点水就好',2600),600)}else openPick();
-if(Q.has('yard')){S.yard=Object.assign(S.yard,JSON.parse(Q.get('yard')))}if(Q.get('ui')==='yard')openYard();if(Q.get('ui')==='pad')openPad();if(Q.get('ui')==='nm')askName('rose');if(Q.get('ui')==='pick')openPick();
+if(Q.has('yard')){S.yard=Object.assign(S.yard,JSON.parse(Q.get('yard')))}if(Q.get('ui')==='yard')openYard();if(Q.get('ui')==='guide')openGuide();if(Q.get('ui')==='pad')openPad();if(Q.get('ui')==='nm')askName('rose');if(Q.get('ui')==='pick')openPick();
 if(Q.has('f')){const f=dec(Q.get('f'));if(f&&f.n&&(f.s||KINDS[f.k]||OLDMAP[f.k])){S.friends=S.friends.filter(x=>!(x.n===f.n&&x.k===f.k));S.friends.unshift(f);S.friends=S.friends.slice(0,12);save();setTimeout(()=>openVisit(f),400)}}
 requestAnimationFrame(loop);
 </script></body></html>
