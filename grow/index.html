@@ -35,7 +35,7 @@ a.old{font-size:13px;color:#a08a78}
 <div id="hud"><div id="title"></div><div id="sub"></div><div id="wbar"><i></i></div></div>
 <div id="btns"><button id="bWater">浇水</button><button id="bFert" class="g">施肥</button><button id="bSpeed" class="g">加速</button><button id="bWall" class="g">壁纸</button><button id="bGarden" class="g">花册</button><button id="bYard" class="g">布置</button><button id="bVisit" class="g">串门</button><button id="bHarvest">收进花册 · 再种一盆</button></div>
 <button id="bHelp" class="g" style="position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 12px);padding:7px 12px;font-size:14px;z-index:5">指南</button><div id="coach" style="display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 104px);background:rgba(255,250,240,.96);border:1.5px solid #d9826b;color:#b5553f;padding:9px 16px;border-radius:999px;font-size:15px;pointer-events:none;max-width:94vw;text-align:center;z-index:4"></div><div id="msg"></div><button id="wpill" class="g" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 118px);font-size:14px;padding:8px 16px;z-index:5">顺便丢个烦恼？（可不写）</button>
-<div id="pick" class="ov"><h2>养一盆花</h2><p>挑一种喜欢的，或者自己画一朵。<br>第一盆选快的，一两天就开；开得越多，能种的越多。</p><div id="grid"></div><a class="old" href="../">去玩旧版 · 打碎烦恼 →</a></div>
+<div id="pick" class="ov"><h2>养一盆花</h2><p id="pickP"></p><div id="grid"></div><a class="old" href="../">去玩旧版 · 打碎烦恼 →</a></div>
 <div id="nm" class="ov"><h2 id="nmH">挑个颜色，起个名字</h2><canvas id="nmcv" width="280" height="280" style="width:140px;height:140px"></canvas><p id="nmdays"></p><div class="row" id="nmcols"></div><div class="row" id="nmpots"></div><input id="pname" maxlength="8" placeholder="比如：糯糯"><div class="row" id="nmsug"></div><div class="row"><button id="nmOk">种下</button><button id="nmBack" class="g">重选</button></div></div>
 <div id="pad" class="ov" style="gap:9px"><h2 id="padH">画一片花瓣</h2><div class="row" id="pmode"></div><p id="padP"></p>
  <div class="row"><canvas id="padcv" width="220" height="260" style="width:220px;height:260px"></canvas><canvas id="prev" width="240" height="240" style="width:120px;height:120px"></canvas></div>
@@ -58,17 +58,65 @@ function rewardAd(why,ok){if(!MONEY.showAds){ok();return}$('adT').innerHTML='看
  $('adOk').onclick=()=>{if(window.wx&&wx.createRewardedVideoAd&&MONEY.wxAdUnit){const v=wx.createRewardedVideoAd({adUnitId:MONEY.wxAdUnit});v.onClose(r=>{$('ad').style.display='none';if(!r||r.isEnded)ok()});v.show().catch(()=>{$('ad').style.display='none'});return}
   $('adB').style.display='none';let n=3;$('adT').innerHTML='（这里以后放一段广告）<br>'+n;const iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);$('ad').style.display='none';ok()}else $('adT').innerHTML='（这里以后放一段广告）<br>'+n},1000)}}
 const FAST=Q.get('fast')==='1',DAY=FAST?60e3:864e5,GROW_T=7*DAY,DRY_T=DAY*.85,UNIT=FAST?'分钟':'天';
+const rad=(name,n,wd,tip,layers,cr,cc,cols,x,y)=>Object.assign({name,type:'radial',n,wd,tip,layers,core:Object.assign({r:cr,col:cc},x||{}),cols},y||{});
+const T=(name,type,cols,x)=>Object.assign({name,type,cols},x||{});
+const Y='#f2c230',PK=['#ff8fb8','#ffc9d9','#ffffff'];
 const KINDS={
- daisy:{days:1,need:0,name:'小雏菊',type:'radial',n:18,wd:.2,tip:'round',layers:2,core:{r:.27,col:'#f2c230'},cols:['#ffffff','#ffd6e4','#fff0b0','#e2d5ff']},
- sun:{days:3,need:1,name:'向日葵',type:'radial',n:20,wd:.2,tip:'point',layers:2,core:{r:.42,col:'#6b4423',seeds:1},cols:['#ffc928','#ff9f1c','#ffe36e']},
- sakura:{days:2,need:0,name:'樱花',type:'radial',n:5,wd:.5,tip:'notch',layers:1,core:{r:.1,col:'#e8779a',stamen:1},cols:['#ffc9d9','#fff0f4','#ff9dbb']},
- cosmos:{days:1,need:0,name:'波斯菊',type:'radial',n:8,wd:.38,tip:'tooth',layers:1,core:{r:.16,col:'#f0b429'},cols:['#ff8fb8','#d94f8c','#ffffff','#ffa54f']},
- tulip:{days:3,need:1,name:'郁金香',type:'tulip',cols:['#ff6b81','#ffb3c6','#ffd447','#b388eb','#fff3ea']},
- hyd:{days:4,need:2,name:'绣球',type:'ball',cols:['#8fb8f0','#b9a3ee','#f5a9c8','#cfe8c6']},
- rose:{days:7,need:4,name:'玫瑰',type:'rose',cols:['#e8475f','#ff9eb5','#f7d3bd','#fff3e6','#f2b632']},
- bell:{days:5,need:3,name:'铃兰',type:'bell',cols:['#ffffff','#ffdfe9']}};
+ daisy:rad('小雏菊',18,.2,'round',2,.27,Y,['#ffffff','#ffd6e4','#fff0b0','#e2d5ff']),
+ cosmos:rad('波斯菊',8,.38,'tooth',1,.16,'#f0b429',['#ff8fb8','#d94f8c','#ffffff','#ffa54f']),
+ sakura:rad('樱花',5,.5,'notch',1,.1,'#e8779a',['#ffc9d9','#fff0f4','#ff9dbb'],{stamen:1}),
+ forget:rad('勿忘我',5,.52,'round',1,.2,Y,['#8fb8f0','#b7c8ff','#ffc9e0']),
+ sunny:rad('太阳花',8,.42,'round',1,.2,Y,['#ff9f6b','#ff7d9c','#ffd447','#ffffff']),
+ sun:rad('向日葵',20,.2,'point',2,.42,'#6b4423',['#ffc928','#ff9f1c','#ffe36e'],{seeds:1}),
+ tulip:T('郁金香','tulip',['#ff6b81','#ffb3c6','#ffd447','#b388eb','#fff3ea']),
+ lav:T('薰衣草','spike',['#a58be0','#c9b6f0','#8f9de8'],{fl:'dot',n:18}),
+ plum:rad('梅花',5,.55,'round',1,.1,'#f0b429',['#e85d75','#ffffff','#ffc2d1'],{stamen:1}),
+ gerbera:rad('非洲菊',24,.14,'round',2,.22,'#5a3a22',['#ff8a3d','#ff6f91','#ffd447','#e8475f']),
+ foxtail:T('狗尾巴草','spike',['#a8c66c','#d8c27a','#c7b0e0'],{fl:'fuzz',n:20,droop:.45}),
+ bluebell:T('蓝风铃','bell',['#7fa8f0','#a99bf0','#ffffff']),
+ hyd:T('绣球','ball',['#8fb8f0','#b9a3ee','#f5a9c8','#cfe8c6']),
+ jasmine:rad('茉莉',6,.32,'point',2,.1,'#f6e58d',['#ffffff','#fff6dc']),
+ crocus:T('番红花','tulip',['#a884e8','#ffd447','#ffffff']),
+ corn:rad('矢车菊',14,.24,'tooth',2,.14,'#3b3a7a',['#5f8fe8','#ff9dc4','#ffffff']),
+ dandelion:T('蒲公英','ball',['#ffffff','#fff0a8']),
+ peach:rad('桃花',5,.44,'point',1,.1,'#d6456b',['#ff9db8','#ffd0dc','#ff7da0'],{stamen:1}),
+ hyacinth:T('风信子','spike',['#f5a9c8','#8fb8f0','#b9a3ee','#ffffff'],{fl:'star',n:16}),
+ bell:T('铃兰','bell',['#ffffff','#ffdfe9']),
+ marigold:T('万寿菊','rose',['#ff9a1f','#ffc928','#ff7a3d']),
+ zinnia:rad('百日菊',12,.32,'round',3,.14,Y,['#ff6f6f','#ff9f1c','#ff8fb8','#c77dff']),
+ magnolia:T('玉兰','tulip',['#fff6f0','#ffc9dc','#e6b8f0']),
+ sage:T('鼠尾草','spike',['#6f8fe8','#e8475f','#b388eb'],{fl:'dot',n:20}),
+ gardenia:T('栀子花','rose',['#fffaf0','#fff0d0']),
+ dahlia:rad('大丽花',14,.24,'point',3,.1,Y,['#ff5c7a','#ff9f1c','#c77dff','#ffffff']),
+ allium:T('紫葱球','ball',['#b388eb','#e39ad6','#ffffff']),
+ snowdrop:T('雪花莲','bell',['#ffffff','#eef7e6']),
+ anemone:rad('银莲花',6,.52,'round',1,.2,'#2b2540',['#ffffff','#e8475f','#a884e8','#7fa8f0']),
+ lupin:T('鲁冰花','spike',['#a884e8','#ff9dc4','#ffd447','#7fa8f0'],{fl:'star',n:22}),
+ camellia:T('山茶','rose',['#e8475f','#ff9eb5','#ffffff']),
+ poppy:rad('虞美人',4,.72,'round',1,.16,'#2f2a2a',['#f0483e','#ff9f6b','#ffc2d1','#ffffff']),
+ geranium:T('天竺葵','ball',['#f0606f','#ff9eb5','#ffffff']),
+ lotus:rad('荷花',10,.3,'point',2,.2,'#e6c548',['#ff9db8','#fff3f5','#ffd0dc']),
+ campanula:T('风铃草','bell',['#b388eb','#ff9dc4','#8fb8f0']),
+ wheat:T('麦穗','spike',['#e2b84f','#c9d46c'],{fl:'fuzz',n:18,droop:.12}),
+ carnation:rad('康乃馨',12,.42,'tooth',3,.05,'#f6d0d8',['#ff8fa8','#e8475f','#ffffff','#ffd447']),
+ lily:rad('百合',6,.3,'point',1,.08,'#d98318',['#ffffff','#ffc2d1','#ffb347','#fff0a8'],{stamen:1}),
+ shaoyao:T('芍药','rose',['#ffb3c6','#ffffff','#f06f8f']),
+ wisteria:T('紫藤','spike',['#b39cf0','#d7c4f7','#ffffff'],{fl:'dot',n:24,droop:.6}),
+ chrys:rad('菊花',26,.1,'point',3,.1,Y,['#ffd447','#ffffff','#c77dff','#ff9f6b']),
+ yueji:T('月季','rose',['#ff7d9c','#ffd447','#ff9a5c','#ffffff','#c77dff']),
+ rose:T('玫瑰','rose',['#e8475f','#ff9eb5','#f7d3bd','#fff3e6','#f2b632']),
+ peony:T('牡丹','rose',['#f0527a','#ffc2d1','#fff6f0','#c44fd0','#ffd447']),
+ hBlueRose:T('蓝玫瑰','rose',['#4f7fe0'],{hid:1}),
+ hBlackTulip:T('黑郁金香','tulip',['#3a2540'],{hid:1}),
+ hRainbow:rad('彩虹雏菊',21,.2,'round',2,.25,Y,['#ffffff'],null,{hid:1,rb:1}),
+ hStar:T('星空绣球','ball',['#5b4bb5'],{hid:1}),
+ hMoon:T('月光铃兰','bell',['#cfe0ff'],{hid:1}),
+ hEdel:rad('雪绒花',9,.3,'point',2,.3,'#f3ecc0',['#f4f4ee'],null,{hid:1})};
+const REG=Object.keys(KINDS).filter(k=>!KINDS[k].hid),HID=Object.keys(KINDS).filter(k=>KINDS[k].hid);
+REG.forEach((k,i)=>{KINDS[k].need=Math.floor(i*.6);KINDS[k].days=Math.min(7,1+Math.floor(i/7))});HID.forEach(k=>{KINDS[k].need=0;KINDS[k].days=3});
+const RB=['#ff7b7b','#ffb35c','#ffe066','#8fd98a','#7fc4f0','#8f9de8','#c79bf0'];
 const OLDMAP={mei:'sakura',tao:'sakura',ju:'daisy',mudan:'rose',he:'cosmos',shuixian:'daisy'};
-const HEADR={free:.2,radial:.18,tulip:.115,ball:.185,rose:.17,bell:.2};
+const HEADR={spike:.2,free:.2,radial:.18,tulip:.115,ball:.185,rose:.17,bell:.2};
 const MYDAYS=2,gt=p=>(p.days||7)*DAY,kdays=k=>k==='my'?MYDAYS:KINDS[k].days;
 const POTS=['#e6b8a8','#b8cbb8','#f1e4cf','#aebfd6'];
 function norm(sp,kind){if(sp&&sp.type)return sp;if(sp&&sp.pts)return{name:'我的花',type:'radial',tip:'pts',pts:sp.pts,n:sp.n||6,layers:sp.layers||1,core:sp.core||{r:.16,col:'#f0b429'},col:sp.c2||sp.col||'#ee7d9b'};
@@ -94,7 +142,7 @@ function sh(c,R,on){c.shadowColor=on?'rgba(70,35,35,.22)':'transparent';c.shadow
 function pRadial(c,sp,R,e){const r=seeded(11),sc=.4+.6*ease(e),col=sp.col,dk=shade(col,-.2),lt=shade(col,.55),layers=sp.layers||1,n=sp.n;
  for(let l=0;l<layers;l++){const LL=R*sc*(1-l*.2),off=l*Math.PI/n;
   for(let i=0;i<n;i++){const L=LL*(1+(r()-.5)*.14),w=L*(sp.wd||.4);c.save();c.rotate(off+i*6.2832/n+(r()-.5)*.1);
-   const g=c.createLinearGradient(0,0,0,-L);g.addColorStop(0,dk);g.addColorStop(.4,col);g.addColorStop(1,lt);c.fillStyle=g;sh(c,R,1);petalPath(c,sp,L,w);c.fill();sh(c,R,0);
+   const pc=sp.rb?RB[i%RB.length]:col,g=c.createLinearGradient(0,0,0,-L);g.addColorStop(0,sp.rb?shade(pc,-.2):dk);g.addColorStop(.4,pc);g.addColorStop(1,sp.rb?shade(pc,.55):lt);c.fillStyle=g;sh(c,R,1);petalPath(c,sp,L,w);c.fill();sh(c,R,0);
    c.strokeStyle=shade(col,-.35,.14);c.lineWidth=Math.max(.5,R*.008);c.beginPath();c.moveTo(0,-L*.12);c.lineTo(0,-L*.8);if(sp.tip!=='pts'&&w>L*.25){c.moveTo(0,-L*.15);c.quadraticCurveTo(-w*.5,-L*.5,-w*.35,-L*.82);c.moveTo(0,-L*.15);c.quadraticCurveTo(w*.5,-L*.5,w*.35,-L*.82)}c.stroke();c.restore()}}
  const k=sp.core,cr=R*sc*k.r,g=c.createRadialGradient(-cr*.3,-cr*.35,cr*.05,0,0,cr);g.addColorStop(0,shade(k.col,.45));g.addColorStop(.6,k.col);g.addColorStop(1,shade(k.col,-.35));sh(c,R,1);c.fillStyle=g;c.beginPath();c.arc(0,0,cr,0,6.2832);c.fill();sh(c,R,0);
  if(k.seeds){for(let i=0;i<70;i++){const a=i*2.39996,d=Math.sqrt(i/70)*cr*.92;c.fillStyle=i%3?'rgba(40,22,10,.55)':'rgba(210,150,60,.6)';c.beginPath();c.arc(Math.cos(a)*d,Math.sin(a)*d,cr*.05,0,6.2832);c.fill()}}
@@ -123,14 +171,21 @@ function pBell(c,sp,R,e){const n=Math.round(2+5*ease(e)),col=sp.col,ue=.35+.65*e
   c.beginPath();c.moveTo(-s*.45,0);c.bezierCurveTo(-s*.58,-s*.9,s*.58,-s*.9,s*.45,0);c.lineTo(s*.56,s*.13);c.quadraticCurveTo(s*.37,-s*.06,s*.18,s*.15);c.quadraticCurveTo(0,-s*.06,-s*.18,s*.15);c.quadraticCurveTo(-s*.37,-s*.06,-s*.56,s*.13);c.closePath();c.fill();sh(c,R,0);
   c.fillStyle='rgba(255,255,255,.5)';c.beginPath();c.ellipse(-s*.14,-s*.3,s*.07,s*.2,.2,0,6.2832);c.fill();c.restore()}}
 function pFree(c,sp,R,e){const S=R*2.4*(.45+.55*ease(e));c.lineCap=c.lineJoin='round';for(const k of sp.strokes){c.beginPath();k.p.forEach((q,i)=>i?c.lineTo(q[0]*S,q[1]*S):c.moveTo(q[0]*S,q[1]*S));if(k.f){c.closePath();const g=c.createLinearGradient(0,-S,0,0);g.addColorStop(0,shade(k.c,.25));g.addColorStop(1,shade(k.c,-.12));c.fillStyle=g;sh(c,R,1);c.fill();sh(c,R,0)}else{c.strokeStyle=k.c;c.lineWidth=Math.max(1,k.w*S);c.stroke()}}}
-const PAINT={free:pFree,radial:pRadial,tulip:pTulip,ball:pBall,rose:pRose,bell:pBell},FC=new WeakMap();
+function pSpike(c,sp,R,e){const r=seeded(31),Hs=R*2.45*(.5+.5*ease(e)),dr=(sp.droop||0)*Hs,P=u=>[dr*u*u,-Hs*u+dr*.35*u*u],n=Math.round((sp.n||16)*(.5+.5*ease(e))),col=sp.col;
+ c.strokeStyle='#6c9159';c.lineWidth=R*.06;c.lineCap='round';c.beginPath();c.moveTo(0,0);for(let u=.1;u<=1.001;u+=.1){const[x,y]=P(u);c.lineTo(x,y)}c.stroke();
+ for(let i=0;i<n;i++){const u=.3+.7*i/(n-1||1),[x,y]=P(u),sd=i%2?1:-1,z=R*.2*(1.15-u*.5),cc=shade(col,(r()-.5)*.4);c.save();c.translate(x,y);
+  if(sp.fl==='fuzz'){c.strokeStyle=shade(col,.2,.8);c.lineWidth=Math.max(.6,R*.012);for(let j=0;j<7;j++){const a=-1.57+(r()-.5)*2.6;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a)*z*1.7,Math.sin(a)*z*1.7);c.stroke()}c.fillStyle=cc;c.beginPath();c.ellipse(0,0,z*.5,z*.7,0,0,6.2832);c.fill()}
+  else if(sp.fl==='star'){c.translate(sd*z*.55,0);c.rotate(r()*6);sh(c,R,1);c.fillStyle=cc;for(let j=0;j<5;j++){c.rotate(1.2566);c.beginPath();c.ellipse(0,-z*.45,z*.24,z*.48,0,0,6.2832);c.fill()}sh(c,R,0);c.fillStyle=shade(col,.7);c.beginPath();c.arc(0,0,z*.12,0,6.2832);c.fill()}
+  else{c.translate(sd*z*.45,0);c.rotate(sd*.5);sh(c,R,1);c.fillStyle=cc;c.beginPath();c.ellipse(0,0,z*.42,z*.62,0,0,6.2832);c.fill();sh(c,R,0)}
+  c.restore()}}
+const PAINT={spike:pSpike,free:pFree,radial:pRadial,tulip:pTulip,ball:pBall,rose:pRose,bell:pBell},FC=new WeakMap();
 function head(sp,R,e){let m=FC.get(sp);if(!m){m=new Map();FC.set(sp,m)}const key=Math.round(R)+'|'+Math.round(e*40)+'|'+sp.col;let cv=m.get(key);
  if(!cv){if(m.size>5)m.clear();const Z=Math.ceil(R*5.4*2);cv=document.createElement('canvas');cv.width=cv.height=Z;const c=cv.getContext('2d');c.translate(Z/2,Z/2);c.scale(2,2);PAINT[sp.type](c,sp,R,e);m.set(key,cv)}return cv}
 function drawFlower(c,sp,x,y,R,open,rot){c.save();c.translate(x,y);c.rotate(rot||0);
- if(open<.12&&sp.type!=='tulip'&&sp.type!=='bell'&&sp.type!=='free'){const b=R*(.3+open*2.2);const g=c.createLinearGradient(-b*.4,0,b*.4,0);g.addColorStop(0,shade(sp.col,-.25));g.addColorStop(1,shade(sp.col,.3));c.fillStyle=g;c.beginPath();c.ellipse(0,-b*.55,b*.42,b*.72,0,0,6.2832);c.fill();
+ if(open<.12&&sp.type!=='tulip'&&sp.type!=='bell'&&sp.type!=='free'&&sp.type!=='spike'){const b=R*(.3+open*2.2);const g=c.createLinearGradient(-b*.4,0,b*.4,0);g.addColorStop(0,shade(sp.col,-.25));g.addColorStop(1,shade(sp.col,.3));c.fillStyle=g;c.beginPath();c.ellipse(0,-b*.55,b*.42,b*.72,0,0,6.2832);c.fill();
   c.fillStyle='#6a9159';for(const s of[-1,1]){c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(s*b*.62,-b*.2,s*b*.2,-b*.8);c.quadraticCurveTo(s*b*.08,-b*.3,0,0);c.fill()}c.restore();return}
  const e=clamp((open-.12)/.88,0,1),im=head(sp,R,e);c.drawImage(im,-R*2.7,-R*2.7,R*5.4,R*5.4);c.restore()}
-function thumb(cv,sp){const c=cv.getContext('2d'),w=cv.width;c.clearRect(0,0,w,w);c.fillStyle='rgba(150,190,160,.2)';c.beginPath();c.arc(w/2,w/2,w*.46,0,6.2832);c.fill();const t=sp.type;if(t==='free')drawFlower(c,sp,w/2,w*.93,w*.33,1,0);else if(t==='tulip')drawFlower(c,sp,w/2,w*.86,w*.29,1,0);else if(t==='bell')drawFlower(c,sp,w*.2,w*.66,w*.27,1,0);else if(t==='ball')drawFlower(c,sp,w/2,w*.7,w*.36,1,0);else drawFlower(c,sp,w/2,w/2,w*.38,1,0)}
+function thumb(cv,sp){const c=cv.getContext('2d'),w=cv.width;c.clearRect(0,0,w,w);c.fillStyle='rgba(150,190,160,.2)';c.beginPath();c.arc(w/2,w/2,w*.46,0,6.2832);c.fill();const t=sp.type;if(t==='free'||t==='spike')drawFlower(c,sp,sp.droop>.3?w*.36:w/2,w*.93,w*.33,1,0);else if(t==='tulip')drawFlower(c,sp,w/2,w*.86,w*.29,1,0);else if(t==='bell')drawFlower(c,sp,w*.2,w*.66,w*.27,1,0);else if(t==='ball')drawFlower(c,sp,w/2,w*.7,w*.36,1,0);else drawFlower(c,sp,w/2,w/2,w*.38,1,0)}
 function leaf(c,x,y,ang,L,k,wd){if(L<1)return;const v=(wd||.3)/.3;c.save();c.translate(x,y);c.rotate(ang);const g=c.createLinearGradient(0,-L*.3*v,0,L*.3*v);g.addColorStop(0,'#93b77f');g.addColorStop(.5,'#628d57');g.addColorStop(1,'#476d44');
  c.shadowColor='rgba(30,50,30,.2)';c.shadowBlur=4*k;c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(L*.25,-L*.38*v,L*.75,-L*.3*v,L,0);c.bezierCurveTo(L*.7,L*.26*v,L*.25,L*.3*v,0,0);c.fill();c.shadowBlur=0;
  c.strokeStyle='rgba(232,246,218,.45)';c.lineWidth=.9*k;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L*.5,-L*.04,L*.95,0);c.stroke();
@@ -144,7 +199,7 @@ function drawPlant(c,x,y,Hm,p,t,bend,k){const g=p.g,droop=clamp((p.dry||0)/(DAY*
  if(g<.1){const L=Hm*.04*(g/.1+.3);leaf(c,tx,ty,-.7,L,k);leaf(c,tx,ty,Math.PI+.7,L,k);return[tx,ty]}
  if(!blade){const n=Math.min(6,Math.floor((g-.08)/.09)+1);for(let i=0;i<n;i++){const u=.16+i*.125,[lx,ly]=B(u),L=Hm*.17*ease(clamp((g-.08-i*.09)/.22,0,1))*(1-i*.06),s=i%2?-1:1,w=Math.sin(t*1.3+i)*.06;leaf(c,lx,ly,s>0?-.5+droop*1.1+w:Math.PI+.5-droop*1.1-w,L,k)}}
  if(g>.6){const R=Hm*HEADR[sp.type],rot=bend*.5+droop*.6+sway*.01;
-  if(g<.86){const q=(g-.6)/.26;if(blade||sp.type==='free')drawFlower(c,sp,tx,ty,R*(.45+.4*q),.12,rot);else drawFlower(c,sp,tx,ty,R*(.55+.45*q),q*.11,rot)}
+  if(g<.86){const q=(g-.6)/.26;if(blade||sp.type==='free'||sp.type==='spike')drawFlower(c,sp,tx,ty,R*(.45+.4*q),.12,rot);else drawFlower(c,sp,tx,ty,R*(.55+.45*q),q*.11,rot)}
   else drawFlower(c,sp,tx,ty,R,.12+clamp((g-.86)/.14,0,1)*.88,rot)}
  return[tx,ty]}
 // ===== 窗台小景 =====
@@ -286,7 +341,7 @@ $('bWall').onclick=()=>{const w=1170,h=Math.min(2532,Math.round(1170*H/W)),c0=do
  if(p){const k=w/390,N=phase(hourNow())==='night',d=Math.floor((Date.now()-p.start)/DAY)+1;c.textAlign='center';c.fillStyle=N?'rgba(246,234,216,.85)':'rgba(90,65,50,.8)';c.font=15*k+'px "Kaiti SC","STKaiti","KaiTi",serif';c.fillText(pname(p)+' · 第 '+d+' '+UNIT+' · '+dkey(),w/2,h*.94)}
  $('wallimg').src=c0.toDataURL('image/jpeg',.92);$('wall').style.display='flex'};$('wClose').onclick=()=>$('wall').style.display='none';
 $('wShop').onclick=()=>{if(MONEY.shopUrl)location.href=MONEY.shopUrl;else say('明信片小店还没开张，开了告诉你',2400)};
-$('bHarvest').onclick=()=>{const p=S.plant;if(!p||p.g<1)return;S.garden.unshift({spec:p.spec,name:pname(p),date:dkey()});S.plant=null;save();hud();say(p.starter?'第一朵收好了。现在挑一盆认真养吧':'收进花册了，再种一盆吧',2800);openPick()};
+$('bHarvest').onclick=()=>{const p=S.plant;if(!p||p.g<1)return;S.garden.unshift({spec:p.spec,name:pname(p),date:dkey()});S.plant=null;save();hud();let m=p.starter?'第一朵收好了。现在挑一盆认真养吧':'收进花册了，再种一盆吧';S.hid=S.hid||[];const rest=HID.filter(k=>!S.hid.includes(k));if(!p.starter&&rest.length){S.pity=(S.pity||0)+1;if(Math.random()<.1+.1*S.pity){const k=rest[Math.random()*rest.length|0];S.hid.push(k);S.pity=0;m='✨ 捡到一颗隐藏款种子：'+KINDS[k].name;chime([0,4,7,12,16])}}save();say(m,3600);openPick()};
 $('bGarden').onclick=()=>{const b=$('ggrid');b.innerHTML='';$('gsum').textContent=S.garden.length?'已经开过 '+S.garden.length+' 朵':'还没有开过的花。等这一盆开了，就会收到这里。';
  S.garden.forEach(f=>{const d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=192;thumb(c0,f.spec);d.appendChild(c0);d.appendChild(document.createTextNode(f.name+' '+f.date));b.appendChild(d)});$('gard').style.display='flex'};$('gClose').onclick=()=>$('gard').style.display='none';
 function openYard(){const Y=S.yard,mk=(box,list,cur,fn)=>{const b=$(box);b.innerHTML='';list.forEach(([v,t])=>{const x=document.createElement('button');x.className='g n'+(cur(v)?' on':'');x.textContent=t;x.onclick=()=>{fn(v);save();openYard()};b.appendChild(x)})};
@@ -305,10 +360,15 @@ function askName(kind,spec,starter){pend={kind,starter,spec:spec||norm(null,kind
  $('pick').style.display='none';$('pad').style.display='none';$('nm').style.display='flex'}
 function plantNew(kind,spec){S.started=1;S.plant={kind,spec,starter:pend.starter?1:0,tut:0,days:pend.starter?10/1440:kdays(kind),name:$('pname').value.trim(),pot:pend.pot,start:Date.now(),last:Date.now(),g:.02,water:.35,dry:0};save();$('pick').style.display='none';$('pad').style.display='none';$('nm').style.display='none';hud();say(pname(S.plant)+' 种下了。先浇点水吧',2800);if(!S.guided&&!S.plant.starter){S.guided=1;save();setTimeout(openGuide,3000)}}
 $('nmOk').onclick=()=>{if(!$('pname').value.trim()){say('给它起个名字吧，点下面的也行');return}plantNew(pend.kind,pend.spec)};$('nmBack').onclick=()=>{if(pend.starter){starterFlow();return}$('nm').style.display='none';openPick()};
-function openPick(){const b=$('grid'),have=S.garden.length;b.innerHTML='';for(const k in KINDS){const K=KINDS[k],lock=have<K.need,d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=168;thumb(c0,norm(null,k));d.appendChild(c0);
-  d.innerHTML+='';d.appendChild(document.createTextNode(K.name));const t=document.createElement('small');t.style.cssText='display:block;font-size:12px;color:#a08a78;margin-top:2px';t.textContent=lock?'🔒 再开 '+(K.need-have)+' 朵解锁':'约 '+K.days+' '+UNIT+'开花';d.appendChild(t);
-  if(lock){d.style.opacity=.5;d.onclick=()=>say('再开 '+(K.need-have)+' 朵花，就能种'+K.name+'了',2400)}else d.onclick=()=>askName(k);b.appendChild(d);thumb(d.firstChild,norm(null,k))}
- const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px';d.innerHTML='✎ 自己画<small style="font-size:12px;color:#a08a78;margin-top:4px">约 '+MYDAYS+' '+UNIT+'开花</small>';d.onclick=openPad;b.appendChild(d);$('pick').style.display='flex'}
+function openPick(){const b=$('grid'),have=S.garden.length;b.innerHTML='';S.hid=S.hid||[];
+ const cell=(k,lock)=>{const K=KINDS[k],d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=168;d.appendChild(c0);thumb(c0,norm(null,k));d.appendChild(document.createTextNode((K.hid?'✨':'')+K.name));const t=document.createElement('small');t.style.cssText='display:block;font-size:12px;color:#a08a78;margin-top:2px';t.textContent=lock?'🔒 再开 '+(K.need-have)+' 朵':'约 '+K.days+' '+UNIT;d.appendChild(t);
+  if(lock){d.style.opacity=.5;d.onclick=()=>say('再开 '+(K.need-have)+' 朵花，就能种'+K.name+'了',2400)}else d.onclick=()=>askName(k);b.appendChild(d)};
+ const open=REG.filter(k=>KINDS[k].need<=have),locked=REG.filter(k=>KINDS[k].need>have);
+ S.hid.forEach(k=>KINDS[k]&&cell(k,0));open.slice().reverse().forEach(k=>cell(k,0));
+ const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px';d.innerHTML='✎ 自己画<small style="font-size:12px;color:#a08a78;margin-top:4px">约 '+MYDAYS+' '+UNIT+'</small>';d.onclick=openPad;b.insertBefore(d,b.firstChild);
+ locked.slice(0,3).forEach(k=>cell(k,1));
+ $('pickP').innerHTML='已解锁 '+open.length+'/'+REG.length+' 种 · 隐藏款 '+S.hid.length+'/'+HID.length+'<br>每开一朵花，就有新品种露面；收花时有机会捡到隐藏款种子。'+(locked.length>3?'<br>还有 '+(locked.length-3)+' 种没露面。':'');
+ $('pick').style.display='flex';$('pick').scrollTop=0}
 const COLS=['#ee7d9b','#d5406d','#f2b632','#9f84e0','#6aa8e0','#8fd0e8','#f0775a','#6fa85a','#b98a55','#ffffff'];let my={mode:'free',strokes:[],bw:.035,fill:0,n:6,col:COLS[0],pts:null,rawp:null,layers:1,cc:'#f0b429',cr:.16,mir:1},raw=[];const CCOLS=['#f0b429','#6b4423','#e8779a','#ffffff','#9ccf7a','#7a5bd0'];
 function symm(pts){const N=16,hw=[];for(let i=0;i<=N;i++){const y=-i/N;let m=0;for(const q of pts)if(Math.abs(q[1]-y)<.5/N+.04)m=Math.max(m,Math.abs(q[0]));hw.push(m)}hw[0]=0;const o=[];for(let i=0;i<=N;i++)o.push([-hw[i],-i/N]);for(let i=N;i>=0;i--)o.push([hw[i],-i/N]);return o}
 function mySpec(){if(my.mode==='free')return{name:'我的花',type:'free',strokes:my.strokes,col:my.strokes[0]?my.strokes[0].c:'#ee7d9b'};return norm({pts:my.pts,n:my.n,col:my.col,layers:my.layers,core:{r:my.cr,col:my.cc}})}
@@ -354,7 +414,7 @@ function openVisit(f){const im=$('vImg');
 $('bVisit').onclick=()=>openVisit(null);$('vClose').onclick=()=>$('vis').style.display='none';
 $('vCopy').onclick=()=>{const t=$('vLink').value,ok=()=>say('链接复制好了，去发给朋友吧',2400),no=()=>{$('vLink').select();try{document.execCommand('copy')?ok():say('长按上面的链接复制')}catch(e){say('长按上面的链接复制')}};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,no);else no()};
 // 预览用：?g=0.5&kind=rose&col=1&pot=2&dry=1&hr=21&ui=pad|nm|pick
-if(Q.has('have'))S.garden=Array(+Q.get('have')).fill({spec:norm(null,'daisy'),name:'x',date:'x'});if(Q.has('g')){const k=Q.get('kind')||'daisy';S.plant={days:KINDS[k].days,kind:k,spec:norm({col:KINDS[k].cols[+Q.get('col')||0]},k),name:'',pot:+Q.get('pot')||0,start:Date.now()-3*DAY,last:Date.now(),g:+Q.get('g'),water:Q.has('dry')?0:.7,dry:Q.has('dry')?DAY:0};save=()=>{}}
+if(Q.has('hid'))S.hid=HID.slice(0,+Q.get('hid'));if(Q.has('have'))S.garden=Array(+Q.get('have')).fill({spec:norm(null,'daisy'),name:'x',date:'x'});if(Q.has('g')){const k=Q.get('kind')||'daisy';S.plant={days:KINDS[k].days,kind:k,spec:norm({col:KINDS[k].cols[+Q.get('col')||0]},k),name:'',pot:+Q.get('pot')||0,start:Date.now()-3*DAY,last:Date.now(),g:+Q.get('g'),water:Q.has('dry')?0:.7,dry:Q.has('dry')?DAY:0};save=()=>{}}
 if(S.plant){tick();hud();if(S.plant.water<=0)setTimeout(()=>say('它有点蔫了，浇点水就好',2600),600)}else if(!S.started)starterFlow();else openPick();
 if(Q.has('yard')){S.yard=Object.assign(S.yard,JSON.parse(Q.get('yard')))}if(Q.get('ui')==='yard')openYard();if(Q.get('ui')==='start')starterFlow();if(Q.has('starter')&&S.plant){S.plant.starter=1;S.plant.tut=+Q.get('starter');S.plant.days=10/1440;hud()}if(Q.get('ui')==='guide')openGuide();if(Q.get('ui')==='pad')openPad();if(Q.get('ui')==='nm')askName('rose');if(Q.get('ui')==='pick')openPick();
 if(Q.has('f')){const f=dec(Q.get('f'));if(f&&f.n&&(f.s||KINDS[f.k]||OLDMAP[f.k])){S.friends=S.friends.filter(x=>!(x.n===f.n&&x.k===f.k));S.friends.unshift(f);S.friends=S.friends.slice(0,12);save();setTimeout(()=>openVisit(f),400)}}
