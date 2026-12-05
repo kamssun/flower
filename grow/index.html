@@ -34,14 +34,14 @@ a.old{font-size:13px;color:#a08a78}
 <canvas id="c"></canvas>
 <div id="hud"><div id="title"></div><div id="sub"></div><div id="wbar"><i></i></div></div>
 <div id="btns"><button id="bWater">浇水</button><button id="bFert" class="g">施肥</button><button id="bWall" class="g">壁纸</button><button id="bGarden" class="g">花册</button><button id="bYard" class="g">布置</button><button id="bVisit" class="g">串门</button><button id="bHarvest">收进花册 · 再种一盆</button></div>
-<div id="msg"></div>
+<div id="msg"></div><button id="wpill" class="g" style="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 118px);font-size:14px;padding:8px 16px;z-index:5">顺便丢个烦恼？（可不写）</button>
 <div id="pick" class="ov"><h2>养一盆花</h2><p>挑一种喜欢的，或者自己画一朵。<br>每天浇浇水，大约七天开花。</p><div id="grid"></div><a class="old" href="../">去玩旧版 · 打碎烦恼 →</a></div>
 <div id="nm" class="ov"><h2>挑个颜色，起个名字</h2><canvas id="nmcv" width="280" height="280" style="width:140px;height:140px"></canvas><div class="row" id="nmcols"></div><input id="pname" maxlength="8" placeholder="比如：糯糯"><div class="row" id="nmsug"></div><div class="row"><button id="nmOk">种下</button><button id="nmBack" class="g">重选</button></div></div>
 <div id="pad" class="ov"><h2>画一片花瓣</h2><p>从下面的圆点起笔，画一圈回到圆点。<br>画一片就够，我帮你拼成一朵。</p>
  <div class="row"><canvas id="padcv" width="220" height="260" style="width:220px;height:260px"></canvas><canvas id="prev" width="240" height="240" style="width:120px;height:120px"></canvas></div>
  <div class="row" id="cols"></div><div class="row" id="nums"></div>
  <div class="row"><button id="padOk">就种它</button><button id="padClr" class="g">重画</button><button id="padBack" class="g">返回</button></div></div>
-<div id="fert" class="ov"><h2>把烦恼化作春泥</h2><p>写下一件烦心事，点碎它，花会长快一点。<br>每天三次。</p><input id="fin" maxlength="10" placeholder="比如：加班"><div class="row"><button id="fOk">写好了</button><button id="fNo" class="g">算了</button></div><div class="row"><button id="fAd" class="g">看视频 · 让它多长半天</button></div></div>
+<div id="fert" class="ov"><h2>把烦恼化作春泥</h2><p>想写就写一件烦心事，点碎它，心里松一点。<br>不写也没关系，施肥不用写字。</p><input id="fin" maxlength="10" placeholder="比如：加班"><div class="row"><button id="fOk">写好了</button><button id="fNo" class="g">算了</button></div><div class="row"><button id="fAd" class="g">看视频 · 让它多长半天</button></div></div>
 <div id="wall" class="ov"><img id="wallimg"><p>长按图片保存，再到相册里设成壁纸。<br>花每天都在长，可以每天换一张。</p><div class="row"><button id="wShop" class="g">印成明信片</button><button id="wClose">关闭</button></div></div>
 <div id="gard" class="ov"><h2>我的花册</h2><p id="gsum"></p><div id="ggrid"></div><button id="gClose">关闭</button></div>
 <div id="vis" class="ov" style="justify-content:flex-start;padding-top:40px"><h2 id="vT">串门</h2><p id="vP"></p><img id="vImg" style="display:none"><input id="vLink" readonly style="font-size:12px"><div class="row"><button id="vCopy">复制我的花的链接</button><button id="vClose" class="g">关闭</button></div><p id="vHas">来过的花（点一下合影）</p><div id="vGrid"></div></div>
@@ -251,13 +251,16 @@ function loop(ts){const t=ts/1000;tick();bend+=(bendT-bend)*.08;
 let AC=null;function chime(ns){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();ns.forEach((n,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+i*.13;o.frequency.value=523.25*Math.pow(2,n/12);o.type='sine';g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+1.1);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+1.2)})}catch(e){}}
 // ===== 交互 =====
 cv.addEventListener('pointerdown',e=>{if(worry&&Math.hypot(e.clientX-worry.x,e.clientY-worry.y)<56){const p=S.plant;for(let i=0;i<26;i++)parts.push({x:worry.x,y:worry.y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*80,life:3,col:['#f3a4b6','#ffdbe4','#f2c230'][i%3],r:4,g:260,pet:1,rot:Math.random()*6});
-  worry=null;if(p){p.g=Math.min(1,p.g+.03);S.fert.n++;save();hud()}say('化作春泥，花长快了一点');chime([7,12]);return}touch(e)});
+  worry=null;if(p){p.g=Math.min(1,p.g+.01);save();hud()}say('烦恼碎了，化作春泥');chime([7,12]);return}touch(e)});
 function touch(e){if(!G.tip)return;const d=e.clientX-G.tip[0];bendT=Math.abs(d)<130?-Math.sign(d||1)*(1-Math.abs(d)/130)*.55:0}
 cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')touch(e)});addEventListener('pointerup',()=>bendT=0);
 $('bWater').onclick=()=>{const p=S.plant;if(!p)return;if(p.water>.92){say('水够了，晚点再浇');return}p.water=1;p.dry=0;waterT=1.3;save();hud();say(pname(p)+' 喝饱了');chime([12,7])};
 function openFert(){$('fin').value='';$('fAd').style.display=MONEY.showAds&&S.fert.ad!==dkey()?'':'none';$('fert').style.display='flex'}
-$('bFert').onclick=()=>{if(S.fert.d!==dkey())S.fert={d:dkey(),n:0,ad:S.fert.ad};if(worry){say('先把上一个烦恼点碎');return}
- if(S.fert.n>=3){if(MONEY.showAds)rewardAd('今天再施一次肥',()=>{S.fert.n=2;openFert()});else say('今天施过三次肥了，明天再来');return}openFert()};
+function doFert(){const p=S.plant;if(!p)return;p.g=Math.min(1,p.g+.03);S.fert.n++;save();hud();for(let i=0;i<30;i++)parts.push({x:G.px+(Math.random()-.5)*W*.26,y:G.pt-H*.16-Math.random()*40,vx:(Math.random()-.5)*20,vy:30+Math.random()*40,life:1.6,col:['#b98a55','#e2b043','#8f6a45'][i%3],r:2.4,g:300});
+ chime([7,12]);say('施好肥了'+(S.fert.n<3?'，今天还能施 '+(3-S.fert.n)+' 次':'，今天的三次用完了'),2400);const w=$('wpill');w.style.display='block';clearTimeout(doFert.t);doFert.t=setTimeout(()=>w.style.display='none',7000)}
+$('bFert').onclick=()=>{if(S.fert.d!==dkey())S.fert={d:dkey(),n:0,ad:S.fert.ad};
+ if(S.fert.n>=3){if(MONEY.showAds)rewardAd('今天再施一次肥',()=>{S.fert.n=2;doFert()});else say('今天施过三次肥了，明天再来');return}doFert()};
+$('wpill').onclick=()=>{$('wpill').style.display='none';if(worry){say('先把上一个烦恼点碎');return}openFert()};
 $('fOk').onclick=()=>{const w=$('fin').value.trim();if(!w){say('写点什么吧');return}$('fert').style.display='none';worry={w,x:W/2,y:-50}};$('fNo').onclick=()=>$('fert').style.display='none';
 $('fAd').onclick=()=>rewardAd('让它多长半天',()=>{const p=S.plant;if(!p)return;p.g=Math.min(1,p.g+.07);S.fert.ad=dkey();save();hud();$('fert').style.display='none';say('长快了半天');chime([7,12])});
 $('bWall').onclick=()=>{const w=1170,h=Math.min(2532,Math.round(1170*H/W)),c0=document.createElement('canvas');c0.width=w;c0.height=h;const c=c0.getContext('2d'),p=S.plant;scene(c,w,h,1.2,p,{hr:hourNow(),bend:0});
