@@ -305,8 +305,15 @@ function loop(ts){const t=ts/1000;tick();bend+=(bendT-bend)*.08;
  if(p&&p.g>=1&&Math.random()<.035&&G.tip)parts.push({x:G.tip[0]+(Math.random()-.5)*50,y:G.tip[1],vx:(Math.random()-.5)*30,vy:20,life:4,col:shade(p.spec.col,-.05),r:4,g:18,pet:1,rot:Math.random()*6});
  for(const q of parts){q.life-=.016;q.vy+=(q.g||0)*.016;q.x+=q.vx*.016+(q.pet?Math.sin(q.life*3)*.5:0);q.y+=q.vy*.016;if(!q.pet&&q.y>G.pt)q.life=0;if(q.pet&&q.y>H*.835){q.vy=0;q.vx=0;q.g=0}
   cx.globalAlpha=Math.min(1,q.life);cx.fillStyle=q.col;cx.beginPath();if(q.pet)cx.ellipse(q.x,q.y,q.r,q.r*.6,q.rot,0,6.2832);else cx.arc(q.x,q.y,q.r,0,6.2832);cx.fill()}cx.globalAlpha=1;parts=parts.filter(q=>q.life>0);
- if(worry){worry.y+=(H*.34-worry.y)*.03;worry.x=W/2+Math.sin(t*1.2)*18;cx.save();cx.translate(worry.x,worry.y);cx.shadowColor='rgba(120,80,50,.3)';cx.shadowBlur=14;cx.fillStyle='rgba(255,251,243,.97)';cx.beginPath();cx.arc(0,0,46,0,6.2832);cx.fill();cx.shadowBlur=0;
-  cx.fillStyle='#4a3a30';cx.textAlign='center';cx.textBaseline='middle';cx.font='bold '+(worry.w.length>4?15:19)+'px "Kaiti SC","KaiTi",serif';cx.fillText(worry.w,0,0,80);cx.font='12px serif';cx.fillStyle='#d9826b';cx.fillText('点我',0,62);cx.restore()}
+ if(worry){worry.y+=(H*.34-worry.y)*.025;worry.x=W/2+Math.sin(t*1.1)*26;const fall=clamp((H*.34-worry.y)/(H*.3),0,1);cx.save();cx.translate(worry.x,worry.y);cx.rotate(Math.sin(t*1.5)*.16-.12+fall*Math.sin(t*4)*.5);
+  cx.shadowColor='rgba(90,50,20,.35)';cx.shadowBlur=14;cx.shadowOffsetY=6;const lg=cx.createLinearGradient(-80,-40,80,40);lg.addColorStop(0,'#f0c268');lg.addColorStop(.5,'#e39a4a');lg.addColorStop(1,'#c9743a');cx.fillStyle=lg;
+  cx.beginPath();cx.moveTo(-82,2);cx.bezierCurveTo(-46,-60,36,-56,86,-8);cx.bezierCurveTo(44,52,-40,58,-82,2);cx.fill();cx.shadowColor='transparent';
+  cx.strokeStyle='#9c5f2e';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(-82,2);cx.quadraticCurveTo(-96,6,-104,-4);cx.stroke();
+  cx.strokeStyle='rgba(255,236,190,.55)';cx.lineWidth=1.6;cx.beginPath();cx.moveTo(-80,2);cx.quadraticCurveTo(0,6,80,-6);for(let i=0;i<5;i++){const x=-56+i*26;cx.moveTo(x,3);cx.lineTo(x+20,-24+i*2);cx.moveTo(x,3);cx.lineTo(x+20,26-i*2)}cx.stroke();
+  const cg=cx.createLinearGradient(50,-30,80,6);cg.addColorStop(0,'#8f5a2c');cg.addColorStop(1,'#c07c3e');cx.fillStyle=cg;cx.beginPath();cx.moveTo(86,-8);cx.bezierCurveTo(70,-38,36,-30,48,-10);cx.bezierCurveTo(54,2,74,2,86,-8);cx.fill();
+  cx.fillStyle='rgba(120,70,30,.35)';for(const[x,y]of[[-30,24],[18,-30],[40,22]]){cx.beginPath();cx.arc(x,y,2.5,0,6.2832);cx.fill()}
+  cx.fillStyle='#4a2c14';cx.textAlign='center';cx.textBaseline='middle';cx.font='bold '+(worry.w.length>5?17:21)+'px "Kaiti SC","KaiTi",serif';cx.fillText(worry.w,-6,2,118);cx.restore();
+  cx.font='13px "Kaiti SC","KaiTi",serif';cx.textAlign='center';cx.fillStyle='rgba(180,90,60,'+(.6+.4*Math.sin(t*4))+')';cx.fillText('点一下，把它拍碎',worry.x,worry.y+62)}
  if(ts-lastSave>4000){lastSave=ts;save();hud()}
  requestAnimationFrame(loop)}
 let AC=null;function chime(ns){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();ns.forEach((n,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t0=AC.currentTime+i*.13;o.frequency.value=523.25*Math.pow(2,n/12);o.type='sine';g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.12,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+1.1);o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+1.2)})}catch(e){}}
@@ -323,7 +330,7 @@ function openGuide(){const p=S.plant,ST=[['种子',0,.1],['发芽',.1,.35],['长
  $('guT').innerHTML=h;$('guide').style.display='flex'}
 $('bHelp').onclick=openGuide;$('guClose').onclick=()=>$('guide').style.display='none';
 // ===== 交互 =====
-cv.addEventListener('pointerdown',e=>{if(worry&&Math.hypot(e.clientX-worry.x,e.clientY-worry.y)<56){const p=S.plant;for(let i=0;i<26;i++)parts.push({x:worry.x,y:worry.y,vx:(Math.random()-.5)*160,vy:-60-Math.random()*80,life:3,col:['#f3a4b6','#ffdbe4','#f2c230'][i%3],r:4,g:260,pet:1,rot:Math.random()*6});
+cv.addEventListener('pointerdown',e=>{if(worry&&Math.hypot(e.clientX-worry.x,e.clientY-worry.y)<80){const p=S.plant;for(let i=0;i<34;i++)parts.push({x:worry.x+(Math.random()-.5)*150,y:worry.y+(Math.random()-.5)*60,vx:(G.px-worry.x)*.4+(Math.random()-.5)*150,vy:-90-Math.random()*90,life:2.6,col:['#e39a4a','#f0c268','#c9743a','#9c5f2e'][i%4],r:3+Math.random()*4,g:420,pet:1,rot:Math.random()*6});
   worry=null;if(p){p.g=Math.min(1,p.g+.01);save();hud()}say('烦恼碎了，化作春泥');chime([7,12]);return}touch(e)});
 function touch(e){if(!G.tip)return;const d=e.clientX-G.tip[0];bendT=Math.abs(d)<130?-Math.sign(d||1)*(1-Math.abs(d)/130)*.55:0}
 cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')touch(e)});addEventListener('pointerup',()=>bendT=0);
@@ -417,7 +424,7 @@ $('vCopy').onclick=()=>{const t=$('vLink').value,ok=()=>say('链接复制好了�
 // 预览用：?g=0.5&kind=rose&col=1&pot=2&dry=1&hr=21&ui=pad|nm|pick
 if(Q.has('hid'))S.hid=HID.slice(0,+Q.get('hid'));if(Q.has('have'))S.garden=Array(+Q.get('have')).fill({spec:norm(null,'daisy'),name:'x',date:'x'});if(Q.has('g')){const k=Q.get('kind')||'daisy';S.plant={days:KINDS[k].days,kind:k,spec:norm({col:KINDS[k].cols[+Q.get('col')||0]},k),name:'',pot:+Q.get('pot')||0,start:Date.now()-3*DAY,last:Date.now(),g:+Q.get('g'),water:Q.has('dry')?0:.7,dry:Q.has('dry')?DAY:0};save=()=>{}}
 if(S.plant){tick();hud();if(S.plant.water<=0)setTimeout(()=>say('它有点蔫了，浇点水就好',2600),600)}else if(!S.started)starterFlow();else openPick();
-if(Q.has('yard')){S.yard=Object.assign(S.yard,JSON.parse(Q.get('yard')))}if(Q.get('ui')==='yard')openYard();if(Q.get('ui')==='start')starterFlow();if(Q.has('starter')&&S.plant){S.plant.starter=1;S.plant.tut=+Q.get('starter');S.plant.days=10/1440;hud()}if(Q.get('ui')==='guide')openGuide();if(Q.get('ui')==='pad')openPad();if(Q.get('ui')==='nm')askName('rose');if(Q.get('ui')==='pick')openPick();
+if(Q.has('yard')){S.yard=Object.assign(S.yard,JSON.parse(Q.get('yard')))}if(Q.get('ui')==='yard')openYard();if(Q.has('worry'))worry={w:Q.get('worry'),x:innerWidth/2,y:innerHeight*.33};if(Q.get('ui')==='start')starterFlow();if(Q.has('starter')&&S.plant){S.plant.starter=1;S.plant.tut=+Q.get('starter');S.plant.days=10/1440;hud()}if(Q.get('ui')==='guide')openGuide();if(Q.get('ui')==='pad')openPad();if(Q.get('ui')==='nm')askName('rose');if(Q.get('ui')==='pick')openPick();
 if(Q.has('f')){const f=dec(Q.get('f'));if(f&&f.n&&(f.s||KINDS[f.k]||OLDMAP[f.k])){S.friends=S.friends.filter(x=>!(x.n===f.n&&x.k===f.k));S.friends.unshift(f);S.friends=S.friends.slice(0,12);save();setTimeout(()=>openVisit(f),400)}}
 requestAnimationFrame(loop);
 </script></body></html>
