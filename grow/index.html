@@ -34,7 +34,8 @@ a.old{font-size:13px;color:#8a7260}
 <div id="btns"><button id="bWater">浇水</button><button id="bFert" class="g">施肥</button><button id="bWall" class="g">壁纸</button><button id="bGarden" class="g">花园</button><button id="bHarvest">收进花园 · 再种一盆</button></div>
 <div id="msg"></div>
 <div id="pick" class="ov"><h2>养一盆花</h2><p>选一种花，或者自己画一朵。<br>每天浇浇水，大约七天开花。</p><div id="grid"></div>
- <input id="pname" maxlength="8" placeholder="给它起个名字（可不填）"><a class="old" href="../">去玩旧版 · 打碎烦恼 →</a></div>
+ <a class="old" href="../">去玩旧版 · 打碎烦恼 →</a></div>
+<div id="nm" class="ov"><h2>给它起个名字</h2><canvas id="nmcv" width="240" height="240" style="width:120px;height:120px"></canvas><p>以后每天来看的就是它了。</p><input id="pname" maxlength="8" placeholder="比如：小满"><div class="row" id="nmsug"></div><div class="row"><button id="nmOk">种下</button><button id="nmBack" class="g">重选</button></div></div>
 <div id="pad" class="ov"><h2>画一片花瓣</h2><p>从下面的红点起笔，画一圈回到红点。<br>画一片就够，我帮你拼成一朵。</p>
  <div class="row"><canvas id="padcv" width="220" height="260" style="width:220px;height:260px"></canvas><canvas id="prev" width="240" height="240" style="width:120px;height:120px"></canvas></div>
  <div class="row" id="cols"></div><div class="row" id="nums"></div>
@@ -118,7 +119,7 @@ function tick(){const p=S.plant;if(!p)return;const now=Date.now(),dt=Math.max(0,
  p.water=Math.max(0,p.water-dt/DRY_T);p.dry=p.water<=0?(p.dry||0)+(dt-wetT):0}
 function stage(g){return g<.1?'种子':g<.35?'发芽':g<.6?'长叶':g<.86?'含苞':g<1?'初绽':'盛开'}
 function hud(){const p=S.plant;document.body.classList.toggle('night',hourNow()>=19||hourNow()<6);if(!p){$('title').textContent='';$('sub').textContent='';return}
- $('title').textContent=(p.name||specOf(p).name)+' · '+stage(p.g);const d=Math.floor((Date.now()-p.start)/DAY)+1,left=Math.ceil((1-p.g)*7);
+ $('title').textContent=(p.name?p.name+'（'+specOf(p).name+'）':specOf(p).name)+' · '+stage(p.g);const d=Math.floor((Date.now()-p.start)/DAY)+1,left=Math.ceil((1-p.g)*7);
  $('sub').textContent='第 '+d+' '+UNIT+' · '+(p.g>=1?'开好了，可以收进花园':p.water<=0?'渴了，浇点水吧':'再过约 '+left+' '+UNIT+'开花');
  $('wbar').firstChild.style.width=Math.round(p.water*100)+'%';$('bHarvest').style.display=p.g>=1?'inline-block':'none';$('bFert').style.display=p.g>=1?'none':'inline-block'}
 function loop(ts){const t=ts/1000;tick();bend+=(bendT-bend)*.08;
@@ -149,8 +150,12 @@ $('bHarvest').onclick=()=>{const p=S.plant;if(!p||p.g<1)return;S.garden.unshift(
 $('bGarden').onclick=()=>{const b=$('ggrid');b.innerHTML='';$('gsum').textContent=S.garden.length?'已经开过 '+S.garden.length+' 朵':'还没有开过的花。等这一盆开了，就会收到这里。';
  S.garden.forEach(f=>{const d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=192;drawFlower(c0.getContext('2d'),f.spec,96,96,84,1,0);d.appendChild(c0);d.appendChild(document.createTextNode(f.name+' '+f.date));b.appendChild(d)});$('gard').style.display='flex'};$('gClose').onclick=()=>$('gard').style.display='none';
 // ---------- 选花 / 画花 ----------
-function plantNew(kind,spec){S.plant={kind,spec:spec||null,name:$('pname').value.trim(),start:Date.now(),last:Date.now(),g:.02,water:.35,dry:0};save();$('pick').style.display='none';$('pad').style.display='none';hud();say('种下了。先浇点水吧',2600)}
-function openPick(){const b=$('grid');b.innerHTML='';for(const k in KINDS){const d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=168;drawFlower(c0.getContext('2d'),KINDS[k],84,84,74,1,0);d.appendChild(c0);d.appendChild(document.createTextNode(KINDS[k].name));d.onclick=()=>plantNew(k);b.appendChild(d)}
+let pend=null;const SUG=['小满','阿暖','慢慢','不急','团团','晚晚','知了','年年'];
+function askName(kind,spec){pend={kind,spec};const c=$('nmcv').getContext('2d');c.clearRect(0,0,240,240);drawFlower(c,spec||KINDS[kind],120,120,104,1,0);$('pname').value='';
+ const b=$('nmsug');b.innerHTML='';SUG.slice().sort(()=>Math.random()-.5).slice(0,4).forEach(n=>{const x=document.createElement('button');x.className='g n';x.textContent=n;x.onclick=()=>{$('pname').value=n};b.appendChild(x)});
+ $('pick').style.display='none';$('pad').style.display='none';$('nm').style.display='flex'}
+function plantNew(kind,spec){S.plant={kind,spec:spec||null,name:$('pname').value.trim(),start:Date.now(),last:Date.now(),g:.02,water:.35,dry:0};save();$('pick').style.display='none';$('pad').style.display='none';$('nm').style.display='none';hud();say(S.plant.name+' 种下了。先浇点水吧',2800)}
+function openPick(){const b=$('grid');b.innerHTML='';for(const k in KINDS){const d=document.createElement('div'),c0=document.createElement('canvas');c0.width=c0.height=168;drawFlower(c0.getContext('2d'),KINDS[k],84,84,74,1,0);d.appendChild(c0);d.appendChild(document.createTextNode(KINDS[k].name));d.onclick=()=>askName(k);b.appendChild(d)}
  const d=document.createElement('div');d.style.gridColumn='1/-1';d.style.padding='14px';d.textContent='✎ 自己画一朵';d.onclick=openPad;b.appendChild(d);$('pick').style.display='flex'}
 const COLS=['#ee7d9b','#d5406d','#e6a224','#8f6fd6','#5b9bd5','#e9644a','#f3a4b6'];let my={n:6,c2:COLS[0],pts:null},raw=[];
 function mySpec(){return{name:'我的花',n:my.n,c1:lighten(my.c2,.75),c2:my.c2,core:'#e2b043',pts:my.pts}}
@@ -166,12 +171,13 @@ function openPad(){raw=[];my.pts=null;const cb=$('cols');cb.innerHTML='';COLS.fo
  pc.addEventListener('pointerup',()=>{on=false;if(raw.length<8){raw=[];say('画大一点，画成一片花瓣的样子');padDraw();return}
   let y0=1e9,y1=-1e9,x0=1e9,x1=-1e9;for(const p of raw){y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0])}const h=Math.max(30,y1-y0),bx=(raw[0][0]+raw[raw.length-1][0])/2;
   const st=Math.max(1,Math.floor(raw.length/60));my.pts=raw.filter((p,i)=>i%st===0).map(p=>[+(clamp((p[0]-bx)/h,-.7,.7)).toFixed(3),+((p[1]-y1)/h).toFixed(3)]);padDraw()})})();
-$('padClr').onclick=()=>{raw=[];my.pts=null;padDraw()};$('padBack').onclick=()=>{$('pad').style.display='none';openPick()};$('padOk').onclick=()=>{if(!my.pts){say('先画一片花瓣');return}plantNew('my',mySpec())};
+$('padClr').onclick=()=>{raw=[];my.pts=null;padDraw()};$('padBack').onclick=()=>{$('pad').style.display='none';openPick()};$('padOk').onclick=()=>{if(!my.pts){say('先画一片花瓣');return}askName('my',mySpec())};
+$('nmOk').onclick=()=>{if(!$('pname').value.trim()){say('给它起个名字吧，点下面的也行');return}plantNew(pend.kind,pend.spec)};$('nmBack').onclick=()=>{$('nm').style.display='none';openPick()};
 for(const id of['pname','fin'])$(id).addEventListener('pointerdown',e=>e.stopPropagation());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{tick();hud()}});
 // 预览用：?g=0.5&kind=mei&dry=1
 if(Q.has('g')){S.plant={kind:Q.get('kind')||'mei',spec:null,name:'',start:Date.now()-3*DAY,last:Date.now(),g:+Q.get('g'),water:Q.has('dry')?0:.7,dry:Q.has('dry')?DAY:0};save=()=>{}}
 if(S.plant){tick();hud();if(S.plant.water<=0)setTimeout(()=>say('它有点蔫了，浇点水就好',2600),600)}else openPick();
-if(Q.get('ui')==='pad')openPad();
+if(Q.get('ui')==='pad')openPad();if(Q.get('ui')==='nm')askName('mudan');
 requestAnimationFrame(loop);
 </script></body></html>
