@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#ecdfc4;font-family:"Kaiti SC","STKaiti","KaiTi","楷体","Songti SC",serif;color:#2b2320;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas#c{position:fixed;inset:0;display:block}
+canvas#c{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block}
 button{font:inherit;border:0;border-radius:999px;background:#a8322d;color:#f8ecd8;padding:11px 20px;font-size:16px;letter-spacing:2px;cursor:pointer}
 button:active{transform:scale(.95)}button.g{background:rgba(255,250,240,.75);color:#5a4030;border:1px solid rgba(140,90,60,.5)}
 #hud{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;pointer-events:none}
@@ -113,7 +113,7 @@ function scene(c,W,H,t,p,o){const k=W/390,hr=o.hr,night=hr>=19||hr<6,dusk=hr>=17
  return{px,pt,tip,k}}
 // ---------- 主循环 ----------
 const cv=$('c'),cx=cv.getContext('2d');let W,H,DPR=Math.min(2,devicePixelRatio||1);
-function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}rs();addEventListener('resize',rs);
+function rs(){W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(DPR,0,0,DPR,0,0)}rs();addEventListener('resize',rs);
 let bend=0,bendT=0,parts=[],waterT=0,worry=null,lastSave=0,G={};
 function hourNow(){return Q.has('hr')?+Q.get('hr'):new Date().getHours()}
 function tick(){const p=S.plant;if(!p)return;const now=Date.now(),dt=Math.max(0,now-p.last);p.last=now;const wetT=Math.min(dt,p.water*DRY_T);
